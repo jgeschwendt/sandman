@@ -11,6 +11,7 @@ rust = "1.94.0"
 # plain when floodgate is not installed
 [tasks.check]
 description = "the gate hk's pre-push runs over the workspace: fmt, clippy, 100 % line coverage, the stele graph"
+env = { LLAMA_LIB_PROFILE = "Release" }
 run = [
   "mise run span -- fmt -- cargo fmt --all --check",
   "mise run span -- clippy -- cargo clippy --workspace --all-targets -- -D warnings",
@@ -21,6 +22,7 @@ run = [
 
 [tasks.cover]
 description = "both end-to-end suites under llvm-cov; anything under 100 % of lines fails, naming the lines"
+env = { LLAMA_LIB_PROFILE = "Release" }
 run = "mise run span -- cover -- cargo llvm-cov --workspace --fail-under-lines 100 --show-missing-lines"
 
 [tasks.install]
