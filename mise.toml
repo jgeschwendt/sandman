@@ -7,19 +7,21 @@ cmake = "4.5.0"
 hk = "2.5.0"
 rust = "1.94.0"
 
+# every step is a floodgate span (.mise/tasks/span): `mise run span -- <name> -- <cmd…>`,
+# plain when floodgate is not installed
 [tasks.check]
 description = "the gate hk's pre-push runs over the workspace: fmt, clippy, 100 % line coverage, the stele graph"
 run = [
-  "cargo fmt --all --check",
-  "cargo clippy --workspace --all-targets -- -D warnings",
+  "mise run span -- fmt -- cargo fmt --all --check",
+  "mise run span -- clippy -- cargo clippy --workspace --all-targets -- -D warnings",
   { task = "cover" },
-  "stele check",
-  "stele emit --check",
+  "mise run span -- stele.check -- stele check",
+  "mise run span -- stele.emit -- stele emit --check",
 ]
 
 [tasks.cover]
 description = "both end-to-end suites under llvm-cov; anything under 100 % of lines fails, naming the lines"
-run = "cargo llvm-cov --workspace --fail-under-lines 100 --show-missing-lines"
+run = "mise run span -- cover -- cargo llvm-cov --workspace --fail-under-lines 100 --show-missing-lines"
 
 [tasks.install]
 description = "a dev build to ~/.local/bin/sandman-next and its child sandman-infer-next, beside the release"
