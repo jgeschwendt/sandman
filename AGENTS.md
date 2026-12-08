@@ -358,7 +358,7 @@ Reply `{"ops":[…]}`, each op `{"op":"keep","trace","type","name","description"
 
 `merged` counts both merges. `order`, on a consolidated or reverted line (docs/index.html#cycle-rewrite): the bank's active notes, its traces and its memories (a topic's pages), before the model run and after the pass, `notes` their count and `chars` their files' characters, `eval` (with an example) the store's recall evaluation; `merges` the merges of memories. The recall evaluation: per line of `<root>/eval/recall.jsonl`, its note now (by `id`, followed through rewrite lines' `from` → `to` ids, else by `path`) among recall's candidates (`pool`), and recall's BM25 (`bm25`, the cue alone, `about` the example's) of every candidate: right when a label-1 note is among the top 5 scoring above 0, or a label-0 one is not; the share right, to 3 places. A pass with an order op (a merge of memories, a graduation, a prune of a memory) whose after lowers `eval`, or lowers neither `notes` nor `chars` and raises no `eval`, is reverted, the order ops only: per op, its written note removed and `{"from":[<its entry>],"kind":"rewrite","model":null,"op":"revert","reason":"order: eval <before> → <after>","to":null}`, then each input renamed back from its `.pruned/` copy and, with an id, `{"from":[],…,"op":"revert",…,"to":{"id","path"}}`; outcome `reverted`. An end (`ended`, chart's `ended` and `lineage`, `check` 4–5) before a revert line whose `to` is the same id no longer counts.
 
-A stop mid-run kills the group and writes no line. `MEMORY.md` is left alone: the earlier sandman's recall reads memory files, never the index, and its commit path regenerates the index whole.
+A stop mid-run kills the group and writes no line. `MEMORY.md` is never read or written.
 
 ### reflect
 

@@ -115,7 +115,7 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
   </header>
   <figure class="figure">
     <div class="chart" id="reach"><noscript><p class="docs-note">The chart needs JavaScript; its data is <a class="link" href="data/recall-reach.json">docs/data/recall-reach.json</a>.</p></noscript></div>
-    <figcaption>Sample: a corpus by bank, as a walk from the start directory reaches it; the strip splits every memory
+    <figcaption>A measured snapshot of one store, 2026-11-13 (<code class="code">measured</code> in the data): a corpus by bank, as a walk from the start directory reaches it; the strip splits every memory
       into sent, reachable but cut by the budget, and out of reach, the bars size each bank. Banks unnamed
       (<a class="link" href="data/recall-reach.json">docs/data/recall-reach.json</a>).</figcaption>
   </figure>
@@ -606,12 +606,12 @@ refused  → {"code":"&lt;code&gt;","ok":false,"reason"?:"&lt;text&gt;"}</pre>
 
 <section class="docs-section" id="parity">
   <header>
-    <h2 class="h2">Parity with the evaluation's models</h2>
+    <h2 class="h2">Parity with the reference models</h2>
   </header>
   <p><code class="code">infer/tests/infer.rs</code> <code class="code">parity</code>, run when
-    <code class="code">$SANDMAN_INFER_PARITY</code> names the real models, holds the engine to the models the evaluation
-    measured: the decision prompt tokenises to the official encoder's ids, nouls within .01 of the native run, each
-    embedding at cosine .9999 or more against the evaluation's.</p>
+    <code class="code">$SANDMAN_INFER_PARITY</code> names the real models, holds the engine to the references: the
+    decision prompt tokenises to the official encoder's ids, nouls within .01 of the native run, each embedding at
+    cosine .9999 or more against Ollama's <code class="code">qwen3-embedding:0.6b</code>.</p>
 </section>
 
 <section class="docs-section" id="open">
