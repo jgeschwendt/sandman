@@ -5393,7 +5393,7 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
     /// The seed then the pulls of one session, through the stub: the seed's stdout for a prompt
     /// with matches is `docs/data/recall-seed.txt`, its start mark the first ledger line, its recall
     /// line the always-set; the query embedded alone, then every candidate missing from the cache
-    /// in lexical order, their lines appended (the key the reference's SHA-256); the fused top ten
+    /// in lexical order, their lines appended (the key the reference's SHA-256); the fused top 15
     /// to pplx in one request, keyed in fused order; the decision's order and the fused one fused
     /// again, a tie newer first, then the decision's order, the header naming the engine that
     /// answered and the ledger line its version; a later pull of the session repeats
@@ -5654,7 +5654,7 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
             "-work-beta/project_node.md",
             "traces/-work-beta/feedback_retry.md",
         );
-        // the ten the scorer was asked, in the cut's order: each rank from 1, its noul, and why
+        // those the scorer was asked, in the cut's order: each rank from 1, its noul, and why
         // one was not sent
         let short = |rows: &[(u8, u8, &str, u8, &str)], outs: &[&str]| {
             rows.iter()
@@ -6298,7 +6298,9 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
     /// cue names is the about without leading it. With the embeddings down the decision sees the
     /// BM25 order: 4 in the about's bank, 1 in home's and the grove root's, none for a memory that
     /// claims its own importance, a tie in reader order. A cue of steering words or single
-    /// characters asks no model and recalls nothing, for a pull and a seed.
+    /// characters asks no model and recalls nothing, for a pull and a seed. Of sixteen candidates
+    /// the first fifteen reach the judge, keyed so the request's sorted order is the rank order,
+    /// and each noul lands on its own candidate.
     #[test]
     fn recall_repository() -> Outcome {
         let home = temp("recall-repository")?;
@@ -6341,7 +6343,10 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
             format!("{home}/answers"),
             format!(
                 r#"{{"answers":{{{}}}}}"#,
+                // a shortlist past ten keys its questions in two digits
                 (0u8..10)
+                    .map(|id| id.to_string())
+                    .chain((0u8..15).map(|id| format!("{id:02}")))
                     .map(|id| format!(r#""{id}":{{"noul":0.5}}"#))
                     .collect::<Vec<_>>()
                     .join(",")
@@ -6417,8 +6422,8 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
                 .collect::<Vec<_>>()
                 .join(" "),
             // c4, shorter than c3, below it: no bonus; the claims still outrank m0 and m1 on the
-            // query's `own app`
-            "m2 m3 feedback_c3 feedback_c4 feedback_c1 feedback_c2 m0 m1 m5 m4",
+            // query's `own app`; thirteen, read back in the keys' order, the rank order
+            "m2 m3 feedback_c3 feedback_c4 feedback_c1 feedback_c2 m0 m1 m5 m4 m6 m7 m8",
         )?;
         let (repo, always) = (
             format!("{grove}/own/app"),
@@ -6481,13 +6486,67 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
             let (got, _) = run(args, &stdin)?;
             same(got.get(..want.len()).unwrap_or(&got), &want)?;
         }
+        // sixteen candidates: the first fifteen reach the judge, keyed `00` to `14` so the order
+        // it reads them in is the rank order (`10` would sort before `2`), and each noul lands on
+        // its own candidate
+        for file in ["feedback_x1", "feedback_x2"] {
+            plant(
+                &home,
+                &[(
+                    &format!("memories/{app}/{file}.md"),
+                    &format!("---\nname: {file}\ndescription: d\ntype: feedback\n---\n\nm.\n"),
+                )],
+            )?;
+        }
+        fs::write(
+            format!("{home}/answers"),
+            format!(
+                r#"{{"answers":{{{}}}}}"#,
+                (0u8..15)
+                    .rev()
+                    .map(|id| format!(r#""{id:02}":{{"noul":0.{}}}"#, 50u8.saturating_sub(id)))
+                    .collect::<Vec<_>>()
+                    .join(",")
+            ),
+        )?;
+        let (_, fifteen) = run(&["recall", "--cue", "fix", "--about", &about], "")?;
+        same(
+            &fifteen
+                .iter()
+                .filter_map(|keyed| {
+                    Some(format!(
+                        "{}={}",
+                        keyed.split_once(' ')?.0,
+                        keyed.split_once("): ")?.1.split_once(" \u{2014}")?.0
+                    ))
+                })
+                .collect::<Vec<_>>()
+                .join(" "),
+            "00=m2 01=m3 02=feedback_x1 03=feedback_x2 04=user_quokka 05=feedback_c3 06=m0 07=m1 08=feedback_c4 09=feedback_c1 10=feedback_c2 11=m5 12=m4 13=m6 14=m7",
+        )?;
+        let last: Value = serde_json::from_str(ledger(&home)?.lines().last().unwrap_or_default())?;
+        let mut scored: Vec<(u64, String)> = last["shortlist"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|entry| Some((entry["fused"].as_u64()?, format!("{}", entry["noul"]))))
+            .collect();
+        scored.sort_unstable();
+        same(
+            &scored
+                .iter()
+                .map(|pair| format!("{}:{}", pair.0, pair.1))
+                .collect::<Vec<_>>()
+                .join(" "),
+            "1:0.5 2:0.49 3:0.48 4:0.47 5:0.46 6:0.45 7:0.44 8:0.43 9:0.42 10:0.41 11:0.4 12:0.39 13:0.38 14:0.37 15:0.36",
+        )?;
         let recalls: Vec<String> = ledger(&home)?
             .lines()
             .filter_map(|text| {
                 let line: Value = serde_json::from_str(text).ok()?;
                 (line["kind"] == "recall").then(|| {
                     // the shortlisted under the cut's floor: every noul ties, so all past the
-                    // sixth (the first pass has nine candidates)
+                    // sixth (the first pass has nine candidates, the last fifteen of sixteen)
                     let floored = line["shortlist"]
                         .as_array()
                         .into_iter()
@@ -6505,7 +6564,7 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
             .collect();
         same(
             &recalls.join("|"),
-            "\"own/app\" true 6 3|\"own/app\" true 6 4|\"own/app\" true 6 4|null false 0 0|\"own/app\" false 0 0|\"own/app\" true 6 4|null true 6 4|null false 0 0|null true 6 4",
+            "\"own/app\" true 6 3|\"own/app\" true 6 7|\"own/app\" true 6 7|null false 0 0|\"own/app\" false 0 0|\"own/app\" true 6 7|null true 6 7|null false 0 0|null true 6 8|\"own/app\" true 6 9",
         )
     }
 
