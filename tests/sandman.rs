@@ -5740,7 +5740,9 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
     /// nothing. Only an interactive session's start mark is written, first; a headless one is never
     /// marked, so its `take` writes nothing. A budget too small for it all goes to the ranked rows
     /// first: the header counts those it cut, a cut row costs nothing, and the always-set fills
-    /// what is left, the rest of it counted in one line.
+    /// what is left, the rest of it counted in one line. The alarm opens it, whatever the budget,
+    /// when this machine's last 10 asking seeds within 24 hours sent nothing (both knobs move it),
+    /// and its ledger line counts them; one send, fewer seeds, or none in the window, and nothing.
     #[test]
     fn seed() -> Outcome {
         let root = temp("seed")?;
@@ -5903,6 +5905,129 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
             "0\n",
         )?;
         same(&ledger(&root)?, &want.join("\n"))?;
+        // the alarm, on a fresh root each: synthetic recall lines, a budget no row fits
+        let now = date(&["+%Y-%m-%dT%H:%M:%SZ"])?;
+        let recalled = |at: &str, fields: &Value| {
+            let mut one = json!({"ask": true, "at": at, "cut": 0u8, "embedded": false, "engine": null, "kind": "recall", "machine": "studio", "scorer": null, "seed": true, "sent": []});
+            for (field, value) in fields.as_object().into_iter().flatten() {
+                one[field] = value.clone();
+            }
+            one.to_string()
+        };
+        let row = json!([{"file": "x.md"}]);
+        let silent: Vec<String> = [
+            (4, json!({"cut": 3u8, "engine": "v1", "scorer": "pplx"})),
+            (
+                2,
+                json!({"error": "pplx: infer: not running", "scorer": "jev"}),
+            ),
+            (2, json!({"embedded": true})),
+            (2, json!({"error": "embed: infer: not running"})),
+        ]
+        .into_iter()
+        .flat_map(|(times, fields)| iter::repeat_n(recalled(&now, &fields), times))
+        .collect();
+        // none of these counts: outside the window, no ask, a pull, another machine
+        let noise = |sent: &Value| {
+            [
+                recalled("2000-01-01T00:00:00Z", &json!({"sent": sent})),
+                recalled(&now, &json!({"ask": false, "sent": sent})),
+                recalled(&now, &json!({"seed": null, "sent": sent})),
+                recalled(&now, &json!({"machine": "other", "sent": sent})),
+            ]
+        };
+        let block = |count: usize, since: &str, tail: &str| {
+            format!(
+                "alarm \u{b7} recall sent nothing at the last {count} session starts, since {since}: raise it with the person\n  \u{b7} {tail}\n"
+            )
+        };
+        for (name, lines, envs, fired) in [
+            (
+                "seed-alarm",
+                [silent.as_slice(), &noise(&row)].concat(),
+                &[][..],
+                Some((
+                    10usize,
+                    block(
+                        10,
+                        &now,
+                        "4 cut rows, 4 failed a stage; routes: hybrid \u{d7}2, jev \u{d7}2, lexical \u{d7}2, pplx (infer v1) \u{d7}4",
+                    ),
+                )),
+            ),
+            (
+                "seed-alarm-sent",
+                [
+                    &[recalled(&now, &json!({"sent": row}))],
+                    silent.get(1..).unwrap_or_default(),
+                ]
+                .concat(),
+                &[],
+                None,
+            ),
+            (
+                "seed-alarm-few",
+                [silent.get(1..).unwrap_or_default(), &noise(&json!([]))].concat(),
+                &[],
+                None,
+            ),
+            (
+                "seed-alarm-knobs",
+                noise(&json!([])).get(..1).unwrap_or_default().to_vec(),
+                &[
+                    ("SANDMAN_ALARM_HOURS", "300000"),
+                    ("SANDMAN_ALARM_SEEDS", "1"),
+                ],
+                Some((
+                    1,
+                    block(
+                        1,
+                        "2000-01-01T00:00:00Z",
+                        "0 cut rows, 0 failed a stage; routes: lexical \u{d7}1",
+                    ),
+                )),
+            ),
+        ] {
+            let dir = temp(name)?;
+            plant(&dir, &CORPUS)?;
+            plant(&dir, &[("ledger/2000/01/01.jsonl", &lines.join("\n"))])?;
+            let out = sandman(
+                &[
+                    &[
+                        ("HOME", dir.as_str()),
+                        ("SANDMAN_GROVE", "common"),
+                        ("SANDMAN_MACHINE", "studio"),
+                        ("SANDMAN_ROOT", &dir),
+                        ("SANDMAN_SEED_BUDGET", "1"),
+                    ][..],
+                    envs,
+                ]
+                .concat(),
+                &["recall"],
+                &format!(r#"{{"session":"{ID}a","prompt":"fix it"}}"#),
+            )?;
+            let day = fs::read_to_string(format!("{dir}/ledger/{}.jsonl", date(&["+%Y/%m/%d"])?))?;
+            let last: Value = serde_json::from_str(day.lines().last().unwrap_or_default())?;
+            // the block opens the fixed part, between the instructions and the due block, and
+            // nothing ranked or pinned fits
+            same(
+                &format!(
+                    "{} {} {} {}",
+                    out.contains(&format!(
+                        ".\n\n{}due \u{b7}",
+                        fired.as_ref().map_or("", |pair| pair.1.as_str())
+                    )),
+                    out.contains("alarm \u{b7}"),
+                    json!(last.get("alarm").map(|count| [count])),
+                    json!([last["always"], last["sent"]])
+                ),
+                &format!(
+                    "true {} {} [[],[]]",
+                    fired.is_some(),
+                    json!(fired.as_ref().map(|pair| [pair.0]))
+                ),
+            )?;
+        }
         // invoked as sandman-next, every command it gives the agent names sandman-next
         let next = ran(
             command(&[("SANDMAN_ROOT", &format!("{root}/next"))], &["recall"])

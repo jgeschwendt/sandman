@@ -3744,19 +3744,69 @@ fn main() -> ExitCode {
             let (grove, repos, label) = labels(&home, &claude);
             let (always, candidates) = pool(&root, &label);
             let path = |memory: &Value| text(&memory["path"]).to_owned();
-            // what this session's earlier recalls sent is not sent again
-            let earlier: Vec<Value> = ledger(&root)
+            // one walk of the ledger: what this session's earlier recalls sent is not sent again,
+            // and the seed reads this machine's recent seeds for the alarm
+            let recalls: Vec<Value> = ledger(&root)
                 .into_iter()
-                .filter(|line| {
-                    line["kind"] == "recall"
-                        && session.as_deref().is_some_and(|id| line["session"] == id)
-                })
+                .filter(|line| line["kind"] == "recall")
                 .collect();
-            let before: BTreeSet<&str> = earlier
+            let before: BTreeSet<&str> = recalls
                 .iter()
+                .filter(|line| session.as_deref().is_some_and(|id| line["session"] == id))
                 .flat_map(|line| line["sent"].as_array().into_iter().flatten())
                 .filter_map(|sent| sent["file"].as_str())
                 .collect();
+            // the alarm: `$SANDMAN_ALARM_SEEDS` (10) or more of this machine's asking seeds in the
+            // last `$SANDMAN_ALARM_HOURS` (24), and not one ranked row sent among them
+            let alarm = seed
+                .then(|| {
+                    let (mine, hours) = (machine(&root), setting("SANDMAN_ALARM_HOURS", 24u64));
+                    let since = utc(SystemTime::now()
+                        .checked_sub(Duration::from_secs(hours.saturating_mul(3600)))
+                        .unwrap_or(UNIX_EPOCH));
+                    let quiet: Vec<&Value> = recalls
+                        .iter()
+                        .filter(|line| {
+                            line["seed"] == true
+                                && line["ask"] == true
+                                && line["machine"] == mine.as_str()
+                                && text(&line["at"]) >= since.as_str()
+                        })
+                        .collect();
+                    let silent = quiet
+                        .iter()
+                        .all(|line| line["sent"].as_array().is_none_or(Vec::is_empty));
+                    (silent && quiet.len() >= setting("SANDMAN_ALARM_SEEDS", 10)).then(|| {
+                        let count = |held: fn(&Value) -> bool| quiet.iter().filter(|line| held(line)).count();
+                        let mut routes: BTreeMap<String, usize> = BTreeMap::new();
+                        for line in &quiet {
+                            let route = match (line["scorer"].as_str(), line["engine"].as_str()) {
+                                (Some(scorer), Some(engine)) => format!("{scorer} (infer {engine})"),
+                                (Some(scorer), None) => scorer.to_owned(),
+                                (None, _) if line["embedded"] == true => "hybrid".to_owned(),
+                                (None, _) => "lexical".to_owned(),
+                            };
+                            let tally = routes.entry(route).or_default();
+                            *tally = tally.saturating_add(1);
+                        }
+                        (
+                            quiet.len(),
+                            format!(
+                                "alarm \u{b7} recall sent nothing at the last {} session starts, since {}: raise it with the person\n  \u{b7} {} cut rows, {} failed a stage; routes: {}\n",
+                                quiet.len(),
+                                quiet.iter().map(|line| text(&line["at"])).min().unwrap_or_default(),
+                                count(|line| line["cut"].as_u64().is_some_and(|cut| cut > 0)),
+                                count(|line| line["error"].is_string()),
+                                routes
+                                    .iter()
+                                    .map(|(route, seen)| format!("{route} \u{d7}{seen}"))
+                                    .collect::<Vec<_>>()
+                                    .join(", ")
+                            ),
+                        )
+                    })
+                })
+                .flatten();
             // the repository the work is in: the pull's `--about`, the seed's cwd when it is
             // inside a repository under the grove root
             let given = flag("--about")
@@ -4114,12 +4164,17 @@ fn main() -> ExitCode {
                     line[field] = set.as_str().into();
                 }
             }
+            if let Some(fired) = alarm.as_ref() {
+                line["alarm"] = fired.0.into();
+            }
             let foot = &*format!("read one in full: {me} show <path>\n");
-            // the seed opens with its instructions, what is due and the always-set's heading
+            // the seed opens with its instructions, the alarm, what is due and the always-set's
+            // heading
             let opening = if seed {
                 format!(
-                    "{}\n\n{}always \u{b7} about the person, or pinned\n",
+                    "{}\n\n{}{}always \u{b7} about the person, or pinned\n",
                     SEED.replace("<id>", sid).replace("<me>", me),
+                    alarm.as_ref().map_or("", |fired| fired.1.as_str()),
                     agenda(&root, false, 10, me, &label)
                 )
             } else {
