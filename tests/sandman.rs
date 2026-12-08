@@ -5398,7 +5398,8 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
     /// again, a tie newer first, then the decision's order, the header naming the engine that
     /// answered and the ledger line its version; a later pull of the session repeats
     /// nothing sent, embeds only its query; a pull's stdout under a budget is
-    /// `docs/data/recall-digest.txt`, and `$SANDMAN_RECALL_CAP` caps its lines.
+    /// `docs/data/recall-digest.txt`, and `$SANDMAN_RECALL_CAP` caps its lines. A seed ranks on
+    /// stdin's `cue` when one is named (its line says `cued`), on the prompt when it is blank.
     #[test]
     fn recall() -> Outcome {
         let root = temp("recall")?;
@@ -5442,7 +5443,7 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
             &run(
                 &["recall"],
                 &format!(
-                    r#"{{"session":"{session}","cwd":"/work/alpha","surface":"cli","interactive":true,"prompt":"{clocked}"}}"#
+                    r#"{{"session":"{session}","cue":" ","cwd":"/work/alpha","surface":"cli","interactive":true,"prompt":"{clocked}"}}"#
                 ),
                 &[],
             )?,
@@ -5594,6 +5595,32 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
                 stats(0, 0)
             ),
         )?;
+        // a seed whose caller names a cue ranks on it, trimmed, in the prompt's place: the same
+        // pass, and the judge's state is the cue
+        same(
+            &run(
+                &["recall"],
+                &format!(
+                    r#"{{"session":"{ID}c","cue":" {clocked}\n","prompt":"a routine's whole document"}}"#
+                ),
+                &[("SANDMAN_FLOOR", "0.95")],
+            )?,
+            &format!(
+                "0\n{}{header}read one in full: sandman show <path>\n{}",
+                sample
+                    .get(..sample.find("recall \u{b7}").unwrap_or_default())
+                    .unwrap_or_default()
+                    .replace(&session, &format!("{ID}c")),
+                stats(0, 0)
+            ),
+        )?;
+        same(
+            fs::read_to_string(format!("{root}/pplx.in"))?
+                .lines()
+                .last()
+                .unwrap_or_default(),
+            &format!(r#"{{"op":"decide","questions":{{{asked}}},"state":"{clocked}"}}"#),
+        )?;
         let sent = |files: &[&str]| {
             files
                 .iter()
@@ -5727,6 +5754,10 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
                 line(clocked, 0, &[], "null", &floored(&[low; 6])),
                 format!(
                     r#"{{"always":["common/project_pinned.md","common/user_short.md","traces/common/user_terse.md"],"ask":true,"at":"A","considered":6,"cue":"{clocked}","cut":0,"embedded":true,"engine":"2026.11.4-1a2b3c4","kind":"recall","machine":"studio","ms":0,"scorer":"pplx","seed":true,"sent":[],"session":"{ID}b","shortlist":[{}],"tokens":300}}"#,
+                    floored(&[low; 6])
+                ),
+                format!(
+                    r#"{{"always":["common/project_pinned.md","common/user_short.md","traces/common/user_terse.md"],"ask":true,"at":"A","considered":6,"cue":"{clocked}","cued":true,"cut":0,"embedded":true,"engine":"2026.11.4-1a2b3c4","kind":"recall","machine":"studio","ms":0,"scorer":"pplx","seed":true,"sent":[],"session":"{ID}c","shortlist":[{}],"tokens":300}}"#,
                     floored(&[low; 6])
                 ),
             ]

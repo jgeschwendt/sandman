@@ -3719,7 +3719,12 @@ fn main() -> ExitCode {
         }
         "recall" => {
             let session = seed.then(|| sid.to_owned()).or_else(|| pull.clone());
-            let cue = cued.unwrap_or_else(|| text(&got("prompt")).to_owned());
+            // the seed ranks on stdin's `cue` when its caller names one, else on the first prompt
+            let offered = Some(text(&got("cue")).trim().to_owned()).filter(|said| !said.is_empty());
+            let supplied = offered.is_some();
+            let cue = cued
+                .or(offered)
+                .unwrap_or_else(|| text(&got("prompt")).to_owned());
             // first, so a slow or failed seed never loses the start; a headless run is never marked
             drop((seed && got("interactive") == true).then(|| marked("start")));
             if seed && pipeline {
@@ -4159,13 +4164,16 @@ fn main() -> ExitCode {
                 "scorer": scorer.as_ref().map(|pair| &pair.0), "sent": [], "session": session,
                 "tokens": tokens,
             });
-            for (field, value) in [("about", &about), ("error", &failed)] {
-                if let Some(set) = value.as_ref() {
-                    line[field] = set.as_str().into();
+            // the fields a line carries only when set
+            for (field, value) in [
+                ("about", about.clone().map(Value::from)),
+                ("alarm", alarm.as_ref().map(|fired| fired.0.into())),
+                ("cued", supplied.then(|| true.into())),
+                ("error", failed.clone().map(Value::from)),
+            ] {
+                if let Some(set) = value {
+                    line[field] = set;
                 }
-            }
-            if let Some(fired) = alarm.as_ref() {
-                line["alarm"] = fired.0.into();
             }
             let foot = &*format!("read one in full: {me} show <path>\n");
             // the seed opens with its instructions, the alarm, what is due and the always-set's
