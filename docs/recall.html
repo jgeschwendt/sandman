@@ -282,7 +282,7 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
       only.</li>
     <li>The decision model sees each of the ten as <code class="code">Memory (&lt;label&gt;): &lt;name&gt; — &lt;description,
       160&gt;. &lt;question&gt;</code> beside the state.</li>
-    <li>Traces are candidates too, from the moment they are written: a <a class="link" href="#tool"><code class="code">remember</code></a> made at 10:05 is recallable at 10:06, marked <code class="code">~</code> until consolidation keeps, merges or prunes it; a <code class="code">user</code> trace rides the always-set.</li>
+    <li>Traces are candidates too, from the moment they are written: a <a class="link" href="#tool"><code class="code">remember</code></a> made at 10:05 is recallable at 10:06, marked <code class="code">~</code> until consolidation keeps, merges or prunes it; a <code class="code">user</code> trace of the home or grove-root bank rides the always-set.</li>
     <li>Knowledge pages and playbooks, and their traces, are candidates in the same pass under the label
       <code class="code">knowledge · &lt;topic&gt;</code>: no repository's bonus, never the always-set
       (<a class="link" href="knowledge.html#recall">the knowledge store</a>).</li>
@@ -293,8 +293,10 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
   <header class="decision-head">
     <h2 class="h2">What comes along without a vote?</h2><span class="badge badge-ok">settled</span>
   </header>
-  <p>Every <code class="code">user</code> memory, plus any pinned: facts about the person bear on every session
-    whatever the cue. They ride the seed only, printed ahead of the ranked lines and budgeted after them: the
+  <p>Every <code class="code">user</code> memory homed in the home bank or the grove root's, plus any pinned: facts
+    about the person bear on every session whatever the cue. A <code class="code">user</code> memory homed anywhere
+    else, a repository's or a scratch directory's, is an ordinary candidate, ranked and cut like the rest; a pin is
+    the per-note way to make one ride from any bank. They ride the seed only, printed ahead of the ranked lines and budgeted after them: the
     ranked lines claim the seed's budget first and the set fills what they leave, in its order, so it can never
     starve them. A pull never prints them; at the default 4,000 a pull that did had room for nothing else.</p>
   <ul class="stack claims" role="list">
@@ -403,8 +405,8 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
   </header>
   <p>Local: both models run on this machine, and nothing leaves it unless hosted Jev is placed in the scorer order
     and reached, which today needs pplx to fail first. Then the cue and ten names, descriptions and repository
-    labels go to <code class="code">api.typesafe.ai</code>; bodies never do. The <code class="code">user</code> memories
-    and pinned ones are never candidates: they ride the seed unscored.</p>
+    labels go to <code class="code">api.typesafe.ai</code>; bodies never do. The home and grove-root
+    <code class="code">user</code> memories and pinned ones are never candidates: they ride the seed unscored.</p>
 </section>
 
 <section class="docs-section" id="record">

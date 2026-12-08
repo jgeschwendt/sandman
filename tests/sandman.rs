@@ -23,8 +23,9 @@ mod tests {
     use std::{env, fs, iter, thread};
 
     /// Recall's corpus: candidates in two banks (one description past 160 characters, a tie on
-    /// score broken by date, a remembered trace), and in a third a `user` memory, a pinned one and a
-    /// `user` trace (the always-set) and a muted one (nothing); and intentions, never candidates:
+    /// score broken by date, a remembered trace), and in a third, the grove root's under
+    /// `SANDMAN_GROVE=common`, a `user` memory, a pinned one and a `user` trace (the always-set)
+    /// and a muted one (nothing); and intentions, never candidates:
     /// two past due, one waiting on an event, one upcoming, one done.
     const CORPUS: [(&str, &str); 15] = [
         (
@@ -4833,6 +4834,7 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
         let session = format!("{ID}c");
         let envs = [
             ("CLAUDE_CODE_SESSION_ID", session.as_str()),
+            ("SANDMAN_GROVE", "common"),
             ("SANDMAN_MACHINE", "studio"),
             ("SANDMAN_ROOT", &root),
             ("SANDMAN_SCORERS", ""),
@@ -5413,6 +5415,7 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
                     [
                         ("HOME", root.as_str()),
                         ("PATH", &path),
+                        ("SANDMAN_GROVE", "common"),
                         ("SANDMAN_MACHINE", "studio"),
                         ("SANDMAN_ROOT", &root),
                     ]
@@ -5691,6 +5694,7 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
                 &[
                     ("HOME", root.as_str()),
                     ("PATH", &path),
+                    ("SANDMAN_GROVE", "common"),
                     ("SANDMAN_MACHINE", "studio"),
                     ("SANDMAN_ROOT", &root),
                     ("SANDMAN_SEED_BUDGET", budget),
@@ -5786,6 +5790,7 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
             let mut all = vec![
                 ("HOME", root.clone()),
                 ("PATH", path.clone()),
+                ("SANDMAN_GROVE", "common".to_owned()),
                 ("SANDMAN_MACHINE", "studio".to_owned()),
                 ("SANDMAN_RECALL_MS", "2000".to_owned()),
                 ("SANDMAN_ROOT", root.clone()),
@@ -6123,6 +6128,49 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
             let (got, _) = run(args, &stdin)?;
             same(got.get(..want.len()).unwrap_or(&got), &want)?;
         }
+        // a `user` note rides always from the home bank and the grove root's only: a repository's
+        // is a ranked candidate, and a pin rides from any bank
+        let (homed, rooted) = (key(&home), key(&grove));
+        for (bank, file, kind, extra) in [
+            (&homed, "user_h", "user", ""),
+            (&rooted, "user_g", "user", ""),
+            (&app, "feedback_p", "feedback", "recall: pin\n"),
+            (&app, "user_quokka", "user", ""),
+        ] {
+            plant(
+                &home,
+                &[(
+                    &format!("memories/{bank}/{file}.md"),
+                    &format!("---\nname: {file}\ndescription: d\ntype: {kind}\n{extra}---\n\nm.\n"),
+                )],
+            )?;
+        }
+        let row = |bank: &str, file: &str, kind: &str| {
+            format!("{file} ({kind} \u{b7} {bank}/{file}.md) \u{2014} d\n")
+        };
+        for (args, stdin, want) in [
+            (
+                ["recall"].as_slice(),
+                seeded("d", &grove, "go"),
+                format!(
+                    "null {always}  \u{b7} {}  \u{b7} {}  \u{b7} {}read one in full",
+                    row(&homed, "user_h", "user"),
+                    row(&rooted, "user_g", "user"),
+                    row(&app, "feedback_p", "feedback")
+                ),
+            ),
+            (
+                &["recall", "--cue", "quokka"],
+                String::new(),
+                format!(
+                    "\"quokka\" 0\nrecall \u{b7} quokka \u{b7} 6 of 14 \u{b7} pplx: embed failed\n1.00 {}",
+                    row(&app, "user_quokka", "user")
+                ),
+            ),
+        ] {
+            let (got, _) = run(args, &stdin)?;
+            same(got.get(..want.len()).unwrap_or(&got), &want)?;
+        }
         let recalls: Vec<String> = ledger(&home)?
             .lines()
             .filter_map(|text| {
@@ -6139,7 +6187,7 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
             .collect();
         same(
             &recalls.join("|"),
-            "\"own/app\" true 6|\"own/app\" true 6|\"own/app\" true 6|null false 0|\"own/app\" false 0|\"own/app\" true 6|null true 6",
+            "\"own/app\" true 6|\"own/app\" true 6|\"own/app\" true 6|null false 0|\"own/app\" false 0|\"own/app\" true 6|null true 6|null false 0|null true 6",
         )
     }
 
@@ -6160,6 +6208,7 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
         let envs = [
             ("HOME", root.as_str()),
             ("PATH", &path),
+            ("SANDMAN_GROVE", "common"),
             ("SANDMAN_MACHINE", "studio"),
             ("SANDMAN_ROOT", &root),
         ];
@@ -6226,6 +6275,7 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
                 ("HOME", root.as_str()),
                 ("PATH", &path),
                 ("SANDMAN_EMBED_TICK", "3"),
+                ("SANDMAN_GROVE", "common"),
                 ("SANDMAN_TICK_MS", "50"),
             ],
         )?;

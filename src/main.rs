@@ -1443,7 +1443,7 @@ fn questioned(
     label: &dyn Fn(&str) -> String,
     question: &str,
 ) -> io::Result<Option<f64>> {
-    let candidates = pool(root).1;
+    let candidates = pool(root, label).1;
     let judged: Vec<(Value, usize)> = examples(root, &candidates)
         .into_iter()
         .rev()
@@ -1551,7 +1551,7 @@ fn measure(root: &Path, bank: Option<&str>, label: &dyn Fn(&str) -> String) -> V
     let mut order = json!({"chars": held.iter().map(|note| text(&note["text"]).chars().count()).sum::<usize>(), "notes": held.len()});
     // the share of the examples recall's lexical rank now gets right: a label-1 one's note among
     // the top 5 scoring above 0, a label-0 one's not
-    let candidates = pool(root).1;
+    let candidates = pool(root, label).1;
     let labelled: Vec<String> = candidates
         .iter()
         .map(|note| label(text(&note["bank"])))
@@ -1878,15 +1878,17 @@ fn plan(root: &Path, lines: &[Value]) -> Plan {
     }
 }
 
-/// Every note recall reads, muted ones dropped: the always-set (a memory's or a memory trace's
-/// `user` or pinned, never knowledge), then the candidates, each in reader order.
-fn pool(root: &Path) -> (Vec<Value>, Vec<Value>) {
+/// Every note recall reads, muted ones dropped: the always-set (a memory or a memory trace, never
+/// knowledge: a `user` one in the home bank or the grove root's, by `label`, the banks of BM25's
+/// bonus, and a pinned one in any), then the candidates, each in reader order.
+fn pool(root: &Path, label: &dyn Fn(&str) -> String) -> (Vec<Value>, Vec<Value>) {
     every(root)
         .into_iter()
         .filter(|note| note["recall"] != "mute")
         .partition(|note| {
-            (note["type"] == "user" || note["recall"] == "pin")
-                && !text(&note["bank"]).starts_with('@')
+            let bank = text(&note["bank"]);
+            (note["recall"] == "pin" && !bank.starts_with('@'))
+                || (note["type"] == "user" && GENERAL.contains(&label(bank).as_str()))
         })
 }
 
@@ -3739,7 +3741,8 @@ fn main() -> ExitCode {
             // the bound covers the whole pass: every embedding and every scorer tried
             let (begun, limit) = (Instant::now(), Duration::from_millis(millis));
             // the always-set comes without a vote and never leaves the machine; muted, nothing
-            let (always, candidates) = pool(&root);
+            let (grove, repos, label) = labels(&home, &claude);
+            let (always, candidates) = pool(&root, &label);
             let path = |memory: &Value| text(&memory["path"]).to_owned();
             // what this session's earlier recalls sent is not sent again
             let earlier: Vec<Value> = ledger(&root)
@@ -3754,7 +3757,6 @@ fn main() -> ExitCode {
                 .flat_map(|line| line["sent"].as_array().into_iter().flatten())
                 .filter_map(|sent| sent["file"].as_str())
                 .collect();
-            let (grove, repos, label) = labels(&home, &claude);
             // the repository the work is in: the pull's `--about`, the seed's cwd when it is
             // inside a repository under the grove root
             let given = flag("--about")
@@ -4505,7 +4507,7 @@ fn main() -> ExitCode {
                     // `$SANDMAN_EMBED_TICK` a tick
                     {
                         let (cache, file) = (vectors(&data), data.join("embeddings.jsonl"));
-                        let wanted: Vec<(String, String, String)> = pool(&data)
+                        let wanted: Vec<(String, String, String)> = pool(&data, &label)
                             .1
                             .iter()
                             .map(|memory| {
@@ -4974,7 +4976,7 @@ fn main() -> ExitCode {
                                 .filter_map(vector)
                                 .collect();
                             #[expect(clippy::float_arithmetic, reason = "a cosine is float math")]
-                            let mut near: Vec<(f64, String)> = pool(&data)
+                            let mut near: Vec<(f64, String)> = pool(&data, &label)
                                 .1
                                 .iter()
                                 .filter(|note| note["bank"] != bank)
