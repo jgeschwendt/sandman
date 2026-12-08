@@ -219,6 +219,10 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
     default; here it scored lower on every measure and took 1.8 times as long, since the local server answers one
     request at a time. The request shape moves a candidate's score by .13 on average, and a rerun of either shape
     is identical, so the gap is the shape's and not noise (measured 2026-11-13 · the evaluation's shape table).</p>
+  <p>On top of the rank cut, a floor on the decision itself: a kept line whose noul is under .05 is not sent, and
+    nothing below it takes its place. .05 is the highest floor that lost no must-have on any form of the cue or
+    either half; held-out precision rose from .540 to .571, and an unrelated cue (<code class="code">bake sourdough
+    bread with rye starter</code>, top noul .021) now gets nothing (measured 2026-12-08 · release 2026.12.2's pass).</p>
 </section>
 
 <section class="docs-section" id="quality">
@@ -333,7 +337,7 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
   <table data-table>
     <thead><tr><th>path</th><th>order</th><th>kept</th><th>at most</th></tr></thead>
     <tbody>
-      <tr><td>a decision model answered</td><td>its order fused with ④'s, a tie newer first</td><td>2/66 or more</td><td>6</td></tr>
+      <tr><td>a decision model answered</td><td>its order fused with ④'s, a tie newer first</td><td>2/66 or more, then sent only with a noul of .05 or more</td><td>6</td></tr>
       <tr><td>no decision model</td><td>④'s fusion</td><td>.0284 or more, within .0063 of the top</td><td>8</td></tr>
       <tr><td>no embeddings either</td><td>BM25 with its bonus, a tie newer first</td><td>all</td><td>5</td></tr>
     </tbody>
@@ -347,8 +351,8 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
     cut, and every one after it, at no cost to the budget, and the header says so:
     <code class="code">· &lt;n&gt; cut for budget</code>. In the seed the ranked lines are budgeted ahead of the
     <a class="link" href="#always">always-set</a>.</p>
-  <p class="docs-note"><code class="code">$SANDMAN_RECALL_CAP</code>, <code class="code">--budget</code> and
-    <code class="code">$SANDMAN_SEED_BUDGET</code> move them.</p>
+  <p class="docs-note"><code class="code">$SANDMAN_RECALL_CAP</code>, <code class="code">$SANDMAN_FLOOR</code>,
+    <code class="code">--budget</code> and <code class="code">$SANDMAN_SEED_BUDGET</code> move them.</p>
 </section>
 
 <section class="docs-section" id="when">
@@ -427,7 +431,7 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
 {"at":…,"file":"traces/&lt;bank&gt;/&lt;file&gt;","id":"&lt;its id&gt;","kind":"remember","machine":…,"session":…,"type":"feedback"}</pre>
   <p class="docs-note"><strong>Proposed:</strong> sent, then read, then pinned or muted is the whole feedback loop, and two of its three parts exist already.</p>
   <ul class="stack claims" role="list">
-    <li><strong>decision</strong> — <code class="code">shortlist</code>: the ten the pass decided among, in the cut's order, each with its BM25, cosine and fused rank, the scorer's <code class="code">noul</code> (null on the hybrid and lexical cuts) and <code class="code">out</code>, why it was not sent: <code class="code">floor</code> (under the keep rule), <code class="code">seen</code> (sent earlier in the session), <code class="code">budget</code> or <code class="code">cap</code>; null when sent. A floor on the noul itself can be tuned from these lines.</li>
+    <li><strong>decision</strong> — <code class="code">shortlist</code>: the ten the pass decided among, in the cut's order, each with its BM25, cosine and fused rank, the scorer's <code class="code">noul</code> (null on the hybrid and lexical cuts) and <code class="code">out</code>, why it was not sent: <code class="code">floor</code> (under the keep rule), <code class="code">low</code> (its noul under <a class="link" href="#chosen">the floor</a>), <code class="code">seen</code> (sent earlier in the session), <code class="code">budget</code> or <code class="code">cap</code>; null when sent.</li>
     <li><strong>use</strong> — a <code class="code">show</code> line of a sent memory in the same session; before the seed and the pulls pass <code class="code">--session</code>, a read of the file in the tool log (194 on record).</li>
     <li><strong>pin, mute</strong> — from the pane: the memory's <code class="code">recall:</code> field and a ledger line.</li>
     <li><strong><a class="link" href="index.html#reflect">reflect</a></strong> reads memories sent three times or more and never read as evidence that their names and descriptions miss when they apply, and may rewrite encode's and consolidate's guidance for it, and the selection question when the recall evaluation scores the rewrite no worse (<a class="link" href="index.html#reflect">reflect</a>).</li>

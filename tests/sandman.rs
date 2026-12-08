@@ -5549,6 +5549,51 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
             ]
             .join("\n"),
         )?;
+        // the judge's floor: the clock's noul under 0.05 holds its place in the at-most of 3 and
+        // is not sent, nothing promoted; `$SANDMAN_FLOOR` over every noul sends nothing, the seed
+        // its header and footer alone
+        fs::write(
+            format!("{root}/answers"),
+            r#"{"answers":{"0":{"noul":0.01},"1":{"noul":0.9},"2":{"noul":0.2},"3":{"noul":0.7},"4":{"noul":0.7},"5":{"noul":0.1}},"usage":{"input_tokens":300},"version":"2026.11.4-1a2b3c4"}"#,
+        )?;
+        same(
+            &run(
+                &["recall", "--cue", clocked],
+                "",
+                &[("SANDMAN_RECALL_CAP", "3")],
+            )?,
+            &format!(
+                "0\nrecall \u{b7} {clocked} \u{b7} 2 of 6 \u{b7} pplx (infer 2026.11.4-1a2b3c4)\n.99 Alpha deploys need the vpn (project \u{b7} -work-alpha/project_vpn.md) \u{2014} the deploy host is private\n.97 Beta ties break by date (feedback \u{b7} -work-beta/feedback_tie.md) \u{2014} newer first\nread one in full: sandman show <path>\n{}",
+                stats(2, 3)
+            ),
+        )?;
+        let header = format!(
+            "recall \u{b7} {clocked} \u{b7} 0 of 6 \u{b7} pplx (infer 2026.11.4-1a2b3c4)\n"
+        );
+        same(
+            &run(
+                &["recall", "--cue", clocked],
+                "",
+                &[("SANDMAN_FLOOR", "0.95")],
+            )?,
+            &format!("0\n{header}nothing recalled\n{}", stats(0, 0)),
+        )?;
+        let sample = include_str!("../docs/data/recall-seed.txt");
+        same(
+            &run(
+                &["recall"],
+                &format!(r#"{{"session":"{ID}b","prompt":"{clocked}"}}"#),
+                &[("SANDMAN_FLOOR", "0.95")],
+            )?,
+            &format!(
+                "0\n{}{header}read one in full: sandman show <path>\n{}",
+                sample
+                    .get(..sample.find("recall \u{b7}").unwrap_or_default())
+                    .unwrap_or_default()
+                    .replace(&session, &format!("{ID}b")),
+                stats(0, 0)
+            ),
+        )?;
         let sent = |files: &[&str]| {
             files
                 .iter()
@@ -5608,7 +5653,21 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
                 outs,
             )
         };
-        let (budget, cap, seen) = (r#""budget""#, r#""cap""#, r#""seen""#);
+        let (budget, cap, low, seen) = (r#""budget""#, r#""cap""#, r#""low""#, r#""seen""#);
+        // the clock's noul under the floor moves it to third
+        let floored = |outs: &[&str]| {
+            short(
+                &[
+                    (2, 3, vpn, 2, "0.9"),
+                    (4, 4, tie, 4, "0.7"),
+                    (1, 1, clock_file, 1, "0.01"),
+                    (3, 2, grammar, 3, "0.2"),
+                    (5, 5, node, 5, "0.7"),
+                    (6, 6, retry, 6, "0.1"),
+                ],
+                outs,
+            )
+        };
         let line = |cue: &str, cut: u8, files: &[&str], id: &str, listed: &str| {
             format!(
                 r#"{{"ask":true,"at":"A","considered":6,"cue":"{cue}","cut":{cut},"embedded":true,"engine":"2026.11.4-1a2b3c4","kind":"recall","machine":"studio","ms":0,"scorer":"pplx","sent":[{}],"session":{id},"shortlist":[{listed}],"tokens":300}}"#,
@@ -5656,6 +5715,19 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
                     &[vpn],
                     "null",
                     &asks(&["null", cap, cap, cap, cap, cap]),
+                ),
+                line(
+                    clocked,
+                    3,
+                    &[vpn, tie],
+                    "null",
+                    &floored(&["null", "null", low, cap, cap, cap]),
+                )
+                .replace("\"score\":0.96", "\"score\":0.97"),
+                line(clocked, 0, &[], "null", &floored(&[low; 6])),
+                format!(
+                    r#"{{"always":["common/project_pinned.md","common/user_short.md","traces/common/user_terse.md"],"ask":true,"at":"A","considered":6,"cue":"{clocked}","cut":0,"embedded":true,"engine":"2026.11.4-1a2b3c4","kind":"recall","machine":"studio","ms":0,"scorer":"pplx","seed":true,"sent":[],"session":"{ID}b","shortlist":[{}],"tokens":300}}"#,
+                    floored(&[low; 6])
                 ),
             ]
             .join("\n"),
@@ -5996,14 +6068,18 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
         fs::remove_file(format!("{root}/.config/typesafe/api_key"))?;
         // nothing answers: the lexical rank, its top five
         fail("embed", "exec echo '{\"embeddings\":[]}'\n")?;
+        // the judge's floor has no noul to read on either fallback
         same(
-            &pull(&envs(&[]), &clocked)?,
+            &pull(&envs(&[("SANDMAN_FLOOR", "1")]), &clocked)?,
             "0\nrecall \u{b7} add a clock to the alpha tests \u{b7} 5 of 6 \u{b7} lexical: embed and pplx and jev failed\n1.00 Pass a clock in (feedback \u{b7} -work-alpha/feedback_clock.md) \u{2014} Tests take time from an injected clock, never a mocked one: a mock hides the drift a real clock shows within a day, and every fixture pins its dates \u{2014} na\u{ef}ve caf\n.25 Alpha deploys need the vpn (project \u{b7} -work-alpha/project_vpn.md) \u{2014} the deploy host is private\n.19 The grammar lives in one file (reference \u{b7} -work-alpha/reference_grammar.md) \u{2014} src/grammar.pest\n.00 ~Beta retries back off twice (feedback \u{b7} traces/-work-beta/feedback_retry.md) \u{2014} a failed beta deploy retries twice, then stops\n.00 Beta ties break by date (feedback \u{b7} -work-beta/feedback_tie.md) \u{2014} newer first\nread one in full: sandman show <path>\nsandman recall: embed: reply: not one embedding per text; pplx: booting; jev: no API key: set TYPESAFE_API_KEY or write it to ~/.config/typesafe/api_key\nrecall: scorer=null embedded=false ask=true about=null",
         )?;
         mend("embed")?;
         // the order is one setting: none, the hybrid; an unknown name skipped
         same(
-            &head(&pull(&envs(&[("SANDMAN_SCORERS", "")]), &clocked)?),
+            &head(&pull(
+                &envs(&[("SANDMAN_FLOOR", "1"), ("SANDMAN_SCORERS", "")]),
+                &clocked,
+            )?),
             "recall \u{b7} add a clock to the alpha tests \u{b7} 6 of 6 \u{b7} hybrid, no decision model",
         )?;
         fs::remove_file(format!("{root}/jev-down.json"))?;

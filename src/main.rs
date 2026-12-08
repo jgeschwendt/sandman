@@ -3938,25 +3938,27 @@ fn main() -> ExitCode {
                 errors.extend(failures);
                 let embedded = fused.is_some();
                 // the ledger's entry for a shortlisted candidate: its rank from 1 in each order,
-                // the scorer's value and whether the path's floor kept it
+                // the scorer's value and what the pass ruled out: `floor` under the path's keep
+                // rule, else `low` under `$SANDMAN_FLOOR`
                 let spot = |among: &[usize], index: usize| {
                     among
                         .iter()
                         .position(|&at| at == index)
                         .map(|at| at.saturating_add(1))
                 };
-                let entry = |index: usize, noul: Option<f64>, kept: bool| {
+                let entry = |index: usize, noul: Option<f64>, out: Option<&str>| {
                     json!({
                         "bm25": spot(&by_word, index),
                         "cosine": by_meaning.as_deref().and_then(|ranking| spot(ranking, index)),
                         "file": path(&candidates[index]), "fused": spot(&first, index),
-                        "noul": noul, "out": (!kept).then_some("floor"),
+                        "noul": noul, "out": out,
                     })
                 };
                 let (lines, short, max, route, scorer, tokens) = match (decided, fused) {
                     // the decision's order and the first order fused within the 10, a tie
                     // newer first, then the decision's order; kept at 2/66 or more, at most
-                    // `$SANDMAN_RECALL_CAP` (6)
+                    // `$SANDMAN_RECALL_CAP` (6); a kept row whose noul is under `$SANDMAN_FLOOR`
+                    // (0.05) holds its place and is not sent
                     (Some((scorer, (nouls, tokens, engine))), _) => {
                         let positions = order(&nouls, (0..nouls.len()).collect());
                         let mut place = vec![0usize; nouls.len()];
@@ -3975,9 +3977,15 @@ fn main() -> ExitCode {
                             |at: usize| finals[at] >= 2.0f64 / 66.0f64,
                             order(&finals, dated),
                         );
+                        let floor = setting("SANDMAN_FLOOR", 0.05f64);
                         let short: Vec<Value> = sorted
                             .iter()
-                            .map(|&at| entry(shortlist[at], Some(nouls[at]), kept(at)))
+                            .map(|&at| {
+                                let out = (!kept(at))
+                                    .then_some("floor")
+                                    .or_else(|| (nouls[at] < floor).then_some("low"));
+                                entry(shortlist[at], Some(nouls[at]), out)
+                            })
                             .collect();
                         let lines = sorted
                             .into_iter()
@@ -4010,7 +4018,7 @@ fn main() -> ExitCode {
                             .collect();
                         let short = shortlist
                             .iter()
-                            .map(|&index| entry(index, None, kept(index)))
+                            .map(|&index| entry(index, None, (!kept(index)).then_some("floor")))
                             .collect();
                         let route = "hybrid, no decision model".to_owned();
                         (lines, short, 8, route, None, 0)
@@ -4026,7 +4034,7 @@ fn main() -> ExitCode {
                         let short = sorted
                             .iter()
                             .take(10)
-                            .map(|&index| entry(index, None, true))
+                            .map(|&index| entry(index, None, None))
                             .collect();
                         let lines = sorted
                             .into_iter()
@@ -4153,6 +4161,16 @@ fn main() -> ExitCode {
                     .filter(|row| !before.contains(path(row.1).as_str()))
                     .chain(pinned.iter().map(|memory| (None, memory)))
                 {
+                    // a ranked row under the judge's floor holds its place in the at-most, unsent
+                    // and free, so nothing below it is promoted
+                    if score.is_some()
+                        && short
+                            .iter()
+                            .any(|entry| entry["out"] == "low" && entry["file"] == path(memory))
+                    {
+                        outs.push((path(memory), "low"));
+                        continue;
+                    }
                     let row = format!(
                         "{} {}{} ({} \u{b7} {}) \u{2014} {}\n",
                         score
@@ -4174,12 +4192,13 @@ fn main() -> ExitCode {
                         usize::from(score.is_some()),
                         used.saturating_add(row.chars().count()),
                     );
-                    shut[block] |= next > budget || (score.is_some() && sent.len() >= max);
+                    // until the ranked block shuts, `outs` holds only the floor's rows
+                    let inside = sent.len().saturating_add(outs.len()) < max;
+                    shut[block] |= next > budget || (score.is_some() && !inside);
                     if shut[block] {
                         cut = cut.saturating_add(1);
                         // a ranked row inside the at-most was the budget's to cut, as `starved`
                         if score.is_some() {
-                            let inside = sent.len().saturating_add(outs.len()) < max;
                             outs.push((path(memory), ["cap", "budget"][usize::from(inside)]));
                         }
                         continue;
@@ -4196,13 +4215,9 @@ fn main() -> ExitCode {
                 // of the cut rows, the always-set's are named under its block and the ranked ones
                 // inside the at-most in the header
                 let (count, left) = (sent.len(), pinned.len().saturating_sub(carried.len()));
-                let starved = cut
-                    .saturating_sub(left)
-                    .saturating_add(count)
-                    .min(max)
-                    .saturating_sub(count);
+                let starved = outs.iter().filter(|out| out.1 == "budget").count();
                 listed.push_str(&more(left));
-                // why each shortlisted note the floor kept was not sent: sent before, else the cut
+                // why each shortlisted note the pass kept was not sent: sent before, else the cut
                 let decided: Vec<Value> = short
                     .iter()
                     .cloned()
