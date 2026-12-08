@@ -56,9 +56,6 @@
   <p class="lead docs-lead">The knowledge store holds what is true beyond one project, and how a recurring task is
     done, filed by topic rather than by repository. The same unattended pipeline feeds it: encode homes a trace by its
     type, consolidate folds a topic's traces into its pages, recall ranks the pages beside the memories.</p>
-  <p class="notice notice-warn"><span>Built: the store, encode's and consolidate's split, <code class="code">remember --topic</code>,
-    recall, <code class="code">show</code> and <code class="code">chart</code> over it, consolidate's graduation into it
-    (rung 1). Not built: rehoming the existing memories, graduation out of it (<a class="link" href="#next">next</a>).</span></p>
   <nav class="row docs-toc" aria-label="sections">
     <a class="pill" href="#problem">problem</a>
     <a class="pill" href="#systems">systems</a>
@@ -78,16 +75,14 @@
   <p>Every memory is filed under the repository a session worked in. That suits a preference or a project's decision;
     it misfiles what the work discovered about a tool (how launchd stops a job, what a llama.cpp flag really does) and
     the steps of a task done again and again. Such a fact lands in whichever bank the session happened to touch, one
-    short note per fact, and a session in another repository never earns it the bank's bonus. The owner, 2026-11-14:
-    "memories are good for my preferences and project recall, but i'm finding we should have a place for general
-    knowledge and playbook type structures".</p>
+    short note per fact, and a session in another repository never earns it the bank's bonus.</p>
 </section>
 
 <section class="docs-section" id="systems">
   <header>
     <h2 class="h2">Three long-term systems</h2>
-    <p class="docs-note">Memory science names three; sandman stored one. On disk and in the CLI the words are the
-      owner's: <code class="code">knowledge</code> and <code class="code">playbook</code>.</p>
+    <p class="docs-note">Memory science names three. On disk and in the CLI they are memory types,
+      <code class="code">knowledge</code> and <code class="code">playbook</code>.</p>
   </header>
   <div class="table-wrap">
   <table data-table>
@@ -176,7 +171,7 @@
       differs, and a page grows by merges.</figcaption>
   </figure>
   <ul class="stack claims" role="list">
-    <li><strong>encode</strong> — the contract gains the two types and <code class="code">topic</code>, required for them,
+    <li><strong>encode</strong> — the contract takes the two types and <code class="code">topic</code>, required for them,
       in place of <code class="code">about</code>; a knowledge type without a slug topic fails the episode. The guidance
       says when a fact is knowledge (it holds for any project on the same tool), when a sequence is a playbook (a task
       done more than once, or steps worth repeating), and that a later episode showing a step wrong writes a corrected
@@ -240,7 +235,7 @@ kickstart -k is one atomic restart.</pre>
     <code class="code">Memory (knowledge · launchd): …</code>; it matches no repository, so no bank bonus, and the line
     shows the type: <code class="code">1.00 Swap a launchd daemon (playbook · knowledge/launchd/playbook_swap_a_launchd_daemon.md)</code>,
     a trace marked <code class="code">~</code>. Knowledge is never in the always-set, even pinned. The tick's embed job
-    covers the pages as it covers memories. With no knowledge on disk, every pinned recall output is unchanged.</p>
+    covers the pages as it covers memories.</p>
 </section>
 
 <section class="docs-section" id="next">
@@ -249,15 +244,12 @@ kickstart -k is one atomic restart.</pre>
     <p class="docs-note">Not built.</p>
   </header>
   <ul class="stack" role="list">
-    <li><strong>rehoming</strong> — a one-time, reviewed pass over the 645 memories, starting with the 109
-      <code class="code">reference</code> ones (measured 2026-11-13, <a class="link" href="recall.html#problem">recall</a>): a model proposes per memory <code class="code">keep</code> (stays episodic),
+    <li><strong>rehoming</strong> — a one-time, reviewed pass over the existing memories, starting with the
+      <code class="code">reference</code> ones: a model proposes per memory <code class="code">keep</code> (stays episodic),
       <code class="code">knowledge</code> or <code class="code">playbook</code> with a topic, written as a plan file; the
       owner reviews it; the apply step writes each moved one as a trace under <code class="code">traces/@&lt;topic&gt;/</code>
       (its <code class="code">created</code>, <code class="code">session</code> and quotes kept) and moves the original to
       <code class="code">.pruned/</code>, so consolidate builds the pages and every step is recoverable.</li>
-    <li><strong>promotion</strong> — memories graduate into pages automatically (rung 1, built); a page or playbook used across
-      sessions is proposed as a skill or a guidance line (rung 2), a lesson relearned as a mechanism (rung 3), the owner
-      approving both (<a class="link" href="index.html#cycle-graduate">graduation</a>).</li>
   </ul>
 </section>
 
@@ -267,7 +259,6 @@ kickstart -k is one atomic restart.</pre>
   </header>
   <ul class="stack claims" role="list">
     <li>Whether knowledge crowds memories out under the shared cap of 6 lines: unmeasured.</li>
-    <li>Rehoming the existing <code class="code">reference</code> memories (<a class="link" href="#next">next</a>).</li>
     <li>The <code class="code">reference</code> type's future once its general part moves: kept for a repository's
       pointers, or folded into <code class="code">knowledge</code>.</li>
   </ul>

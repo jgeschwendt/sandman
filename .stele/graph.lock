@@ -25,7 +25,7 @@
           "text": "every ledger, log and embedding-cache append is one O_APPEND write under a shared flock, opened again when forget replaced the file while it waited — no line lands in an unlinked file",
           "verified": {
             "digest": "1034eac8c2915badd53d22887ae3e9a580a2db542a4158cf14f75fd753d8da35",
-            "sha": "70d3459f30dc847a3aaa326f61b453f61386f7e5"
+            "sha": "15668445f3b3fc30491cc7f4b56066e5c3f0bb0f"
           }
         },
         {
@@ -37,7 +37,7 @@
           "text": "the machine id is minted by a hard link from a temp file, so racing first runs agree on one id",
           "verified": {
             "digest": "25c95b302722a8fa37d5432d6f911d4701c54929605383df0b78ef1dec6800b9",
-            "sha": "70d3459f30dc847a3aaa326f61b453f61386f7e5"
+            "sha": "15668445f3b3fc30491cc7f4b56066e5c3f0bb0f"
           }
         }
       ],

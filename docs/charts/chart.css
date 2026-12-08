@@ -20,7 +20,7 @@
 .chart-key { display: block; flex: none; }
 .chart-key-dash { fill: none; stroke-dasharray: 3 2; stroke-width: 1.5; }
 .chart-toggle { background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: var(--ui-radius-sm); color: var(--ui-fg-muted); cursor: pointer; font: inherit; padding: 2px 10px; }
-.chart-frame { background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: var(--ui-radius-lg); overflow-x: auto; padding: 16px; }
+.chart-frame { background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: var(--ui-radius-lg); overflow-x: auto; padding: var(--ui-space-4); }
 .chart-frame svg { display: block; max-width: none; font-family: var(--ui-font-mono); font-size: 12px; }
 .chart-links path { fill: none; stroke: var(--ui-fg-faint); stroke-opacity: 0.55; stroke-width: 2; }
 #flow marker path { fill: var(--ui-fg-muted); }

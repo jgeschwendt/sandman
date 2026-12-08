@@ -16,8 +16,8 @@ const GAPS = [1, 3, 1, 1];
 const H = 32;
 const STEP = 48;
 const KIND = { file: "var(--kind-7)", moment: "var(--kind-1)", next: "var(--kind-3)", sink: "var(--kind-4)", verb: "var(--kind-3)" };
-// the legend's words per kind; next shares the rewrite's colour and is told apart by its dashed border
-const NAME = { file: "file", moment: "moment", next: "next", sink: "consumer", verb: "this rewrite" };
+// the legend's words per kind; next shares the verb's colour and is told apart by its dashed border
+const NAME = { file: "file", moment: "moment", next: "next", sink: "consumer", verb: "verb" };
 const byId = new Map(data.nodes.map((n) => [n.id, n]));
 
 const { frame, hide, show } = mount(root, {

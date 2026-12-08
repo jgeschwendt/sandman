@@ -57,10 +57,6 @@
   <p class="lead docs-lead">Prospective memory is remembering to do something later. sandman keeps one place for work
     the person defers — "do this later", "tomorrow", "after grove ships" — and surfaces it to the first session it
     comes due in. It never does the work: due items are raised with the person.</p>
-  <p class="notice notice-warn"><span>Built: <code class="code">defer</code>, <code class="code">due</code>,
-    <code class="code">done</code>, <code class="code">drop</code>, the store, the seed's due block, the MCP tools and
-    <code class="code">chart</code>'s list. Not built: matching an event to a session, a timeline in bifrost
-    (<a class="link" href="#next">next</a>).</span></p>
   <nav class="row docs-toc" aria-label="sections">
     <a class="pill" href="#problem">problem</a>
     <a class="pill" href="#kinds">kinds</a>
@@ -79,9 +75,7 @@
   </header>
   <p>A deferred ask dies with the chat. "Let's do that tomorrow" is a turn in one transcript; the next session starts
     without it, and a memory is the wrong home: memories record what holds, not what is owed, and recall pulls them
-    by relevance to the work at hand, never by date. The owner, 2026-11-14: "you should have a calendar or timeline
-    too, i'll often tell you things like well do this later or tmrw, you should have one place for these types of
-    turns".</p>
+    by relevance to the work at hand, never by date.</p>
 </section>
 
 <section class="docs-section" id="kinds">
@@ -100,8 +94,7 @@
   </div>
   <p>The local today is <code class="code">date +%F</code>, which reads the machine's time zone
     (<code class="code">$TZ</code>, else <code class="code">/etc/localtime</code>), so "tomorrow" said at 11 pm is the
-    owner's tomorrow, not UTC's. No crate needed; the date arithmetic is the calendar's own (days since the epoch, the
-    day held to a round trip).</p>
+    owner's tomorrow, not UTC's.</p>
 </section>
 
 <section class="docs-section" id="verbs">
@@ -166,7 +159,7 @@ sample: rerun the alpha bench on the new box</pre>
     <p class="docs-note">After the instructions and the <a class="link" href="recall.html#when">alarm</a>, before the always-set, counted against the seed's budget as a fixed
       part; absent when nothing is due.</p>
   </header>
-  <p>The seed's instructions gain one sentence: when the person defers work (later, tomorrow, after X), run
+  <p>The seed's instructions carry one sentence: when the person defers work (later, tomorrow, after X), run
     <code class="code">sandman defer "&lt;their words&gt;" --when &lt;when&gt;</code> at once, and close it with
     <code class="code">sandman done &lt;id&gt;</code> once finished. The block is <code class="code">sandman due</code>'s
     own output, capped at ten rows and then <code class="code">… &lt;n&gt; more: sandman due</code>; its header carries
@@ -209,11 +202,9 @@ sample: rerun the alpha bench on the new box</pre>
 <section class="docs-section" id="surfaced">
   <header>
     <h2 class="h2">Surfaced, never acted on</h2>
-    <p class="docs-note">Settled 2026-11-14.</p>
   </header>
   <p>A due intention is shown to the session and raised with the person; the daemon never acts on one and never starts
-    a session for one, and an agent never starts the work unasked. The owner: "it should be surfaced, routines run in
-    the bg, this is generally work we do together". Work that should run unattended is a routine's, not an
+    a session for one, and an agent never starts the work unasked. Work that should run unattended is a routine's, not an
     intention's; <code class="code">serve</code>'s tick has no job here.</p>
 </section>
 
@@ -223,10 +214,8 @@ sample: rerun the alpha bench on the new box</pre>
     <p class="docs-note">Not built.</p>
   </header>
   <ul class="stack" role="list">
-    <li><strong>event matching</strong> — today every event-based intention is listed in every seed until closed.
+    <li><strong>event matching</strong> — every event-based intention is listed in every seed until closed.
       Matching one to a session's cue (the first prompt, the repository) would show it only where it bears.</li>
-    <li><strong>bifrost</strong> — a timeline drawn from <code class="code">chart</code>'s
-      <code class="code">intentions</code>, the figure above with real data.</li>
   </ul>
 </section>
 
