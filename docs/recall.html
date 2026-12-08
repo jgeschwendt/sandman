@@ -364,10 +364,16 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
     tools. Nothing in the mod calls a model per prompt.</p>
   <p>The session's start is a seed, the one verb the mod runs there: ① the start mark, first and whatever follows, an interactive session's only (a headless <code class="code">claude -p</code> run, a routine, gets the seed's text and its recall line, never a mark, so nothing ever takes or encodes it), so
     <code class="code">mark</code> keeps only calls and prompts and the short-term pointer goes; ② short instructions
-    saying memory exists and when and how to pull it (<a class="link" href="#tool">as shipped</a>); what is
-    <a class="link" href="intentions.html#seed">due</a>; ③ the always-set; ④ memories for the first prompt, only when the gate finds a real ask.</p>
+    saying memory exists and when and how to pull it (<a class="link" href="#tool">as shipped</a>); the alarm when
+    recall has gone silent; what is <a class="link" href="intentions.html#seed">due</a>; ③ the always-set; ④ memories for the first prompt, only when the gate finds a real ask.</p>
   <ul class="stack claims" role="list">
     <li>After <code class="code">/clear</code> the seed runs again for the same session: a second start mark (<code class="code">chart</code> keeps the earliest), and nothing an earlier recall sent is sent again.</li>
+    <li>A silent failure surfaces within a day: when this machine's asking seeds of the last 24 hours
+      (<code class="code">$SANDMAN_ALARM_HOURS</code>) number 10 or more (<code class="code">$SANDMAN_ALARM_SEEDS</code>) and
+      not one sent a ranked line, the seed opens with an alarm, ahead of the due block and counted before any row: how
+      many, since when, how many cut rows or failed a stage, and the routes they took, for the agent to raise with the
+      person. Its ledger line carries <code class="code">alarm</code>, the count.
+      ⁅since 2026-12-08 · a budget bug sent nothing for two weeks, unnoticed⁆</li>
   </ul>
 </section>
 
@@ -426,7 +432,7 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
     </tbody>
   </table>
 </div>
-  <pre class="snippet">{"about"?:"&lt;owner/repo&gt;","always"?:["&lt;path&gt;"],"ask":true,"at":…,"considered":n,"cue":"&lt;200&gt;","cut":n,"embedded":true,"engine":"&lt;version&gt;","error"?,"kind":"recall","machine":…,"ms":n,"scorer":"pplx","seed"?:true,"sent":[{"file":"&lt;path&gt;","id":"&lt;its id&gt;","score":0.97}],"session":…,"shortlist":[{"bm25":2,"cosine":3,"file":"&lt;path&gt;","fused":2,"noul":0.9,"out":null}],"tokens":n}
+  <pre class="snippet">{"about"?:"&lt;owner/repo&gt;","alarm"?:n,"always"?:["&lt;path&gt;"],"ask":true,"at":…,"considered":n,"cue":"&lt;200&gt;","cut":n,"embedded":true,"engine":"&lt;version&gt;","error"?,"kind":"recall","machine":…,"ms":n,"scorer":"pplx","seed"?:true,"sent":[{"file":"&lt;path&gt;","id":"&lt;its id&gt;","score":0.97}],"session":…,"shortlist":[{"bm25":2,"cosine":3,"file":"&lt;path&gt;","fused":2,"noul":0.9,"out":null}],"tokens":n}
 {"at":…,"file":"&lt;path&gt;","id":"&lt;its id&gt;","kind":"show","machine":…,"session":…}
 {"at":…,"file":"traces/&lt;bank&gt;/&lt;file&gt;","id":"&lt;its id&gt;","kind":"remember","machine":…,"session":…,"type":"feedback"}</pre>
   <p class="docs-note"><strong>Proposed:</strong> sent, then read, then pinned or muted is the whole feedback loop, and two of its three parts exist already.</p>
@@ -465,7 +471,7 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
   <ul class="stack claims" role="list">
     <li><strong><code class="code">sandman recall &lt; {"session","prompt"?,…}</code></strong>
       <span class="badge badge-ok">built</span> — the seed, once at the first prompt: ① the start mark, first and
-      whatever follows, only when <code class="code">interactive</code> is true; then, within 9,000 characters, the instructions with the session id, the <a class="link" href="intentions.html#seed">due block</a>, the always-set, the
+      whatever follows, only when <code class="code">interactive</code> is true; then, within 9,000 characters, the instructions with the session id, the <a class="link" href="#when">alarm</a> when recall has gone silent, the <a class="link" href="intentions.html#seed">due block</a>, the always-set, the
       prompt's ranked lines when the gate finds an ask, and the footer, the ranked lines budgeted ahead of the always-set; past 4 s, what the stages that answered allow.
       <code class="code">CLAUDE_MEMORY_PIPELINE=1</code>: that mark only. Bad stdin: exit 2, nothing written.</li>
     <li><strong><code class="code">sandman recall --cue "…" [--about &lt;path&gt;] [--session &lt;uuid&gt;] [--budget &lt;chars&gt;]</code></strong>
