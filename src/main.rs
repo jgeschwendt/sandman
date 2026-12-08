@@ -3875,7 +3875,7 @@ fn main() -> ExitCode {
                 {
                     fail(error);
                 }
-                let fused = match query {
+                let (fused, by_meaning) = match query {
                     Ok(vector) => {
                         let cosine: Vec<f64> = held
                             .iter()
@@ -3899,11 +3899,11 @@ fn main() -> ExitCode {
                                 fused[index] += reciprocal(rank);
                             }
                         }
-                        Some(fused)
+                        (Some(fused), Some(by_meaning))
                     }
                     Err(error) => {
                         fail(error);
-                        None
+                        (None, None)
                     }
                 };
                 // a tie in the fused order keeps the lexical order
@@ -3937,7 +3937,23 @@ fn main() -> ExitCode {
                 let (decided, failures) = decide(&root, &home, &questions, &state, begun, limit);
                 errors.extend(failures);
                 let embedded = fused.is_some();
-                let (lines, max, route, scorer, tokens) = match (decided, fused) {
+                // the ledger's entry for a shortlisted candidate: its rank from 1 in each order,
+                // the scorer's value and whether the path's floor kept it
+                let spot = |among: &[usize], index: usize| {
+                    among
+                        .iter()
+                        .position(|&at| at == index)
+                        .map(|at| at.saturating_add(1))
+                };
+                let entry = |index: usize, noul: Option<f64>, kept: bool| {
+                    json!({
+                        "bm25": spot(&by_word, index),
+                        "cosine": by_meaning.as_deref().and_then(|ranking| spot(ranking, index)),
+                        "file": path(&candidates[index]), "fused": spot(&first, index),
+                        "noul": noul, "out": (!kept).then_some("floor"),
+                    })
+                };
+                let (lines, short, max, route, scorer, tokens) = match (decided, fused) {
                     // the decision's order and the first order fused within the 10, a tie
                     // newer first, then the decision's order; kept at 2/66 or more, at most
                     // `$SANDMAN_RECALL_CAP` (6)
@@ -3955,13 +3971,22 @@ fn main() -> ExitCode {
                             when(&candidates[shortlist[*right]])
                                 .cmp(&when(&candidates[shortlist[*left]]))
                         });
-                        let lines = order(&finals, dated)
+                        let (kept, sorted) = (
+                            |at: usize| finals[at] >= 2.0f64 / 66.0f64,
+                            order(&finals, dated),
+                        );
+                        let short: Vec<Value> = sorted
+                            .iter()
+                            .map(|&at| entry(shortlist[at], Some(nouls[at]), kept(at)))
+                            .collect();
+                        let lines = sorted
                             .into_iter()
-                            .filter(|&at| finals[at] >= 2.0f64 / 66.0f64)
+                            .filter(|&at| kept(at))
                             .map(|at| (finals[at] * 61.0f64 / 2.0f64, shortlist[at]))
                             .collect();
                         (
                             lines,
+                            short,
                             setting("SANDMAN_RECALL_CAP", 6),
                             engine.as_ref().map_or_else(
                                 || scorer.clone(),
@@ -3974,38 +3999,68 @@ fn main() -> ExitCode {
                     // no decision model: the reference's hybrid cut on the first fusion
                     (None, Some(scores)) => {
                         let top = first.first().map_or(0.0f64, |&index| scores[index]);
+                        let kept = |index: usize| {
+                            scores[index] >= 0.028_438_886_647_841_874f64
+                                && scores[index] >= top - 0.006_272_091_157_751_175f64
+                        };
                         let lines = first
                             .iter()
-                            .filter(|&&index| {
-                                scores[index] >= 0.028_438_886_647_841_874f64
-                                    && scores[index] >= top - 0.006_272_091_157_751_175f64
-                            })
+                            .filter(|&&index| kept(index))
                             .map(|&index| (scores[index] * 61.0f64 / 2.0f64, index))
                             .collect();
-                        (lines, 8, "hybrid, no decision model".to_owned(), None, 0)
+                        let short = shortlist
+                            .iter()
+                            .map(|&index| entry(index, None, kept(index)))
+                            .collect();
+                        let route = "hybrid, no decision model".to_owned();
+                        (lines, short, 8, route, None, 0)
                     }
                     // neither: the lexical rank, each over the top one, a tie newer first
                     (None, None) => {
                         let top = by_word.first().map_or(0.0f64, |&index| lexical[index]);
-                        let mut dated = by_word;
+                        let mut dated = by_word.clone();
                         dated.sort_by(|left, right| {
                             when(&candidates[*right]).cmp(&when(&candidates[*left]))
                         });
-                        let lines = order(&lexical, dated)
+                        let sorted = order(&lexical, dated);
+                        let short = sorted
+                            .iter()
+                            .take(10)
+                            .map(|&index| entry(index, None, true))
+                            .collect();
+                        let lines = sorted
                             .into_iter()
                             .map(|index| (lexical[index] / top.max(f64::MIN_POSITIVE), index))
                             .collect();
-                        (lines, 5, "lexical".to_owned(), None, 0)
+                        (lines, short, 5, "lexical".to_owned(), None, 0)
                     }
                 };
-                (lines, max, route, scorer, embedded, tokens, errors)
+                (lines, short, max, route, scorer, embedded, tokens, errors)
             };
-            let (ranked, max, route, scorer, embedded, tokens, errors) =
+            let (ranked, short, max, route, scorer, embedded, tokens, errors) =
                 if ask && !candidates.is_empty() {
-                    let (lines, max, route, scorer, embedded, tokens, errors) = pass();
-                    (lines, max, Some(route), scorer, embedded, tokens, errors)
+                    let (lines, short, max, route, scorer, embedded, tokens, errors) = pass();
+                    (
+                        lines,
+                        short,
+                        max,
+                        Some(route),
+                        scorer,
+                        embedded,
+                        tokens,
+                        errors,
+                    )
                 } else {
-                    (Vec::new(), usize::MAX, None, None, false, 0, Vec::new())
+                    (
+                        Vec::new(),
+                        Vec::new(),
+                        usize::MAX,
+                        None,
+                        None,
+                        false,
+                        0,
+                        Vec::new(),
+                    )
                 };
             let failing = errors
                 .iter()
@@ -4083,13 +4138,14 @@ fn main() -> ExitCode {
                 .concat()
                 .chars()
                 .count();
-                let (mut listed, mut carried, mut digest, mut sent, mut cut, mut shut) = (
+                let (mut listed, mut carried, mut digest, mut sent, mut cut, mut shut, mut outs) = (
                     String::new(),
                     Vec::new(),
                     String::new(),
                     Vec::new(),
                     0usize,
                     [false; 2],
+                    Vec::new(),
                 );
                 for (score, memory) in ranked
                     .iter()
@@ -4121,6 +4177,11 @@ fn main() -> ExitCode {
                     shut[block] |= next > budget || (score.is_some() && sent.len() >= max);
                     if shut[block] {
                         cut = cut.saturating_add(1);
+                        // a ranked row inside the at-most was the budget's to cut, as `starved`
+                        if score.is_some() {
+                            let inside = sent.len().saturating_add(outs.len()) < max;
+                            outs.push((path(memory), ["cap", "budget"][usize::from(inside)]));
+                        }
                         continue;
                     }
                     used = next;
@@ -4141,7 +4202,27 @@ fn main() -> ExitCode {
                     .min(max)
                     .saturating_sub(count);
                 listed.push_str(&more(left));
-                (line["cut"], line["sent"]) = (cut.into(), sent.into());
+                // why each shortlisted note the floor kept was not sent: sent before, else the cut
+                let decided: Vec<Value> = short
+                    .iter()
+                    .cloned()
+                    .map(|mut entry| {
+                        let file = text(&entry["file"]).to_owned();
+                        if entry["out"].is_null() {
+                            entry["out"] = if before.contains(file.as_str()) {
+                                "seen".into()
+                            } else {
+                                outs.iter()
+                                    .find(|out| out.0 == file)
+                                    .map(|out| out.1)
+                                    .into()
+                            };
+                        }
+                        entry
+                    })
+                    .collect();
+                (line["cut"], line["sent"], line["shortlist"]) =
+                    (cut.into(), sent.into(), decided.into());
                 if seed {
                     (line["always"], line["seed"]) = (carried.into(), true.into());
                 }

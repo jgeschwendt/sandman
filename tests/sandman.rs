@@ -5582,9 +5582,36 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
             "-work-beta/project_node.md",
             "traces/-work-beta/feedback_retry.md",
         );
-        let line = |cue: &str, cut: u8, files: &[&str], id: &str| {
+        // the ten the scorer was asked, in the cut's order: each rank from 1, its noul, and why
+        // one was not sent
+        let short = |rows: &[(u8, u8, &str, u8, &str)], outs: &[&str]| {
+            rows.iter()
+                .zip(outs)
+                .map(|(&(bm25, cosine, file, fused, noul), out)| {
+                    format!(
+                        r#"{{"bm25":{bm25},"cosine":{cosine},"file":"{file}","fused":{fused},"noul":{noul},"out":{out}}}"#
+                    )
+                })
+                .collect::<Vec<_>>()
+                .join(",")
+        };
+        let asks = |outs: &[&str]| {
+            short(
+                &[
+                    (2, 3, vpn, 2, "0.9"),
+                    (1, 1, clock_file, 1, "0.8"),
+                    (4, 4, tie, 4, "0.7"),
+                    (3, 2, grammar, 3, "0.2"),
+                    (5, 5, node, 5, "0.7"),
+                    (6, 6, retry, 6, "0.1"),
+                ],
+                outs,
+            )
+        };
+        let (budget, cap, seen) = (r#""budget""#, r#""cap""#, r#""seen""#);
+        let line = |cue: &str, cut: u8, files: &[&str], id: &str, listed: &str| {
             format!(
-                r#"{{"ask":true,"at":"A","considered":6,"cue":"{cue}","cut":{cut},"embedded":true,"engine":"2026.11.4-1a2b3c4","kind":"recall","machine":"studio","ms":0,"scorer":"pplx","sent":[{}],"session":{id},"tokens":300}}"#,
+                r#"{{"ask":true,"at":"A","considered":6,"cue":"{cue}","cut":{cut},"embedded":true,"engine":"2026.11.4-1a2b3c4","kind":"recall","machine":"studio","ms":0,"scorer":"pplx","sent":[{}],"session":{id},"shortlist":[{listed}],"tokens":300}}"#,
                 sent(files)
             )
         };
@@ -5595,12 +5622,41 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
                     r#"{{"at":"A","cwd":"/work/alpha","interactive":true,"kind":"start","machine":"studio","reason":null,"resume":null,"session":"{session}","surface":"cli"}}"#
                 ),
                 format!(
-                    r#"{{"always":["common/project_pinned.md","common/user_short.md","traces/common/user_terse.md"],"ask":true,"at":"A","considered":6,"cue":"{clocked}","cut":0,"embedded":true,"engine":"2026.11.4-1a2b3c4","kind":"recall","machine":"studio","ms":0,"scorer":"pplx","seed":true,"sent":[{}],"session":"{session}","tokens":300}}"#,
-                    sent(&[vpn, clock_file, tie, grammar, node, retry])
+                    r#"{{"always":["common/project_pinned.md","common/user_short.md","traces/common/user_terse.md"],"ask":true,"at":"A","considered":6,"cue":"{clocked}","cut":0,"embedded":true,"engine":"2026.11.4-1a2b3c4","kind":"recall","machine":"studio","ms":0,"scorer":"pplx","seed":true,"sent":[{}],"session":"{session}","shortlist":[{}],"tokens":300}}"#,
+                    sent(&[vpn, clock_file, tie, grammar, node, retry]),
+                    asks(&["null"; 6])
                 ),
-                line("then the beta release", 0, &[], &format!("\"{session}\"")),
-                line(clocked, 3, &[vpn, clock_file, tie], "null"),
-                line(clocked, 5, &[vpn], "null"),
+                line(
+                    "then the beta release",
+                    0,
+                    &[],
+                    &format!("\"{session}\""),
+                    &short(
+                        &[
+                            (1, 3, retry, 2, "0.9"),
+                            (2, 1, tie, 1, "0.8"),
+                            (4, 5, clock_file, 4, "0.7"),
+                            (3, 2, node, 3, "0.2"),
+                            (6, 4, grammar, 5, "0.7"),
+                            (5, 6, vpn, 6, "0.1"),
+                        ],
+                        &[seen; 6],
+                    ),
+                ),
+                line(
+                    clocked,
+                    3,
+                    &[vpn, clock_file, tie],
+                    "null",
+                    &asks(&["null", "null", "null", budget, budget, budget]),
+                ),
+                line(
+                    clocked,
+                    5,
+                    &[vpn],
+                    "null",
+                    &asks(&["null", cap, cap, cap, cap, cap]),
+                ),
             ]
             .join("\n"),
         )
@@ -5644,9 +5700,11 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
             "traces/common/user_terse.md",
         ];
         let mut want = Vec::new();
-        for (letter, budget, prompt, ranked, sent, cut, kept) in [
-            ("b", "9000", "", "", "", 0u8, 3usize),
-            ("c", "9000", "hello there", "", "", 0, 3),
+        // `outs`: why each of the lexical rank's six was not sent, none ranked without a pass
+        let (none, capped, starving) = (<&[&str]>::default(), r#""cap""#, r#""budget""#);
+        for (letter, budget, prompt, ranked, sent, cut, kept, outs) in [
+            ("b", "9000", "", "", "", 0u8, 3usize, none),
+            ("c", "9000", "hello there", "", "", 0, 3, none),
             (
                 "d",
                 "9000",
@@ -5655,6 +5713,7 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
                 r#"{"file":"traces/-work-beta/feedback_retry.md","id":null,"score":0.0},{"file":"-work-alpha/project_vpn.md","id":"1a2b3c4d5e6f","score":0.0},{"file":"-work-beta/feedback_tie.md","id":null,"score":0.0},{"file":"-work-alpha/feedback_clock.md","id":null,"score":0.0},{"file":"-work-alpha/reference_grammar.md","id":null,"score":0.0}"#,
                 1,
                 3,
+                &["null", "null", "null", "null", "null", capped],
             ),
             (
                 "e",
@@ -5664,6 +5723,7 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
                 r#"{"file":"traces/-work-beta/feedback_retry.md","id":null,"score":0.0}"#,
                 7,
                 1,
+                &["null", starving, starving, starving, starving, capped],
             ),
         ] {
             let session = format!("{ID}{letter}");
@@ -5722,14 +5782,32 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
             want.extend(ranks.then(|| format!(
                 r#"{{"at":"A","cwd":null,"interactive":true,"kind":"start","machine":"studio","reason":null,"resume":null,"session":"{session}","surface":null}}"#
             )));
+            // no scorer and no cosine rank: both null, the fused rank BM25's, every score a tie
+            let short: Vec<String> = [
+                ("traces/-work-beta/feedback_retry.md", 6u8),
+                ("-work-alpha/project_vpn.md", 2),
+                ("-work-beta/feedback_tie.md", 4),
+                ("-work-alpha/feedback_clock.md", 1),
+                ("-work-alpha/reference_grammar.md", 3),
+                ("-work-beta/project_node.md", 5),
+            ]
+            .iter()
+            .zip(outs)
+            .map(|(&(file, rank), unsent)| {
+                format!(
+                    r#"{{"bm25":{rank},"cosine":null,"file":"{file}","fused":{rank},"noul":null,"out":{unsent}}}"#
+                )
+            })
+            .collect();
             want.push(format!(
-                r#"{{"always":{},"ask":{ranks},"at":"A","considered":6,"cue":"{prompt}","cut":{cut},"embedded":false,"engine":null,{}"kind":"recall","machine":"studio","ms":0,"scorer":null,"seed":true,"sent":[{sent}],"session":"{session}","tokens":0}}"#,
+                r#"{{"always":{},"ask":{ranks},"at":"A","considered":6,"cue":"{prompt}","cut":{cut},"embedded":false,"engine":null,{}"kind":"recall","machine":"studio","ms":0,"scorer":null,"seed":true,"sent":[{sent}],"session":"{session}","shortlist":[{}],"tokens":0}}"#,
                 json!(pinned.get(..kept)),
                 if ranks {
                     format!(r#""error":"{why}","#)
                 } else {
                     String::new()
-                }
+                },
+                short.join(",")
             ));
         }
         same(
@@ -6176,8 +6254,16 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
             .filter_map(|text| {
                 let line: Value = serde_json::from_str(text).ok()?;
                 (line["kind"] == "recall").then(|| {
+                    // the shortlisted under the cut's floor: every noul ties, so all past the
+                    // sixth (the first pass has nine candidates)
+                    let floored = line["shortlist"]
+                        .as_array()
+                        .into_iter()
+                        .flatten()
+                        .filter(|entry| entry["out"] == "floor")
+                        .count();
                     format!(
-                        "{} {} {}",
+                        "{} {} {} {floored}",
                         line["about"],
                         line["ask"],
                         line["sent"].as_array().map_or(0, Vec::len)
@@ -6187,7 +6273,7 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
             .collect();
         same(
             &recalls.join("|"),
-            "\"own/app\" true 6|\"own/app\" true 6|\"own/app\" true 6|null false 0|\"own/app\" false 0|\"own/app\" true 6|null true 6|null false 0|null true 6",
+            "\"own/app\" true 6 3|\"own/app\" true 6 4|\"own/app\" true 6 4|null false 0 0|\"own/app\" false 0 0|\"own/app\" true 6 4|null true 6 4|null false 0 0|null true 6 4",
         )
     }
 
