@@ -1,4 +1,4 @@
-// What the earlier recall reaches from the start directory: one strip of every memory (sent, reachable but cut, out of
+// What a directory-scoped recall reaches from the start directory: one strip of every memory (sent, reachable but cut, out of
 // reach) over one bar per bank sized by its memory count. Data: docs/data/recall-reach.json, counts only, banks unnamed.
 import { d3, hover, load, mount, redraw } from "./lib.js";
 
@@ -31,7 +31,7 @@ const { frame, hide, show } = mount(root, {
 redraw(root, frame, 560, (width) => {
   const left = 32;
   const svg = frame.append("svg").attr("width", width).attr("height", 300).attr("role", "img")
-    .attr("aria-label", `${never} of ${data.total} memories never reach a session; the earlier recall reaches 2 of ${data.banks.length} banks`);
+    .attr("aria-label", `${never} of ${data.total} memories never reach a session, across ${data.banks.length} banks`);
   svg.append("text").attr("class", "reach-head").attr("y", 14).text(`${never} of ${data.total} memories (${Math.round((100 * never) / data.total)} %) never reach a session`);
 
   const x = d3.scaleLinear().domain([0, data.total]).range([0, width]);
