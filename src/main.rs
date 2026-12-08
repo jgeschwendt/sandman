@@ -4005,17 +4005,22 @@ fn main() -> ExitCode {
                 } else {
                     (Vec::new(), usize::MAX, None, None, false, 0, Vec::new())
                 };
-            let fits = |listed: usize, used: usize| listed < max && used <= budget;
             let failing = errors
                 .iter()
                 .map(|error| error.0.as_str())
                 .collect::<Vec<_>>()
                 .join(" and ");
-            let head = |sent: usize| {
+            // `starved`: the ranked rows the budget cut, said only when there are any
+            let head = |sent: usize, starved: usize| {
                 format!(
-                    "recall \u{b7} {} \u{b7} {sent} of {}{}\n",
+                    "recall \u{b7} {} \u{b7} {sent} of {}{}{}\n",
                     one_line(&cue, 60),
                     candidates.len(),
+                    if starved > 0 {
+                        format!(" \u{b7} {starved} cut for budget")
+                    } else {
+                        String::new()
+                    },
                     route.as_ref().map_or_else(String::new, |taken| {
                         if failing.is_empty() {
                             format!(" \u{b7} {taken}")
@@ -4045,7 +4050,7 @@ fn main() -> ExitCode {
                 }
             }
             let foot = &*format!("read one in full: {me} show <path>\n");
-            // the seed opens with its instructions, what is due and the always-set, counted first
+            // the seed opens with its instructions, what is due and the always-set's heading
             let opening = if seed {
                 format!(
                     "{}\n\n{}always \u{b7} about the person, or pinned\n",
@@ -4055,24 +4060,40 @@ fn main() -> ExitCode {
             } else {
                 String::new()
             };
-            // one line a memory while the cut rule holds; what went into the ledger line
+            // one line a memory while the cut rule holds; what went into the ledger line. The fixed
+            // parts are counted first, at their longest; then the ranked rows claim the budget, and
+            // the seed's always-set fills what they leave, though it prints ahead of them
             let mut rows = || {
-                let mut used = [opening.as_str(), &head(candidates.len()), foot]
-                    .concat()
-                    .chars()
-                    .count();
-                let (mut listed, mut carried, mut digest, mut sent, mut cut) =
-                    (String::new(), Vec::new(), String::new(), Vec::new(), 0usize);
-                for (score, memory) in always
+                let pinned = always.get(..).filter(|_| seed).unwrap_or_default();
+                let more = |count: usize| {
+                    if count > 0 {
+                        format!("  \u{2026} {count} more not shown (budget)\n")
+                    } else {
+                        String::new()
+                    }
+                };
+                let mut used = [
+                    opening.as_str(),
+                    &head(candidates.len(), ranked.len()),
+                    foot,
+                    &more(pinned.len()),
+                ]
+                .concat()
+                .chars()
+                .count();
+                let (mut listed, mut carried, mut digest, mut sent, mut cut, mut shut) = (
+                    String::new(),
+                    Vec::new(),
+                    String::new(),
+                    Vec::new(),
+                    0usize,
+                    [false; 2],
+                );
+                for (score, memory) in ranked
                     .iter()
-                    .filter(|_| seed)
-                    .map(|memory| (None, memory))
-                    .chain(
-                        ranked
-                            .iter()
-                            .map(|row| (Some(format!("{:.2}", row.0)), &candidates[row.1]))
-                            .filter(|row| !before.contains(path(row.1).as_str())),
-                    )
+                    .map(|row| (Some(format!("{:.2}", row.0)), &candidates[row.1]))
+                    .filter(|row| !before.contains(path(row.1).as_str()))
+                    .chain(pinned.iter().map(|memory| (None, memory)))
                 {
                     let row = format!(
                         "{} {}{} ({} \u{b7} {}) \u{2014} {}\n",
@@ -4090,11 +4111,17 @@ fn main() -> ExitCode {
                         path(memory),
                         one_line(text(&memory["description"]), 160)
                     );
-                    used = used.saturating_add(row.chars().count());
-                    if !fits(sent.len(), used) {
+                    // a cut row costs nothing, and cuts every one after it in its block
+                    let (block, next) = (
+                        usize::from(score.is_some()),
+                        used.saturating_add(row.chars().count()),
+                    );
+                    shut[block] |= next > budget || (score.is_some() && sent.len() >= max);
+                    if shut[block] {
                         cut = cut.saturating_add(1);
                         continue;
                     }
+                    used = next;
                     if let Some(figure) = score {
                         digest.push_str(&row);
                         sent.push(json!({"file": path(memory), "id": memory["id"], "score": figure.parse::<f64>().unwrap_or_default()}));
@@ -4103,14 +4130,22 @@ fn main() -> ExitCode {
                         carried.push(path(memory));
                     }
                 }
-                let count = sent.len();
+                // of the cut rows, the always-set's are named under its block and the ranked ones
+                // inside the at-most in the header
+                let (count, left) = (sent.len(), pinned.len().saturating_sub(carried.len()));
+                let starved = cut
+                    .saturating_sub(left)
+                    .saturating_add(count)
+                    .min(max)
+                    .saturating_sub(count);
+                listed.push_str(&more(left));
                 (line["cut"], line["sent"]) = (cut.into(), sent.into());
                 if seed {
                     (line["always"], line["seed"]) = (carried.into(), true.into());
                 }
-                (listed, digest, count)
+                (listed, digest, count, starved)
             };
-            let (listed, digest, sent) = rows();
+            let (listed, digest, sent, starved) = rows();
             eprintln!(
                 "{}recall: scorer={} embedded={embedded} ask={ask} about={} ms={} tokens={tokens} considered={} sent={sent} cut={}",
                 failed
@@ -4127,10 +4162,10 @@ fn main() -> ExitCode {
             let tail = if seed && route.is_none() {
                 foot.to_owned()
             } else if seed || sent > 0 {
-                [head(sent).as_str(), &digest, foot].concat()
+                [head(sent, starved).as_str(), &digest, foot].concat()
             } else {
                 let closed = if ask { "" } else { ": no specific ask" };
-                format!("{}nothing recalled{closed}\n", head(0))
+                format!("{}nothing recalled{closed}\n", head(0, starved))
             };
             print!("{opening}{listed}{tail}");
             drop(record(&root, &mut line));

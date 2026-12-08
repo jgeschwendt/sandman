@@ -5607,7 +5607,9 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
     /// alone, it asks no model and prints no ranked part; when every transport outlasts the seed's
     /// bound it prints the lexical rank, its top five, and records why; a pipeline session gets
     /// nothing. Only an interactive session's start mark is written, first; a headless one is never
-    /// marked, so its `take` writes nothing.
+    /// marked, so its `take` writes nothing. A budget too small for it all goes to the ranked rows
+    /// first: the header counts those it cut, a cut row costs nothing, and the always-set fills
+    /// what is left, the rest of it counted in one line.
     #[test]
     fn seed() -> Outcome {
         let root = temp("seed")?;
@@ -5627,25 +5629,71 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
         let foot = "read one in full: sandman show <path>\n";
         let lexical = "recall \u{b7} fix it \u{b7} 5 of 6 \u{b7} lexical: embed and pplx and jev failed\n.00 ~Beta retries back off twice (feedback \u{b7} traces/-work-beta/feedback_retry.md) \u{2014} a failed beta deploy retries twice, then stops\n.00 Alpha deploys need the vpn (project \u{b7} -work-alpha/project_vpn.md) \u{2014} the deploy host is private\n.00 Beta ties break by date (feedback \u{b7} -work-beta/feedback_tie.md) \u{2014} newer first\n.00 Pass a clock in (feedback \u{b7} -work-alpha/feedback_clock.md) \u{2014} Tests take time from an injected clock, never a mocked one: a mock hides the drift a real clock shows within a day, and every fixture pins its dates \u{2014} na\u{ef}ve caf\n.00 The grammar lives in one file (reference \u{b7} -work-alpha/reference_grammar.md) \u{2014} src/grammar.pest\n";
         let error = "embed: timed out after 300 ms; pplx: timed out after 300 ms; jev: no API key: set TYPESAFE_API_KEY or write it to ~/.config/typesafe/api_key";
+        // 1,986 characters: the fixed parts, the first ranked row and the first of the always-set;
+        // Jev, down since the pass before, is not asked
+        let starved = format!(
+            "recall \u{b7} fix it \u{b7} 1 of 6 \u{b7} 4 cut for budget \u{b7} lexical: embed and pplx failed\n{}\n",
+            lexical.lines().nth(1).unwrap_or_default()
+        );
+        let pinned = [
+            "common/project_pinned.md",
+            "common/user_short.md",
+            "traces/common/user_terse.md",
+        ];
         let mut want = Vec::new();
-        for (letter, prompt, ranked, sent) in [
-            ("b", "", "", ""),
-            ("c", "hello there", "", ""),
+        for (letter, budget, prompt, ranked, sent, cut, kept) in [
+            ("b", "9000", "", "", "", 0u8, 3usize),
+            ("c", "9000", "hello there", "", "", 0, 3),
             (
                 "d",
+                "9000",
                 "fix it",
                 lexical,
                 r#"{"file":"traces/-work-beta/feedback_retry.md","id":null,"score":0.0},{"file":"-work-alpha/project_vpn.md","id":"1a2b3c4d5e6f","score":0.0},{"file":"-work-beta/feedback_tie.md","id":null,"score":0.0},{"file":"-work-alpha/feedback_clock.md","id":null,"score":0.0},{"file":"-work-alpha/reference_grammar.md","id":null,"score":0.0}"#,
+                1,
+                3,
+            ),
+            (
+                "e",
+                "1986",
+                "fix it",
+                starved.as_str(),
+                r#"{"file":"traces/-work-beta/feedback_retry.md","id":null,"score":0.0}"#,
+                7,
+                1,
             ),
         ] {
             let session = format!("{ID}{letter}");
             let ranks = !ranked.is_empty();
+            let why = error
+                .split(if ranked.contains("jev") {
+                    "\n"
+                } else {
+                    "; jev"
+                })
+                .next()
+                .unwrap_or_default();
+            // the always-set's rows close the opening: those the budget cut give way to one line
+            let (whole, left) = (opening(letter), pinned.len().saturating_sub(kept));
+            let rows: Vec<&str> = whole.split_inclusive('\n').collect();
+            let shown = format!(
+                "{}{}",
+                rows.get(..rows.len().saturating_sub(left))
+                    .unwrap_or_default()
+                    .concat(),
+                if left > 0 {
+                    format!("  \u{2026} {left} more not shown (budget)\n")
+                } else {
+                    String::new()
+                }
+            );
             let out = sandman(
                 &[
                     ("HOME", root.as_str()),
                     ("PATH", &path),
                     ("SANDMAN_MACHINE", "studio"),
                     ("SANDMAN_ROOT", &root),
+                    ("SANDMAN_SEED_BUDGET", budget),
                     ("SANDMAN_SEED_MS", "300"),
                 ],
                 &["recall"],
@@ -5653,7 +5701,7 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
             )?;
             let (head, tail) = out.split_once(" ms=").ok_or("no ms")?;
             let stderr = if ranks {
-                format!("sandman recall: {error}\n")
+                format!("sandman recall: {why}\n")
             } else {
                 String::new()
             };
@@ -5663,20 +5711,18 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
                     tail.trim_start_matches(|digit: char| digit.is_ascii_digit())
                 ),
                 &format!(
-                    "0\n{}{ranked}{foot}{stderr}recall: scorer=null embedded=false ask={ranks} about=null ms=N tokens=0 considered=6 sent={} cut={}\n",
-                    opening(letter),
-                    u8::from(ranks) * 5,
-                    u8::from(ranks)
+                    "0\n{shown}{ranked}{foot}{stderr}recall: scorer=null embedded=false ask={ranks} about=null ms=N tokens=0 considered=6 sent={} cut={cut}\n",
+                    sent.matches("\"file\"").count()
                 ),
             )?;
             want.extend(ranks.then(|| format!(
                 r#"{{"at":"A","cwd":null,"interactive":true,"kind":"start","machine":"studio","reason":null,"resume":null,"session":"{session}","surface":null}}"#
             )));
             want.push(format!(
-                r#"{{"always":["common/project_pinned.md","common/user_short.md","traces/common/user_terse.md"],"ask":{ranks},"at":"A","considered":6,"cue":"{prompt}","cut":{},"embedded":false,"engine":null,{}"kind":"recall","machine":"studio","ms":0,"scorer":null,"seed":true,"sent":[{sent}],"session":"{session}","tokens":0}}"#,
-                u8::from(ranks),
+                r#"{{"always":{},"ask":{ranks},"at":"A","considered":6,"cue":"{prompt}","cut":{cut},"embedded":false,"engine":null,{}"kind":"recall","machine":"studio","ms":0,"scorer":null,"seed":true,"sent":[{sent}],"session":"{session}","tokens":0}}"#,
+                json!(pinned.get(..kept)),
                 if ranks {
-                    format!(r#""error":"{error}","#)
+                    format!(r#""error":"{why}","#)
                 } else {
                     String::new()
                 }

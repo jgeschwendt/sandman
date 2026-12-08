@@ -294,11 +294,13 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
     <h2 class="h2">What comes along without a vote?</h2><span class="badge badge-ok">settled</span>
   </header>
   <p>Every <code class="code">user</code> memory, plus any pinned: facts about the person bear on every session
-    whatever the cue. They ride the seed only, counted first against its budget: 18 lines today, about 3,600
-    characters. A pull never prints them; at the default 4,000 a pull that did had room for nothing else.</p>
+    whatever the cue. They ride the seed only, printed ahead of the ranked lines and budgeted after them: the
+    ranked lines claim the seed's budget first and the set fills what they leave, in its order, so it can never
+    starve them. A pull never prints them; at the default 4,000 a pull that did had room for nothing else.</p>
   <ul class="stack claims" role="list">
     <li>Pinning is the format's <code class="code">recall:</code> field, written from <a class="link" href="#pane">the pane</a>; no memory carries it today.</li>
-    <li>When the set passes half the seed's budget, the cap or the set is the next decision.</li>
+    <li>A line of the set past the budget is cut, and every one after it, named in one line under the block:
+      <code class="code">… &lt;n&gt; more not shown (budget)</code>. When that line shows, the set is the next decision.</li>
   </ul>
 </section>
 
@@ -339,7 +341,10 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
     of must-recall for 1.9 of precision. Each line shows one number in its order: a fused score over the best
     possible, 2/61, so the top line reads <code class="code">1.00</code> and a kept one no less than
     <code class="code">.92</code>; the lexical cut shows BM25 over the top one. Then the characters: 9,000 for the seed,
-    4,000 for a pull, under the 10,000 session-start cap; a cue with no ask gets nothing.</p>
+    4,000 for a pull, under the 10,000 session-start cap; a cue with no ask gets nothing. A line past the budget is
+    cut, and every one after it, at no cost to the budget, and the header says so:
+    <code class="code">· &lt;n&gt; cut for budget</code>. In the seed the ranked lines are budgeted ahead of the
+    <a class="link" href="#always">always-set</a>.</p>
   <p class="docs-note"><code class="code">$SANDMAN_RECALL_CAP</code>, <code class="code">--budget</code> and
     <code class="code">$SANDMAN_SEED_BUDGET</code> move them.</p>
 </section>
@@ -454,7 +459,7 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
     <li><strong><code class="code">sandman recall &lt; {"session","prompt"?,…}</code></strong>
       <span class="badge badge-ok">built</span> — the seed, once at the first prompt: ① the start mark, first and
       whatever follows, only when <code class="code">interactive</code> is true; then, within 9,000 characters, the instructions with the session id, the <a class="link" href="intentions.html#seed">due block</a>, the always-set, the
-      prompt's ranked lines when the gate finds an ask, and the footer; past 4 s, what the stages that answered allow.
+      prompt's ranked lines when the gate finds an ask, and the footer, the ranked lines budgeted ahead of the always-set; past 4 s, what the stages that answered allow.
       <code class="code">CLAUDE_MEMORY_PIPELINE=1</code>: that mark only. Bad stdin: exit 2, nothing written.</li>
     <li><strong><code class="code">sandman recall --cue "…" [--about &lt;path&gt;] [--session &lt;uuid&gt;] [--budget &lt;chars&gt;]</code></strong>
       <span class="badge badge-ok">built</span> — the pull: <a class="link" href="#proposed">the flow</a>, every
