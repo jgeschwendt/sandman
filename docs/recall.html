@@ -239,12 +239,17 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
   <table data-table>
     <thead><tr><th>option</th><th>what it means</th><th>cost</th></tr></thead>
     <tbody>
-      <tr class="is-proposed"><td>the ask, led by its repository when one is known</td><td><code class="code">state</code> is <code class="code">repository: &lt;owner/repo&gt;</code> and the first prompt or the agent's cue; known from a pull's <code class="code">--about</code> or a seed's cwd inside a repository</td><td>the ask leaves the machine only with hosted Jev (<a class="link" href="#privacy">privacy</a>)</td></tr>
+      <tr class="is-proposed"><td>the ask, led by its repository when one is known</td><td><code class="code">state</code> is <code class="code">repository: &lt;owner/repo&gt;</code> and the seed's cue (the first prompt, else the one its caller names) or the agent's; known from a pull's <code class="code">--about</code> or a seed's cwd inside a repository</td><td>the ask leaves the machine only with hosted Jev (<a class="link" href="#privacy">privacy</a>)</td></tr>
       <tr><td>the ask alone</td><td>no place in the state</td><td>a rule from the wrong repository ranks beside the right one</td></tr>
       <tr><td>nothing</td><td>selection by place only</td><td>most memories out of reach (<a class="link" href="#problem">the problem</a>)</td></tr>
     </tbody>
   </table>
 </div>
+  <p class="docs-note">A seed's cue is the first prompt unless its caller names a better one: a non-blank
+    <code class="code">cue</code> on the seed's stdin is ranked on in the prompt's place, and the ledger line says
+    <code class="code">"cued":true</code>. A first prompt that is a long document makes a poor cue, and the decision
+    over it can outlast the seed's bound; a few lines naming the task do not. sandman reads the cue from stdin alone,
+    never from its environment.</p>
   <p class="docs-note">A cwd at the grove root says nothing: only a cwd at least two levels under it, or the agent
     naming a repository, leads the state and joins the BM25 query. A repository the cue names
     (<code class="code">fix the grove daemon</code>) is the about, 4 to its bank, without leading the state or joining
@@ -422,7 +427,7 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
     </tbody>
   </table>
 </div>
-  <pre class="snippet">{"about"?:"&lt;owner/repo&gt;","alarm"?:n,"always"?:["&lt;path&gt;"],"ask":true,"at":…,"considered":n,"cue":"&lt;200&gt;","cut":n,"embedded":true,"engine":"&lt;version&gt;","error"?,"kind":"recall","machine":…,"ms":n,"scorer":"pplx","seed"?:true,"sent":[{"file":"&lt;path&gt;","id":"&lt;its id&gt;","score":0.97}],"session":…,"shortlist":[{"bm25":2,"cosine":3,"file":"&lt;path&gt;","fused":2,"noul":0.9,"out":null}],"tokens":n}
+  <pre class="snippet">{"about"?:"&lt;owner/repo&gt;","alarm"?:n,"always"?:["&lt;path&gt;"],"ask":true,"at":…,"considered":n,"cue":"&lt;200&gt;","cued"?:true,"cut":n,"embedded":true,"engine":"&lt;version&gt;","error"?,"kind":"recall","machine":…,"ms":n,"scorer":"pplx","seed"?:true,"sent":[{"file":"&lt;path&gt;","id":"&lt;its id&gt;","score":0.97}],"session":…,"shortlist":[{"bm25":2,"cosine":3,"file":"&lt;path&gt;","fused":2,"noul":0.9,"out":null}],"tokens":n}
 {"at":…,"file":"&lt;path&gt;","id":"&lt;its id&gt;","kind":"show","machine":…,"session":…}
 {"at":…,"file":"traces/&lt;bank&gt;/&lt;file&gt;","id":"&lt;its id&gt;","kind":"remember","machine":…,"session":…,"type":"feedback"}</pre>
   <p class="docs-note"><strong>Proposed:</strong> sent, then read, then pinned or muted is the whole feedback loop.</p>
@@ -442,7 +447,7 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
       contracts are in AGENTS.md.</p>
   </header>
   <ul class="stack claims" role="list">
-    <li><strong><code class="code">sandman recall &lt; {"session","prompt"?,…}</code></strong> — the seed, once at the first prompt: ① the start mark, first and
+    <li><strong><code class="code">sandman recall &lt; {"session","prompt"?,"cue"?,…}</code></strong> — the seed, once at the first prompt, ranking on <a class="link" href="#cue"><code class="code">cue</code></a> when its caller names one: ① the start mark, first and
       whatever follows, only when <code class="code">interactive</code> is true; then, within 9,000 characters, the instructions with the session id, the <a class="link" href="#when">alarm</a> when recall has gone silent, the <a class="link" href="intentions.html#seed">due block</a>, the always-set, the
       prompt's ranked lines when the gate finds an ask, and the footer, the ranked lines budgeted ahead of the always-set; past 4 s, what the stages that answered allow.
       <code class="code">CLAUDE_MEMORY_PIPELINE=1</code>: that mark only. Bad stdin: exit 2, nothing written.</li>
