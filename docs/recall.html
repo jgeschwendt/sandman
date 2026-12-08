@@ -128,7 +128,7 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
   </header>
   <figure class="figure">
     <div class="chart-frame" id="flow">
-      <svg width="964" height="460" viewBox="0 0 964 460" role="img" aria-label="recall's flow: the seed and the agent's pull bring a cue to the lexical gate, which ends a cue of steering words with nothing recalled; BM25 over every memory and trace and the cosine of its cached embedding against the embedded query are fused by reciprocal rank; the fused top 10 go in one request to pplx, else Jev; the decision's order and the fused one are fused again and cut at 6 lines; with no decision model the hybrid cut, with no embeddings either the lexical cut; the digest goes to the caller and one recall line to the ledger">
+      <svg width="964" height="460" viewBox="0 0 964 460" role="img" aria-label="recall's flow: the seed and the agent's pull bring a cue to the lexical gate, which ends a cue of steering words with nothing recalled; BM25 over every memory and trace and the cosine of its cached embedding against the embedded query are fused by reciprocal rank; the fused top 15 go in one request to pplx, else Jev; the decision's order and the fused one are fused again and cut at 6 lines; with no decision model the hybrid cut, with no embeddings either the lexical cut; the digest goes to the caller and one recall line to the ledger">
         <defs>
           <marker id="flow-head" viewBox="0 0 8 8" refX="8" refY="4" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L8,4L0,8Z" /></marker>
         </defs>
@@ -138,7 +138,7 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
         <g transform="translate(392,28)"><rect class="flow-box" width="148" height="84" rx="8" /><text class="flow-name" x="12" y="24">③ bm25</text><text class="flow-note" x="12" y="46">whole text, its repo</text><text class="flow-note" x="12" y="64">+4, a claim +0</text></g>
         <g transform="translate(392,168)"><rect class="flow-box" width="148" height="84" rx="8" /><text class="flow-name" x="12" y="24">③ cosine</text><text class="flow-note" x="12" y="46">cached vectors, the</text><text class="flow-note" x="12" y="64">query embedded</text></g>
         <g transform="translate(588,28)"><rect class="flow-box" width="148" height="84" rx="8" /><text class="flow-name" x="12" y="24">④ fuse</text><text class="flow-note" x="12" y="46">reciprocal rank,</text><text class="flow-note" x="12" y="64">a tie bm25's order</text></g>
-        <g transform="translate(784,28)"><rect class="flow-box is-accent" width="148" height="84" rx="8" /><text class="flow-name" x="12" y="24">⑤ pplx decides</text><text class="flow-note" x="12" y="46">the top 10, one</text><text class="flow-note" x="12" y="64">request, a noul each</text></g>
+        <g transform="translate(784,28)"><rect class="flow-box is-accent" width="148" height="84" rx="8" /><text class="flow-name" x="12" y="24">⑤ pplx decides</text><text class="flow-note" x="12" y="46">the top 15, one</text><text class="flow-note" x="12" y="64">request, a noul each</text></g>
         <g transform="translate(784,168)"><rect class="flow-box" width="148" height="84" rx="8" /><text class="flow-name" x="12" y="24">else jev</text><text class="flow-note" x="12" y="46">the same request,</text><text class="flow-note" x="12" y="64">its model's name</text></g>
         <g transform="translate(0,308)"><rect class="flow-box" width="148" height="84" rx="8" /><text class="flow-name" x="12" y="24">⑧ recall line</text><text class="flow-note" x="12" y="46">to the ledger: path,</text><text class="flow-note" x="12" y="64">sent, any error</text></g>
         <g transform="translate(196,308)"><rect class="flow-box" width="148" height="84" rx="8" /><text class="flow-name" x="12" y="24">⑦ digest</text><text class="flow-note" x="12" y="46">to the caller; the</text><text class="flow-note" x="12" y="64">seed's is injected</text></g>
@@ -167,7 +167,7 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
         </g>
         <text class="flow-time" x="368" y="62" text-anchor="middle">ask</text>
         <text class="flow-time" x="308" y="160">no ask</text>
-        <text class="flow-time" x="760" y="62" text-anchor="middle">top 10</text>
+        <text class="flow-time" x="760" y="62" text-anchor="middle">top 15</text>
         <text class="flow-time" x="866" y="146">down</text>
         <text class="flow-time" x="866" y="286">answers</text>
         <text class="flow-time" x="724" y="226" text-anchor="end">all down</text>
@@ -176,7 +176,7 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
       </svg>
 </div>
     <figcaption>Every station is <code class="code">sandman recall</code>, both models in <code class="code">sandman-infer</code>.
-      pplx's p50 is the evaluation's over 98 cues (<a class="link" href="#chosen">chosen</a>).</figcaption>
+      pplx's p50 is the evaluation's over 98 cues on a top 10; the top 15 adds 0.3 s (<a class="link" href="#chosen">chosen</a>).</figcaption>
   </figure>
 </section>
 
@@ -184,7 +184,7 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
   <header class="decision-head">
     <h2 class="h2">What did the evaluation choose?</h2><span class="badge badge-ok">settled</span>
   </header>
-  <p>Lexical and embedding ranks fused, a local decision model on the fused top 10, the two orders fused again:
+  <p>Lexical and embedding ranks fused, a local decision model on the head of the fused order, the two orders fused again:
     the best precision measured and, at cap 6, must-recall within .033 of hosted Jev's best, with nothing leaving the
     machine.</p>
   <div class="table-wrap">
@@ -206,7 +206,7 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
     rules fit on a dev half, confirmed on the held-out half (the recall evaluation's union-final table). Embeddings
     add about 3 points of must-recall once the decision model is there, 7 without it. Rerankers and larger embedding
     models do not beat the two-model pipeline.</p>
-  <p>The ten candidates go in one request. The decision model's card calls one question a request the safer
+  <p>The candidates go in one request. The decision model's card calls one question a request the safer
     default; here it scores lower on every measure and takes 1.8 times as long, since the local server answers one
     request at a time. The request shape moves a candidate's score by .13 on average, and a rerun of either shape
     is identical, so the gap is the shape's and not noise (the evaluation's shape table).</p>
@@ -214,6 +214,11 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
     nothing below it takes its place. .05 is the highest floor that loses no must-have on any form of the cue or
     either half; it lifts held-out precision from .540 to .571, and an unrelated cue (<code class="code">bake sourdough
     bread with rye starter</code>, top noul .021) gets nothing.</p>
+  <p>The pass departs from the table's pipeline in two constants, that floor and the shortlist: the decision model
+    scores the fused top 15, not 10. Over the same 98 cues against release 2026.12.4, 15 raised precision by .042 on
+    the dev half and .085 on the held-out half with must-recall unchanged (within one note), sent 0.5 fewer lines a
+    recall and took 0.3 s longer to decide (measured 2026-12-08). Past ten questions, their keys are zero-padded so
+    the model reads them in rank order.</p>
 </section>
 
 <section class="docs-section" id="quality">
@@ -264,7 +269,7 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
   <table data-table>
     <thead><tr><th>option</th><th>what it means</th><th>cost</th></tr></thead>
     <tbody>
-      <tr class="is-proposed"><td>every memory and trace, ranked twice, the fused top 10 decided</td><td>BM25 over the whole text and the cosine of a cached embedding, fused; ten names to the decision model</td><td>a must-have past the fused 10 is never decided</td></tr>
+      <tr class="is-proposed"><td>every memory and trace, ranked twice, the fused top 15 decided</td><td>BM25 over the whole text and the cosine of a cached embedding, fused; fifteen names to the decision model</td><td>a must-have past the fused 15 is never decided</td></tr>
       <tr><td>every memory, one noul each</td><td>a question per memory in balanced requests</td><td>121.5k tokens a pull, and the distractors the first stage removes</td></tr>
       <tr><td>the cwd's chain</td><td>the cwd's bank and its ancestors</td><td>no bank below the root (<a class="link" href="#problem">the problem</a>)</td></tr>
     </tbody>
@@ -279,7 +284,7 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
       evaluation's own cache reads here unchanged. <a class="link" href="index.html#serve">serve</a>'s tick embeds what
       is missing, 128 a tick; a pull embeds at most 8 more, the lexically best, and one still missing ranks lexically
       only.</li>
-    <li>The decision model sees each of the ten as <code class="code">Memory (&lt;label&gt;): &lt;name&gt; — &lt;description,
+    <li>The decision model sees each of the fifteen as <code class="code">Memory (&lt;label&gt;): &lt;name&gt; — &lt;description,
       160&gt;. &lt;question&gt;</code> beside the state.</li>
     <li>Traces are candidates from the moment they are written, a <a class="link" href="#tool"><code class="code">remember</code></a> included, marked <code class="code">~</code> until consolidation keeps, merges or prunes it; a <code class="code">user</code> trace of the home or grove-root bank rides the always-set.</li>
     <li>Knowledge pages and playbooks, and their traces, are candidates in the same pass under the label
@@ -432,7 +437,7 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
 {"at":…,"file":"traces/&lt;bank&gt;/&lt;file&gt;","id":"&lt;its id&gt;","kind":"remember","machine":…,"session":…,"type":"feedback"}</pre>
   <p class="docs-note"><strong>Proposed:</strong> sent, then read, then pinned or muted is the whole feedback loop.</p>
   <ul class="stack claims" role="list">
-    <li><strong>decision</strong> — <code class="code">shortlist</code>: the ten the pass decided among, in the cut's order, each with its BM25, cosine and fused rank, the scorer's <code class="code">noul</code> (null on the hybrid and lexical cuts) and <code class="code">out</code>, why it was not sent: <code class="code">floor</code> (under the keep rule), <code class="code">low</code> (its noul under <a class="link" href="#chosen">the floor</a>), <code class="code">seen</code> (sent earlier in the session), <code class="code">budget</code> or <code class="code">cap</code>; null when sent.</li>
+    <li><strong>decision</strong> — <code class="code">shortlist</code>: the fifteen the pass decided among, in the cut's order, each with its BM25, cosine and fused rank, the scorer's <code class="code">noul</code> (null on the hybrid and lexical cuts) and <code class="code">out</code>, why it was not sent: <code class="code">floor</code> (under the keep rule), <code class="code">low</code> (its noul under <a class="link" href="#chosen">the floor</a>), <code class="code">seen</code> (sent earlier in the session), <code class="code">budget</code> or <code class="code">cap</code>; null when sent.</li>
     <li><strong>use</strong> — a <code class="code">show</code> line of a sent memory in the same session.</li>
     <li><strong>pin, mute</strong> — from the pane: the memory's <code class="code">recall:</code> field and a ledger line <span class="badge">next</span>.</li>
     <li><strong><a class="link" href="index.html#reflect">reflect</a></strong> reads memories sent three times or more and never read as evidence that their names and descriptions miss when they apply, and may rewrite encode's and consolidate's guidance for it, and the selection question when the recall evaluation scores the rewrite no worse.</li>
@@ -626,7 +631,7 @@ refused  → {"code":"&lt;code&gt;","ok":false,"reason"?:"&lt;text&gt;"}</pre>
   <ul class="stack claims" role="list">
     <li>Hosted first or local first: <code class="code">$SANDMAN_SCORERS</code> is one setting, and the order is the
       owner's call.</li>
-    <li>Jev on this pipeline's top 10 is not yet measured.</li>
+    <li>Jev on this pipeline's shortlist is not yet measured.</li>
   </ul>
 </section>
 

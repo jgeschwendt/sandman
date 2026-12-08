@@ -1332,10 +1332,10 @@ fn lineage<'note, I: IntoIterator<Item = &'note Value>>(notes: I) -> BTreeSet<&'
         .collect()
 }
 
-/// `questions` (keyed by rank) and `state` to each of `$SANDMAN_SCORERS` until one answers a noul
-/// per question, `pplx` on `sandman-infer`'s socket, Jev by curl, Jev skipped while
-/// `<root>/jev-down.json` holds it down: the scorer, its nouls, its input tokens and, for `pplx`,
-/// the reply's `version`; and each failure, `(scorer, cause)` (AGENTS.md `### sandman recall`).
+/// `questions` (keyed by rank, the keys sorting in rank order) and `state` to each of
+/// `$SANDMAN_SCORERS` until one answers a noul per key, `pplx` on `sandman-infer`'s socket, Jev by
+/// curl, skipped while `<root>/jev-down.json` holds it down: the scorer, its nouls in the keys'
+/// order, its input tokens and, for `pplx`, the reply's `version`; and each failure, `(scorer, cause)` (AGENTS.md `### sandman recall`).
 fn decide(
     root: &Path,
     home: &Path,
@@ -1396,8 +1396,8 @@ fn decide(
                 _ => return None,
             };
             let scored = answer.and_then(|reply| {
-                let nouls = (0..questions.len()).map(|rank| {
-                    reply["answers"][rank.to_string()]["noul"]
+                let nouls = questions.keys().map(|rank| {
+                    reply["answers"][rank.as_str()]["noul"]
                         .as_f64()
                         .ok_or_else(|| {
                             io::Error::other(format!("reply: no noul for question {rank}"))
@@ -3844,7 +3844,7 @@ fn main() -> ExitCode {
                 .iter()
                 .any(|word| !STEER.split(' ').any(|steer| steer == word));
             // the pass, the reference's (docs/recall.html#proposed): BM25 and cosine ranks fused,
-            // the fused top 10 to one decision model, the two orders fused again and cut; each
+            // the fused top 15 to one decision model, the two orders fused again and cut; each
             // line `(its score, its candidate)`, at most so many, the path taken, the scorer, the
             // embeddings' part, the tokens spent and what failed
             #[expect(
@@ -3853,6 +3853,9 @@ fn main() -> ExitCode {
             )]
             let pass = || {
                 let mut errors: Vec<(String, String)> = Vec::new();
+                // how many of the first order the decision model scores and the ledger line's
+                // `shortlist` holds, whichever cut ran (docs/recall.html#chosen)
+                let most = 15usize;
                 let count = |items: usize| f64::from(u32::try_from(items).unwrap_or(u32::MAX));
                 let reciprocal = |rank: usize| 1.0f64 / count(rank.saturating_add(61));
                 // descending, a tie in the order given
@@ -3965,12 +3968,15 @@ fn main() -> ExitCode {
                 let first = fused
                     .as_ref()
                     .map_or_else(|| by_word.clone(), |scores| order(scores, by_word.clone()));
-                // the decision: the first order's top 10 in one request, keyed by rank, to each
-                // scorer in `$SANDMAN_SCORERS` until one answers; Jev skipped while it is down
+                // the decision: the first order's top 15 in one request, keyed by rank, to each
+                // scorer in `$SANDMAN_SCORERS` until one answers; Jev skipped while it is down. A
+                // key is zero-padded to the last rank's width, so the map's sorted order, the one
+                // the model reads the questions in, is the rank order (`10` sorts before `2`)
                 let (shortlist, asked) = (
-                    first.iter().copied().take(10).collect::<Vec<usize>>(),
+                    first.iter().copied().take(most).collect::<Vec<usize>>(),
                     guide(&root, "question"),
                 );
+                let width = shortlist.len().saturating_sub(1).to_string().len();
                 let questions: Map<String, Value> = shortlist
                     .iter()
                     .enumerate()
@@ -3984,7 +3990,7 @@ fn main() -> ExitCode {
                             asked.trim()
                         );
                         (
-                            rank.to_string(),
+                            format!("{rank:0width$}"),
                             json!({"instructions": instructions, "type": "noul"}),
                         )
                     })
@@ -4010,7 +4016,7 @@ fn main() -> ExitCode {
                     })
                 };
                 let (lines, short, max, route, scorer, tokens) = match (decided, fused) {
-                    // the decision's order and the first order fused within the 10, a tie
+                    // the decision's order and the first order fused within the 15, a tie
                     // newer first, then the decision's order; kept at 2/66 or more, at most
                     // `$SANDMAN_RECALL_CAP` (6); a kept row whose noul is under `$SANDMAN_FLOOR`
                     // (0.05) holds its place and is not sent
@@ -4088,7 +4094,7 @@ fn main() -> ExitCode {
                         let sorted = order(&lexical, dated);
                         let short = sorted
                             .iter()
-                            .take(10)
+                            .take(most)
                             .map(|&index| entry(index, None, None))
                             .collect();
                         let lines = sorted
