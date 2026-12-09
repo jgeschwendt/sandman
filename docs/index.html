@@ -164,7 +164,7 @@
     <code>.archive/claude/&lt;yyyy&gt;/&lt;mm&gt;/&lt;dd&gt;/&lt;HHMMSS&gt;-projects-&lt;project&gt;-&lt;session&gt;.jsonl</code>
     (its path under <code>&lt;claude&gt;</code>, <code>/</code> as <code>-</code>)
     at the take's UTC time (<code>&lt;HHMMSS&gt;-&lt;n&gt;-…</code> on a same-second clash) and its
-    sidecar dir <code>&lt;session&gt;/</code>, when there is one, to the same stem plus
+    sidecar dir <code>&lt;project&gt;/&lt;session&gt;/</code>, when there is one, to the same stem plus
     <code>-dir</code>. Then it writes <code>memories/.recent/&lt;session&gt;.json</code>
     by temp + rename, compact, newline-terminated, byte-compatible with the earlier sandman's, keys in this order, which <a class="link" href="#chart">chart</a> and <a class="link" href="#cycle-release">release</a> read:</p>
   <pre class="snippet">{"archived":"&lt;abs path&gt;","cwd":str|null,"ended":"&lt;the transcript's mtime&gt;","title":"&lt;str&gt;","highlights":[…]}</pre>
@@ -461,7 +461,7 @@ sandman setup: launchctl &lt;args&gt;: &lt;its stderr&gt;                       
       <code>releases/latest</code> names a newer tag; packslip installs it beside the running version,
       <code>current</code> moves, then <code>sandman setup</code>, one <code>kickstart -k</code> of
       <code>dev.gigantic.sandman</code> (when launchd shows it loaded at login with a managed launch constraint
-      and not disabled, hotswap instead boots it out, waits for the job to go and bootstraps it from its plist, since a
+      (<code>managed LWCR</code> in its <code>launchctl print</code>) and not disabled, hotswap instead boots it out, waits for the job to go and bootstraps it from its plist, since a
       kickstart keeps the constraint a swapped binary trips) and the smoke: <code>sandman version</code>, then
       <code>sandman status</code> once a second until the restarted daemon answers with that same version, 30 s at most.
       A failed step rolls back to the previous version and holds the red one off until a newer release. No drain step: the
