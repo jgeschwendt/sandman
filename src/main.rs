@@ -148,8 +148,15 @@ const SEED: &str = "Memory from earlier sessions is yours to pull: run `<me> rec
 /// Recall's lexical gate: a cue whose every token is one of these asks for nothing.
 const STEER: &str = "go yes yeah yep ok okay continue next thanks thank done saved good great morning back hi hello signed sure fine cool nice where we are what now";
 
-/// The words `toks` drops.
-const STOPWORDS: &str = "a an and are as at be by can do for from has have i if in into is it its me my no not of on or our so that the then this to was we what when where which will with you your about should would could lets let im dont get going want need make use using also just like than them there these they";
+/// The words `toks` drops, sorted: it searches them by halves.
+const STOPWORDS: &[&str] = &[
+    "a", "about", "also", "an", "and", "are", "as", "at", "be", "by", "can", "could", "do", "dont",
+    "for", "from", "get", "going", "has", "have", "i", "if", "im", "in", "into", "is", "it", "its",
+    "just", "let", "lets", "like", "make", "me", "my", "need", "no", "not", "of", "on", "or",
+    "our", "should", "so", "than", "that", "the", "them", "then", "there", "these", "they", "this",
+    "to", "use", "using", "want", "was", "we", "what", "when", "where", "which", "will", "with",
+    "would", "you", "your",
+];
 
 /// The three stores of notes, in reader order.
 const STORES: [&str; 3] = ["memories", "knowledge", "traces"];
@@ -506,38 +513,31 @@ fn audit(root: &Path, lines: &[Value], plan: &Plan) -> (usize, usize, Vec<(u8, S
 
 /// Recall's BM25 (k1 1.2, b .75) per candidate, `labelled` its bank's label: its head, body and
 /// file stem against `query`'s distinct tokens, plus 4 in `about`'s bank, else 1 in home's or the
-/// grove root's, unless it claims its own importance (docs/recall.html#chosen).
+/// grove root's, unless it claims its own importance (docs/recall.html#chosen). The pool is read
+/// once, into each candidate's token count, its tokens' counts and whether it claims; the scorer
+/// returned takes each `query` and `about`.
 #[expect(clippy::float_arithmetic, reason = "BM25 is float math")]
-fn bm25(candidates: &[Value], labelled: &[String], query: &str, about: Option<&str>) -> Vec<f64> {
+fn bm25<'pool>(
+    candidates: &'pool [Value],
+    labelled: &'pool [String],
+) -> impl Fn(&str, Option<&str>) -> Vec<f64> + 'pool {
     let count = |items: usize| f64::from(u32::try_from(items).unwrap_or(u32::MAX));
-    let docs: Vec<Vec<String>> = candidates
+    let docs: Vec<(usize, BTreeMap<String, usize>, bool)> = candidates
         .iter()
         .zip(labelled)
         .map(|(memory, repo)| {
             let file = text(&memory["file"]);
-            toks(&format!(
+            let tokens = toks(&format!(
                 "{}\n{} {}",
                 head(memory, repo),
                 text(&memory["body"]),
                 file.strip_suffix(".md").unwrap_or(file)
-            ))
-        })
-        .collect();
-    let size = count(docs.len());
-    let mean = count(docs.iter().map(Vec::len).sum()) / size;
-    let idf: Vec<(String, f64)> = toks(query)
-        .into_iter()
-        .collect::<BTreeSet<_>>()
-        .into_iter()
-        .map(|word| {
-            let df = count(docs.iter().filter(|doc| doc.contains(&word)).count());
-            let weight = ((size - df + 0.5) / (df + 0.5)).ln_1p();
-            (word, weight)
-        })
-        .collect();
-    docs.iter()
-        .zip(candidates.iter().zip(labelled))
-        .map(|(doc, (memory, repo))| {
+            ));
+            let mut counts = BTreeMap::new();
+            for token in &tokens {
+                let seen: &mut usize = counts.entry(token.clone()).or_default();
+                *seen = seen.saturating_add(1);
+            }
             let told = format!("{} {}", text(&memory["name"]), text(&memory["description"]))
                 .to_lowercase();
             let ends = |tail: &str| {
@@ -554,31 +554,45 @@ fn bm25(candidates: &[Value], labelled: &[String], query: &str, about: Option<&s
                             ends(tail) || tail.strip_prefix('s').is_some_and(ends)
                         })
                     });
-            let bonus = if claims {
-                0.0f64
-            } else if about == Some(repo.as_str()) {
-                4.0f64
-            } else if GENERAL.contains(&repo.as_str()) {
-                1.0f64
-            } else {
-                0.0f64
-            };
-            let length = count(doc.len());
-            idf.iter()
-                .map(|pair| {
-                    (
-                        pair.1,
-                        count(doc.iter().filter(|token| **token == pair.0).count()),
-                    )
-                })
-                .filter(|pair| pair.1 > 0.0f64)
-                .fold(0.0f64, |sum, (weight, tf)| {
-                    sum + weight * tf * 2.2f64
-                        / 1.2f64.mul_add(0.75f64.mul_add(length / mean, 0.25f64), tf)
-                })
-                + bonus
+            (tokens.len(), counts, claims)
         })
-        .collect()
+        .collect();
+    let size = count(docs.len());
+    let mean = count(docs.iter().map(|doc| doc.0).sum()) / size;
+    move |query, about| {
+        let idf: Vec<(String, f64)> = toks(query)
+            .into_iter()
+            .collect::<BTreeSet<_>>()
+            .into_iter()
+            .map(|word| {
+                let df = count(docs.iter().filter(|doc| doc.1.contains_key(&word)).count());
+                let weight = ((size - df + 0.5) / (df + 0.5)).ln_1p();
+                (word, weight)
+            })
+            .collect();
+        docs.iter()
+            .zip(labelled)
+            .map(|(doc, repo)| {
+                let bonus = if doc.2 {
+                    0.0f64
+                } else if about == Some(repo.as_str()) {
+                    4.0f64
+                } else if GENERAL.contains(&repo.as_str()) {
+                    1.0f64
+                } else {
+                    0.0f64
+                };
+                let length = count(doc.0);
+                idf.iter()
+                    .filter_map(|pair| Some((pair.1, count(*doc.1.get(&pair.0)?))))
+                    .fold(0.0f64, |sum, (weight, tf)| {
+                        sum + weight * tf * 2.2f64
+                            / 1.2f64.mul_add(0.75f64.mul_add(length / mean, 0.25f64), tf)
+                    })
+                    + bonus
+            })
+            .collect()
+    }
 }
 
 /// The common git dir of the linked worktree at `dir`: its `.git` a file naming
@@ -1557,13 +1571,9 @@ fn measure(root: &Path, bank: Option<&str>, label: &dyn Fn(&str) -> String) -> V
         .map(|note| label(text(&note["bank"])))
         .collect();
     let judged = examples(root, &candidates);
+    let score = bm25(&candidates, &labelled);
     let right = judged.iter().filter(|pair| {
-        let scores = bm25(
-            &candidates,
-            &labelled,
-            text(&pair.0["cue"]),
-            pair.0["about"].as_str(),
-        );
+        let scores = score(text(&pair.0["cue"]), pair.0["about"].as_str());
         let mut ranked: Vec<usize> = (0..candidates.len())
             .filter(|&at| scores[at] > 0.0f64)
             .collect();
@@ -2639,7 +2649,7 @@ fn today() -> String {
 fn toks(text: &str) -> Vec<String> {
     text.to_lowercase()
         .split(|letter: char| !letter.is_ascii_lowercase() && !letter.is_ascii_digit())
-        .filter(|word| word.len() > 1 && !STOPWORDS.split(' ').any(|stop| stop == *word))
+        .filter(|word| word.len() > 1 && STOPWORDS.binary_search(word).is_err())
         .map(|word| {
             word.strip_suffix('s')
                 .filter(|_| word.len() > 4)
@@ -3871,9 +3881,7 @@ fn main() -> ExitCode {
                     .iter()
                     .map(|memory| label(text(&memory["bank"])))
                     .collect();
-                let lexical = bm25(
-                    &candidates,
-                    &labelled,
+                let lexical = bm25(&candidates, &labelled)(
                     &format!("{cue} {}", given.as_deref().unwrap_or_default()),
                     about.as_deref(),
                 );
