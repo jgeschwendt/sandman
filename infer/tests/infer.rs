@@ -522,10 +522,11 @@ mod tests {
         same(&stopped(daemon)?, "true Some(0)")
     }
 
-    /// The drain: SIGTERM while the worker is writing a reply its client reads slowly, 4 KB every
-    /// 50 ms (each read well inside the 1 s write timeout, the whole well past the stop); health
-    /// says `stopping`, a new op is refused `stopping`, the reply in hand is finished whole, an op
-    /// queued behind it is answered `stopping`, then exit 0.
+    /// The drain: SIGTERM while the worker is writing a reply its client holds back, 4 KiB every
+    /// 250 ms (inside the 1 s write timeout) only until the test has seen `stopping`, then the rest
+    /// at once: no pace to keep for the reply's length, and a minute of it before the stop is the
+    /// failure's bound. Health says `stopping`, a new op is refused `stopping`, the reply in hand
+    /// is finished whole, an op queued behind it is answered `stopping`, then exit 0.
     #[test]
     fn drain() -> Outcome {
         let dir = root(
@@ -536,44 +537,47 @@ mod tests {
         drop(settled(&dir, 60)?);
         let sock = format!("{dir}/run/infer.sock");
         let texts: Vec<String> = (0u16..3000).map(|index| format!("text {index}")).collect();
-        // far past a socket's buffer: the worker blocks writing it until this end reads
+        // far past a socket's buffer: the worker blocks writing it until this end reads; the line
+        // in one write from a send buffer that holds it whole, as `trickle`'s (a `writeln!` of a
+        // `Value` is a write per fragment, every one a turn inside the daemon's 1 s line deadline)
         let mut slow = UnixStream::connect(&sock)?;
-        writeln!(slow, "{}", json!({"op": "embed", "texts": texts}))?;
-        let mut head = [0u8; 1];
-        slow.read_exact(&mut head)?;
+        SockRef::from(&slow).set_send_buffer_size(1 << 20)?;
+        slow.write_all(format!("{}\n", json!({"op": "embed", "texts": texts})).as_bytes())?;
+        let ((writing, begun), (stopping, held)) = (mpsc::channel::<()>(), mpsc::channel::<()>());
+        // already in its read when the reply's first bytes come: one wake-up inside the deadline
         let reader = thread::spawn(move || -> io::Result<Vec<u8>> {
-            let (mut rest, mut chunk) = (vec![head[0]], [0u8; 4096]);
+            let mut rest = Vec::new();
             loop {
-                thread::sleep(Duration::from_millis(50));
-                match slow.read(&mut chunk)? {
-                    0 => return Ok(rest),
-                    size => rest.extend_from_slice(chunk.get(..size).unwrap_or_default()),
+                let _: usize = (&slow).take(4096).read_to_end(&mut rest)?;
+                writing.send(()).unwrap_or_default();
+                if held.recv_timeout(Duration::from_millis(250)) != Err(RecvTimeoutError::Timeout) {
+                    return slow.read_to_end(&mut rest).map(|_| rest);
                 }
             }
         });
+        begun.recv()?;
         let mut queued = UnixStream::connect(&sock)?;
-        writeln!(
-            queued,
-            "{}",
-            json!({"op": "decide", "questions": {"0": {"type": "noul"}}, "state": "x"})
+        queued.write_all(
+            b"{\"op\":\"decide\",\"questions\":{\"0\":{\"type\":\"noul\"}},\"state\":\"x\"}\n",
         )?;
         // the accept loop is one thread: this answered, the decide before it is queued
         drop(call(&dir, &json!({"op": "health"}))?);
         same(&kill("-TERM", &daemon)?.to_string(), "true")?;
-        until(10, || {
+        until(60, || {
             call(&dir, &json!({"op": "health"})).is_ok_and(|reply| reply["state"] == "stopping")
         })?;
+        drop(stopping);
         let refused = call(&dir, &json!({"op": "embed", "texts": []}))?;
         let whole: Value =
             serde_json::from_slice(&reader.join().map_err(|_panic| "reader panicked")??)?;
         let mut answer = String::new();
         let _: usize = queued.read_to_string(&mut answer)?;
+        // a reply that is no embeddings shown as it came, so a failed op reads as its code
+        let embedded = whole["embeddings"]
+            .as_array()
+            .map_or_else(|| whole.to_string(), |list| list.len().to_string());
         same(
-            &format!(
-                "{refused} {} {answer}{:?}",
-                whole["embeddings"].as_array().map_or(0, Vec::len),
-                daemon.0.wait()?.code()
-            ),
+            &format!("{refused} {embedded} {answer}{:?}", daemon.0.wait()?.code()),
             "{\"code\":\"stopping\",\"ok\":false} 3000 {\"code\":\"stopping\",\"ok\":false}\nSome(0)",
         )?;
         same(

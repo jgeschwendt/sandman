@@ -15,6 +15,7 @@ mod utc;
 #[cfg(test)]
 use socket2 as _;
 
+use llama_cpp_2::context::LlamaContext;
 use llama_cpp_2::context::params::{LlamaContextParams, LlamaPoolingType};
 use llama_cpp_2::llama_backend::LlamaBackend;
 use llama_cpp_2::llama_batch::LlamaBatch;
@@ -36,7 +37,7 @@ use std::path::{Path, PathBuf};
 use std::process::{ExitCode, id};
 use std::sync::{OnceLock, mpsc};
 use std::time::{Duration, Instant, SystemTime};
-use std::{env, iter, panic, thread};
+use std::{env, iter, mem, panic, thread};
 use utc::utc;
 
 /// A request line's cap in bytes: 16 texts of 1,500 characters, each escaped six bytes a character.
@@ -59,6 +60,28 @@ static DONE: OnceLock<()> = OnceLock::new();
 
 /// A model op: a request in, its reply or its refusal out.
 type Op<'model> = Box<dyn FnMut(&Value) -> Result<Value, Value> + 'model>;
+
+/// The op's context once it has decoded `batch`, its cache cleared first; a decode that fails runs
+/// once more on a `fresh` context in its place: a failed command buffer (Metal out of memory, with
+/// the GPU contended) leaves llama.cpp's backend refusing every later decode on the old one. A
+/// loop with no closure and no branch, so every line runs on the decode that works.
+fn decoded<'held, 'model>(
+    held: &'held mut Vec<LlamaContext<'model>>,
+    fresh: &dyn Fn() -> Result<LlamaContext<'model>, Value>,
+    batch: &mut LlamaBatch<'_>,
+) -> Result<&'held mut LlamaContext<'model>, Value> {
+    let (mut done, mut again, mut spare) = (Ok(()), true, true);
+    while again {
+        let context = held.last_mut().ok_or(Value::Null)?;
+        context.clear_kv_cache();
+        done = context.decode(batch).map_err(failed);
+        again = done.is_err() && mem::take(&mut spare);
+        held.extend(again.then(fresh).transpose()?);
+        drop(held.drain(..held.len().saturating_sub(1)));
+    }
+    let live = held.last_mut().ok_or(Value::Null);
+    done.and(live)
+}
 
 /// llama.cpp's error mid-op or at a load as its refusal, `failed`: a fn, so the map from an error
 /// that never comes is no closure llvm-cov counts unrun.
@@ -294,9 +317,12 @@ fn main() -> ExitCode {
             |loaded| -> Result<Op<'_>, Value> {
                 // the metadata dropped once read: the op keeps only what it extracts
                 let (meta, model) = (loaded.1.take(), &loaded.0);
-                let mut context = model
-                    .new_context(backend.as_ref().map_err(Clone::clone)?, params(8192, 1))
-                    .map_err(failed)?;
+                let fresh = || {
+                    model
+                        .new_context(backend.as_ref().map_err(Clone::clone)?, params(8192, 1))
+                        .map_err(failed)
+                };
+                let mut held = vec![fresh()?];
                 let field = |key: &str| &meta[format!("pplx_decider.{key}")];
                 let (vocab, marker) = (model.vocab(), field("marker").as_str().unwrap_or_default());
                 let codes = field("codes")
@@ -396,16 +422,13 @@ fn main() -> ExitCode {
                             format!("{} tokens, over 8192", tokens.len()),
                         ));
                     }
-                    context.clear_kv_cache();
                     let mut batch = LlamaBatch::new(tokens.len(), 1);
                     for (position, &token) in (0i32..).zip(&tokens) {
                         batch
                             .add(token, position, &[0i32], token == marker_id)
                             .map_err(failed)?;
                     }
-                    context
-                        .decode(&mut batch)
-                        .map_err(failed)?;
+                    let context = decoded(&mut held, &fresh, &mut batch)?;
                     let answers: Map<String, Value> = questions
                         .keys()
                         .zip((0i32..).zip(&tokens).filter(|&(_, &token)| token == marker_id))
@@ -423,17 +446,20 @@ fn main() -> ExitCode {
         );
             logged("decide", begun, decide.as_ref().err());
             begun = Instant::now();
-            let settings = params(16 * 1024, 16)
-                .with_embeddings(true)
-                .with_pooling_type(LlamaPoolingType::Last);
             embedder = load("qwen3-embedding-0.6b-q8_0.gguf");
             #[expect(clippy::float_arithmetic, reason = "the norm is float math")]
             let mut embed = embedder.as_ref().map_err(Clone::clone).and_then(
                 |loaded| -> Result<Op<'_>, Value> {
-                    let mut context = loaded
-                        .0
-                        .new_context(backend.as_ref().map_err(Clone::clone)?, settings)
-                        .map_err(failed)?;
+                    let fresh = || {
+                        let settings = params(16 * 1024, 16)
+                            .with_embeddings(true)
+                            .with_pooling_type(LlamaPoolingType::Last);
+                        loaded
+                            .0
+                            .new_context(backend.as_ref().map_err(Clone::clone)?, settings)
+                            .map_err(failed)
+                    };
+                    let mut held = vec![fresh()?];
                     let vocab = loaded.0.vocab();
                     Ok(Box::new(move |request: &Value| -> Result<Value, Value> {
                         let texts = request["texts"]
@@ -456,7 +482,6 @@ fn main() -> ExitCode {
                                     ids
                                 })
                                 .collect();
-                            context.clear_kv_cache();
                             let mut batch = LlamaBatch::new(tokens.iter().map(Vec::len).sum(), 16);
                             for (sequence, ids) in (0i32..).zip(&tokens) {
                                 let last = ids.len().saturating_sub(1);
@@ -466,7 +491,7 @@ fn main() -> ExitCode {
                                         .map_err(failed)?;
                                 }
                             }
-                            context.decode(&mut batch).map_err(failed)?;
+                            let context = decoded(&mut held, &fresh, &mut batch)?;
                             for (sequence, _) in (0i32..).zip(&tokens) {
                                 let vector =
                                     context.embeddings_seq_ith(sequence).map_err(failed)?;
