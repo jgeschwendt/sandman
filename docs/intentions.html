@@ -6,6 +6,7 @@
 <title>sandman — intentions</title>
 <link rel="stylesheet" href="https://gigantic.dev/ui/ui.css" />
 <link rel="stylesheet" href="https://gigantic.dev/ui/docs.css" />
+<script src="https://gigantic.dev/ui/theme.js"></script>
 <link rel="stylesheet" href="charts/chart.css" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23476349'/%3E%3Cpath d='M11.5 9.5A5 5 0 0 1 6.5 4.5 5 5 0 1 0 11.5 9.5Z' fill='white'/%3E%3C/svg%3E" />
 <style>
@@ -27,9 +28,7 @@
 <body data-page="sandman">
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
 <!-- Phosphor Icons (regular), MIT (c) 2023 Phosphor Icons — via jgeschwendt/ui icons/ -->
-<symbol id="ph-circle-half" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm8,16.37a86.4,86.4,0,0,1,16,3V212.67a86.4,86.4,0,0,1-16,3Zm32,9.26a87.81,87.81,0,0,1,16,10.54V195.83a87.81,87.81,0,0,1-16,10.54ZM40,128a88.11,88.11,0,0,1,80-87.63V215.63A88.11,88.11,0,0,1,40,128Zm160,50.54V77.46a87.82,87.82,0,0,1,0,101.08Z"/></symbol>
 <symbol id="ph-moon" viewBox="0 0 256 256" fill="currentColor"><path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"/></symbol>
-<symbol id="ph-sun" viewBox="0 0 256 256" fill="currentColor"><path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/></symbol>
 </svg>
 <header class="appbar">
   <h1 class="appbar-title">
@@ -37,17 +36,6 @@
     sandman <small>· intentions</small>
   </h1>
   <span class="spacer"></span>
-  <div class="segmented" role="group" aria-label="theme">
-    <button type="button" data-theme-set="light" aria-pressed="false" title="light">
-      <svg class="icon icon-sm" aria-hidden="true"><use href="#ph-sun" /></svg>light
-    </button>
-    <button type="button" data-theme-set="auto" aria-pressed="true" title="follow the system">
-      <svg class="icon icon-sm" aria-hidden="true"><use href="#ph-circle-half" /></svg>auto
-    </button>
-    <button type="button" data-theme-set="dark" aria-pressed="false" title="dark">
-      <svg class="icon icon-sm" aria-hidden="true"><use href="#ph-moon" /></svg>dark
-    </button>
-</div>
 </header>
 
 <main class="docs-shell" data-container>
@@ -85,15 +73,15 @@
   </header>
   <div class="table-wrap">
   <table data-table>
-    <thead><tr><th>kind</th><th>cue</th><th><code class="code">--when</code></th><th>stored</th><th>due</th></tr></thead>
+    <thead><tr><th>kind</th><th>cue</th><th><code>--when</code></th><th>stored</th><th>due</th></tr></thead>
     <tbody>
-      <tr><td>time-based</td><td>a day arrives</td><td><code class="code">today</code>, <code class="code">tomorrow</code>, a weekday (the next one after today), <code class="code">YYYY-MM-DD</code>, <code class="code">+3d</code>, <code class="code">+2w</code></td><td><code class="code">due: &lt;date&gt;</code>, resolved once, from the local today</td><td>on and after that date</td></tr>
-      <tr><td>event-based</td><td>something happens</td><td>any other words: <code class="code">after grove ships</code>, verbatim, a malformed date's too</td><td><code class="code">after: &lt;the words&gt;</code></td><td>always listed, marked waiting: no date tells when an event happened</td></tr>
+      <tr><td>time-based</td><td>a day arrives</td><td><code>today</code>, <code>tomorrow</code>, a weekday (the next one after today), <code>YYYY-MM-DD</code>, <code>+3d</code>, <code>+2w</code></td><td><code>due: &lt;date&gt;</code>, resolved once, from the local today</td><td>on and after that date</td></tr>
+      <tr><td>event-based</td><td>something happens</td><td>any other words: <code>after grove ships</code>, verbatim, a malformed date's too</td><td><code>after: &lt;the words&gt;</code></td><td>always listed, marked waiting: no date tells when an event happened</td></tr>
     </tbody>
   </table>
   </div>
-  <p>The local today is <code class="code">date +%F</code>, which reads the machine's time zone
-    (<code class="code">$TZ</code>, else <code class="code">/etc/localtime</code>), so "tomorrow" said at 11 pm is the
+  <p>The local today is <code>date +%F</code>, which reads the machine's time zone
+    (<code>$TZ</code>, else <code>/etc/localtime</code>), so "tomorrow" said at 11 pm is the
     owner's tomorrow, not UTC's.</p>
 </section>
 
@@ -103,23 +91,51 @@
     <p class="docs-note">Plain words on the CLI; the same four as MCP tools.</p>
   </header>
   <ul class="stack claims" role="list">
-    <li><strong>defer</strong> — <code class="code">sandman defer "&lt;what&gt;" --when &lt;when&gt; [--about &lt;path&gt;] [--session &lt;uuid&gt;]</code>
-      writes one intention and prints <code class="code">&lt;id&gt; &lt;date&gt;</code> or
-      <code class="code">&lt;id&gt; waiting: &lt;event&gt;</code>. A missing what or when is refused, exit 2: a deferral
-      without a when is a todo, which this is not. <code class="code">--id &lt;id&gt; --when &lt;when&gt;</code>
-      pushes one to a new when and reopens it.</li>
-    <li><strong>due</strong> — <code class="code">sandman due [--all]</code>: the open ones due by today, most overdue
-      first, then every one waiting on an event; <code class="code">--all</code> adds the upcoming by date. One row
-      each: id, date or <code class="code">waiting: &lt;event&gt;</code>, what, and the repository when
-      <code class="code">--about</code> named one; <code class="code">nothing due</code> without a row.</li>
-    <li><strong>done</strong>, <strong>drop</strong> — <code class="code">sandman done &lt;id&gt; [--note "&lt;text&gt;"]</code>
-      closes one as finished, <code class="code">drop</code> as no longer wanted. An id is matched by its start; one
-      that matches none or several is one stderr line, exit 1.</li>
-    <li><strong>ledger</strong> — one line each through <code class="code">mark</code>'s writer,
-      <code class="code">kind</code> <code class="code">defer</code>, <code class="code">push</code>,
-      <code class="code">done</code> or <code class="code">drop</code>, with <code class="code">id</code>, the
-      <code class="code">due</code> or <code class="code">after</code> a defer or push set, the note, the session.</li>
+    <li><strong>defer</strong> — <code>sandman defer "&lt;what&gt;" --when &lt;when&gt; [--about &lt;path&gt;] [--session &lt;uuid&gt;]</code>,
+      the what first, writes one intention and prints <code>&lt;id&gt; &lt;date&gt;</code> or
+      <code>&lt;id&gt; waiting: &lt;event&gt;</code>. A blank or missing <code>--when</code>, or no what and no
+      <code>--id</code>, is refused, exit 2, nothing written: a deferral without a when is a todo, which this is not.
+      <code>sandman defer --id &lt;id&gt; --when &lt;when&gt; [--note "&lt;text&gt;"]</code> pushes one to a new when and
+      reopens it. A failed file write is <code>sandman defer: &lt;error&gt;</code>, exit 1, no ledger line.</li>
+    <li><strong>when</strong> — trimmed and lowercased, against the local today (<code>$SANDMAN_TODAY</code>, the
+      suite's fixed day, else <code>date +%F</code>): <code>today</code>, <code>tomorrow</code>, a weekday name,
+      <code>+&lt;n&gt;d</code>, <code>+&lt;n&gt;w</code> (<code>n</code> to 65,535) or a real
+      <code>YYYY-MM-DD</code> from 1970 is a date; any other non-blank text is the event, as given, one-lined to 400.</li>
+    <li><strong>due</strong> — <code>sandman due [--all]</code> (<code>--all false</code>, as MCP passes it, is not
+      all), writing nothing: the open ones with <code>due</code> at or before the local today, most overdue first, then
+      every one with no <code>due</code> (an event, always listed); <code>--all</code> adds the rest by
+      <code>due</code>; ties by <code>created</code>. Under the header, one row each, the what one-lined to 160 and
+      <code>&lt;label&gt;</code> <a class="link" href="recall.html#candidates">recall's repository label</a> of
+      <code>about</code>'s bank when it is set; <code>nothing due</code> without a row.</li>
+    <li><strong>done</strong>, <strong>drop</strong> — <code>sandman done|drop &lt;id&gt; [--note "&lt;text&gt;"] [--session &lt;uuid&gt;]</code>
+      closes one as finished, <code>drop</code> as no longer wanted, and prints <code>&lt;id&gt; done</code> or
+      <code>&lt;id&gt; dropped</code>. An id, here and in <code>defer --id</code>, matches every intention, open or
+      closed, whose file stem starts with it; none or several (a blank id matches none) is one stderr line, exit 1,
+      nothing written.</li>
+    <li><strong>graduation</strong> — <code>done</code> on a proposal (<code>graduate:</code> set,
+      <a class="link" href="index.html#cycle-graduate">the ladder</a>) first holds <code>artifact:</code> to
+      <code>line:</code>, whitespace collapsed in both; an empty <code>line:</code> is never held. Refused, exit 1,
+      nothing written, unless the file holds it. Then, <code>graduate:</code> an active note's id, it ends that note:
+      its file moved to <code>.pruned/&lt;yyyy&gt;/&lt;mm&gt;/&lt;dd&gt;/&lt;HHMMSS&gt;-&lt;bank&gt;-&lt;file&gt;</code>, then
+      the <code>graduate</code> <a class="link" href="index.html#cycle-rewrite">rewrite line</a> (a failed line moves
+      the file back), stdout's second line <code>graduated: &lt;path&gt; → &lt;artifact&gt;</code>; a failed move or
+      line is <code>sandman done: &lt;error&gt;</code>, exit 1, the intention left open. <code>drop</code> on one keeps
+      its note off the review's evidence until the note's <code>updated</code> is later than <code>closed</code>.</li>
+    <li><strong>ledger</strong> — one line each through <a class="link" href="index.html#mark"><code>mark</code></a>'s
+      writer (a failed write ignored), <code>kind</code> <code>defer</code>, <code>push</code>, <code>done</code> or
+      <code>drop</code>, <code>session</code> null without one.</li>
   </ul>
+  <pre class="snippet">sandman defer: takes "&lt;what&gt;" first, or --id &lt;id&gt;, and --when today|tomorrow|&lt;weekday&gt;|YYYY-MM-DD|+&lt;n&gt;d|+&lt;n&gt;w|&lt;event&gt;    exit 2
+sandman &lt;verb&gt;: &lt;id&gt; is not one intention's id (&lt;n&gt; match)                                                exit 1
+sandman done: &lt;artifact&gt;: &lt;read error&gt;                                                                   exit 1
+sandman done: &lt;artifact&gt; does not hold the line "&lt;line&gt;"                                                 exit 1
+
+due · deferred work: raise it with the person, never start it unasked
+  · &lt;id&gt; &lt;due | waiting: &lt;after&gt;&gt; — &lt;what, 160&gt;[ (&lt;label&gt;)]
+
+{"after"|"due","at","id","kind":"defer"|"push","machine","note"?,"session":&lt;uuid&gt;|null}
+{"at","id","kind":"done"|"drop","machine","note"?,"session"}
+{"from":[&lt;the note's entry&gt;],"kind":"rewrite","model":null,"op":"graduate","reason":null,"to":{"artifact":&lt;artifact:&gt;}}</pre>
   <p>Nothing expires or closes on its own: an intention stays open until the person's session closes it.</p>
 </section>
 
@@ -143,13 +159,16 @@ note: …                          the close's note
 ---
 
 sample: rerun the alpha bench on the new box</pre>
-  <p>The body is what was deferred, in the person's words. A push rewrites <code class="code">due</code> or
-    <code class="code">after</code> in place; a close sets <code class="code">state</code> and
-    <code class="code">closed</code>. The weekly review writes one per graduation it proposes
-    (<a class="link" href="index.html#cycle-graduate">the ladder</a>); <code class="code">done</code> on it, once the artifact holds
-    the line, ends its note into the artifact. The id is the file stem, never a frontmatter <code class="code">id:</code>. Recall never reads <code class="code">intentions/</code>: an intention is
-    surfaced by date, not ranked by relevance. <a class="link" href="index.html#chart"><code class="code">sandman chart</code></a> lists every one under
-    <code class="code">intentions</code> for a timeline to draw.</p>
+  <p>Written by temp + rename, <code>&lt;id&gt;</code> 8 hex from <code>/dev/urandom</code>, the fields in this order,
+    an empty one left out. The body is what was deferred, in the person's words, trimmed. A push rewrites the file in
+    that order: <code>due</code> or <code>after</code> set, the other gone, <code>state</code> <code>open</code>,
+    <code>closed</code> gone, <code>note</code> <code>--note</code>'s or gone; a close sets <code>state</code>,
+    <code>closed</code> now and <code>note</code> the same way, the rest kept. <code>about</code> is canonical when it
+    is a directory. The weekly review writes one per graduation it proposes
+    (<a class="link" href="index.html#cycle-graduate">the ladder</a>); <code>done</code> on it, once the artifact holds
+    the line, ends its note into the artifact. The id is the file stem, never a frontmatter <code>id:</code>, which steers nothing. Recall never reads <code>intentions/</code>: an intention is
+    surfaced by date, not ranked by relevance. <a class="link" href="index.html#chart"><code>sandman chart</code></a> lists every one under
+    <code>intentions</code> for a timeline to draw.</p>
 </section>
 
 <section class="docs-section" id="seed">
@@ -159,9 +178,9 @@ sample: rerun the alpha bench on the new box</pre>
       part; absent when nothing is due.</p>
   </header>
   <p>The seed's instructions carry one sentence: when the person defers work (later, tomorrow, after X), run
-    <code class="code">sandman defer "&lt;their words&gt;" --when &lt;when&gt;</code> at once, and close it with
-    <code class="code">sandman done &lt;id&gt;</code> once finished. The block is <code class="code">sandman due</code>'s
-    own output, capped at ten rows and then <code class="code">… &lt;n&gt; more: sandman due</code>; its header carries
+    <code>sandman defer "&lt;their words&gt;" --when &lt;when&gt;</code> at once, and close it with
+    <code>sandman done &lt;id&gt;</code> once finished. The block is <code>sandman due</code>'s
+    own output, capped at ten rows and then <code>  … &lt;n&gt; more: &lt;me&gt; due</code>; its header carries
     the rule. From the suite's seed (<a class="link" href="data/recall-seed.txt">docs/data/recall-seed.txt</a>, pinned
     to the real output):</p>
   <pre class="snippet">due · deferred work: raise it with the person, never start it unasked
@@ -171,7 +190,7 @@ sample: rerun the alpha bench on the new box</pre>
 </pre>
   <figure class="figure">
     <div class="chart-frame" id="timeline">
-      <svg width="964" height="250" viewBox="0 0 964 250" role="img" aria-label="a timeline of days: past sessions are dots left of now; right of now are the open intentions; two whose due dates fell before today are marked overdue, each carried from its date to now; one is due on a later date; one waits on an event and has no date">
+      <svg width="964" height="250" viewBox="0 0 964 250" aria-label="A timeline of days with past sessions behind now and open intentions ahead of it.">
         <defs>
           <marker id="tl-head" viewBox="0 0 8 8" refX="8" refY="4" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L8,4L0,8Z" /></marker>
           <marker id="tl-over" class="is-over" viewBox="0 0 8 8" refX="8" refY="4" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L8,4L0,8Z" /></marker>
@@ -204,7 +223,7 @@ sample: rerun the alpha bench on the new box</pre>
   </header>
   <p>A due intention is shown to the session and raised with the person; the daemon never acts on one and never starts
     a session for one, and an agent never starts the work unasked. Work that should run unattended is a routine's, not an
-    intention's; <code class="code">serve</code>'s tick has no job here.</p>
+    intention's; <code>serve</code>'s tick has no job here.</p>
 </section>
 
 <section class="docs-section" id="next">
@@ -230,35 +249,6 @@ sample: rerun the alpha bench on the new box</pre>
   </ul>
 </section>
 
-<nav class="row link-row" aria-label="links">
-  <a class="pill" href="index.html">sandman · design</a>
-  <a class="pill" href="recall.html">sandman · recall</a>
-  <a class="pill" href="knowledge.html">sandman · knowledge</a>
-  <a class="pill" href="https://github.com/jgeschwendt/sandman">source · jgeschwendt/sandman</a>
-</nav>
-
 </main>
-<script>
-/* The theme contract of jgeschwendt/ui theme.js — same localStorage key, so a
-   theme chosen on the ui pages is the theme this one opens in. */
-const THEME_KEY = "ui-theme";
-function applyTheme(mode) {
-  const root = document.documentElement;
-  if (mode === "auto") {
-    root.removeAttribute("data-theme");
-    localStorage.removeItem(THEME_KEY);
-  } else {
-    root.dataset.theme = mode;
-    localStorage.setItem(THEME_KEY, mode);
-  }
-  for (const b of document.querySelectorAll("[data-theme-set]")) {
-    b.setAttribute("aria-pressed", String(b.dataset.themeSet === mode));
-  }
-}
-for (const b of document.querySelectorAll("[data-theme-set]")) {
-  b.addEventListener("click", () => applyTheme(b.dataset.themeSet));
-}
-applyTheme(localStorage.getItem(THEME_KEY) || "auto");
-</script>
 </body>
 </html>

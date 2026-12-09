@@ -6,6 +6,7 @@
 <title>sandman — recall</title>
 <link rel="stylesheet" href="https://gigantic.dev/ui/ui.css" />
 <link rel="stylesheet" href="https://gigantic.dev/ui/docs.css" />
+<script src="https://gigantic.dev/ui/theme.js"></script>
 <link rel="stylesheet" href="charts/chart.css" />
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script type="module" src="charts/reach.js"></script>
@@ -50,9 +51,7 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
 <body data-page="sandman">
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
 <!-- Phosphor Icons (regular), MIT (c) 2023 Phosphor Icons — via jgeschwendt/ui icons/ -->
-<symbol id="ph-circle-half" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm8,16.37a86.4,86.4,0,0,1,16,3V212.67a86.4,86.4,0,0,1-16,3Zm32,9.26a87.81,87.81,0,0,1,16,10.54V195.83a87.81,87.81,0,0,1-16,10.54ZM40,128a88.11,88.11,0,0,1,80-87.63V215.63A88.11,88.11,0,0,1,40,128Zm160,50.54V77.46a87.82,87.82,0,0,1,0,101.08Z"/></symbol>
 <symbol id="ph-moon" viewBox="0 0 256 256" fill="currentColor"><path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"/></symbol>
-<symbol id="ph-sun" viewBox="0 0 256 256" fill="currentColor"><path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/></symbol>
 </svg>
 <header class="appbar">
   <h1 class="appbar-title">
@@ -60,24 +59,13 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
     sandman <small>· recall</small>
   </h1>
   <span class="spacer"></span>
-  <div class="segmented" role="group" aria-label="theme">
-    <button type="button" data-theme-set="light" aria-pressed="false" title="light">
-      <svg class="icon icon-sm" aria-hidden="true"><use href="#ph-sun" /></svg>light
-    </button>
-    <button type="button" data-theme-set="auto" aria-pressed="true" title="follow the system">
-      <svg class="icon icon-sm" aria-hidden="true"><use href="#ph-circle-half" /></svg>auto
-    </button>
-    <button type="button" data-theme-set="dark" aria-pressed="false" title="dark">
-      <svg class="icon icon-sm" aria-hidden="true"><use href="#ph-moon" /></svg>dark
-    </button>
-</div>
 </header>
 
 <main class="docs-shell" data-container>
 
 <header class="stack">
   <p class="eyebrow">memory for agentic sessions · <a class="link" href="index.html">the main page</a></p>
-  <p class="lead docs-lead"><code class="code">recall</code> is the agent's tool: it pulls the memories that
+  <p class="lead docs-lead"><code>recall</code> is the agent's tool: it pulls the memories that
     bear on what it is about to do, by its own cue, whenever it needs them. A session's start gets a seed.</p>
   <p class="notice notice-warn"><span>Next: the pane's keys to open, pin, mute and pull again
     (<a class="link" href="#pane">the pane</a>). A decision is open until its badge says settled; the pipeline and its
@@ -115,7 +103,7 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
   </header>
   <figure class="figure">
     <div class="chart" id="reach"><noscript><p class="docs-note">The chart needs JavaScript; its data is <a class="link" href="data/recall-reach.json">docs/data/recall-reach.json</a>.</p></noscript></div>
-    <figcaption>A measured snapshot of one store, 2026-11-13 (<code class="code">measured</code> in the data): a corpus by bank, as a walk from the start directory reaches it; the strip splits every memory
+    <figcaption>A measured snapshot of one store, 2026-11-13 (<code>measured</code> in the data): a corpus by bank, as a walk from the start directory reaches it; the strip splits every memory
       into sent, reachable but cut by the budget, and out of reach, the bars size each bank. Banks unnamed
       (<a class="link" href="data/recall-reach.json">docs/data/recall-reach.json</a>).</figcaption>
   </figure>
@@ -128,7 +116,7 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
   </header>
   <figure class="figure">
     <div class="chart-frame" id="flow">
-      <svg width="964" height="460" viewBox="0 0 964 460" role="img" aria-label="recall's flow: the seed and the agent's pull bring a cue to the lexical gate, which ends a cue of steering words with nothing recalled; BM25 over every memory and trace and the cosine of its cached embedding against the embedded query are fused by reciprocal rank; the fused top 15 go in one request to pplx, else Jev; the decision's order and the fused one are fused again and cut at 6 lines; with no decision model the hybrid cut, with no embeddings either the lexical cut; the digest goes to the caller and one recall line to the ledger">
+      <svg width="964" height="460" viewBox="0 0 964 460" aria-label="recall's flow, from the cue through the gate, the two ranks and the decision to the digest and its ledger line.">
         <defs>
           <marker id="flow-head" viewBox="0 0 8 8" refX="8" refY="4" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L8,4L0,8Z" /></marker>
         </defs>
@@ -175,7 +163,7 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
         <text class="flow-note" x="482" y="448" text-anchor="middle">the seed runs the same pass in 4 s, a pull in 10 s; a stage that has not answered by then is skipped</text>
       </svg>
 </div>
-    <figcaption>Every station is <code class="code">sandman recall</code>, both models in <code class="code">sandman-infer</code>.
+    <figcaption>Every station is <code>sandman recall</code>, both models in <code>sandman-infer</code>.
       pplx's p50 is the evaluation's over 98 cues on a top 10; the top 15 adds 0.3 s (<a class="link" href="#chosen">chosen</a>).</figcaption>
   </figure>
 </section>
@@ -212,7 +200,7 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
     is identical, so the gap is the shape's and not noise (the evaluation's shape table).</p>
   <p>On top of the rank cut, a floor on the decision itself: a kept line whose noul is under .05 is not sent, and
     nothing below it takes its place. .05 is the highest floor that loses no must-have on any form of the cue or
-    either half; it lifts held-out precision from .540 to .571, and an unrelated cue (<code class="code">bake sourdough
+    either half; it lifts held-out precision from .540 to .571, and an unrelated cue (<code>bake sourdough
     bread with rye starter</code>, top noul .021) gets nothing.</p>
   <p>The pass departs from the table's pipeline in two constants, that floor and the shortlist: the decision model
     scores the fused top 15, not 10. Over the same 98 cues against release 2026.12.4, 15 raised precision by .042 on
@@ -228,7 +216,7 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
   <p>The scorers read a name and 160 characters of description, so the remaining losses come from the memories as
     much as the scoring: a rule for every repository whose description hides when it applies, a name that is a date
     or a sentence, a memory filed under another repository's bank. Encode's and consolidate's guidance shapes new
-    memories, and consolidate's <code class="code">retitle</code> and <code class="code">rehome</code> ops fix old ones
+    memories, and consolidate's <code>retitle</code> and <code>rehome</code> ops fix old ones
     a bank at a time (<a class="link" href="index.html#cycle-rewrite">the rewrite</a>).</p>
   <ul class="stack claims" role="list">
     <li><strong>redescription</strong> — one pass over the notes' names, descriptions and homes is applied: 193 notes
@@ -245,21 +233,30 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
   <table data-table>
     <thead><tr><th>option</th><th>what it means</th><th>cost</th></tr></thead>
     <tbody>
-      <tr class="is-proposed"><td>the ask, led by its repository when one is known</td><td><code class="code">state</code> is <code class="code">repository: &lt;owner/repo&gt;</code> and the seed's cue (the first prompt, else the one its caller names) or the agent's; known from a pull's <code class="code">--about</code> or a seed's cwd inside a repository</td><td>the ask leaves the machine only with hosted Jev (<a class="link" href="#privacy">privacy</a>)</td></tr>
+      <tr class="is-proposed"><td>the ask, led by its repository when one is known</td><td><code>state</code> is <code>repository: &lt;owner/repo&gt;</code> and the seed's cue (the first prompt, else the one its caller names) or the agent's; known from a pull's <code>--about</code> or a seed's cwd inside a repository</td><td>the ask leaves the machine only with hosted Jev (<a class="link" href="#privacy">privacy</a>)</td></tr>
       <tr><td>the ask alone</td><td>no place in the state</td><td>a rule from the wrong repository ranks beside the right one</td></tr>
       <tr><td>nothing</td><td>selection by place only</td><td>most memories out of reach (<a class="link" href="#problem">the problem</a>)</td></tr>
     </tbody>
   </table>
 </div>
   <p class="docs-note">A seed's cue is the first prompt unless its caller names a better one: a non-blank
-    <code class="code">cue</code> on the seed's stdin is ranked on in the prompt's place, and the ledger line says
-    <code class="code">"cued":true</code>. A first prompt that is a long document makes a poor cue, and the decision
+    string <code>cue</code> on the seed's stdin, trimmed, is ranked on in <code>prompt</code>'s place, and the ledger line says
+    <code>"cued":true</code>. A first prompt that is a long document makes a poor cue, and the decision
     over it can outlast the seed's bound; a few lines naming the task do not. sandman reads the cue from stdin alone,
     never from its environment.</p>
-  <p class="docs-note">A cwd at the grove root says nothing: only a cwd at least two levels under it, or the agent
-    naming a repository, leads the state and joins the BM25 query. A repository the cue names
-    (<code class="code">fix the grove daemon</code>) is the about, 4 to its bank, without leading the state or joining
-    the query, as in the evaluation; of two named, the longest key wins.</p>
+  <ul class="stack claims" role="list">
+    <li><strong>about, given</strong> — <code>--about</code>'s path, else the seed's <code>cwd</code> when it lies at
+      least two levels under <code>&lt;grove&gt;</code> (a cwd at the grove root says nothing), as
+      <a class="link" href="#label">the label</a> of <code>key(project(it))</code>. It leads the state,
+      <code>repository: &lt;given&gt;\n&lt;cue&gt;</code> (else the cue alone), and joins the BM25 query.</li>
+    <li><strong>about, inferred</strong> — else a repository the cue names (<code>fix the grove
+      daemon</code>): the first repository label, longest key first (ties by path), whose <code>&lt;repo&gt;</code>
+      lowercased is one of the cue's lowercase <code>[a-z0-9.]</code> runs. It earns its bank's 4 only, without leading
+      the state or joining the query, as in the evaluation.</li>
+    <li><strong>tokens</strong> — lowercase ASCII alphanumeric runs, a one-character run or a <code>STOPWORDS</code>
+      word dropped, a final <code>s</code> dropped past four characters.</li>
+    <li><strong>gate</strong> — no token, or every token in <code>STEER</code>: no ask, no model, no ranked line.</li>
+  </ul>
 </section>
 
 <section class="docs-section" id="candidates">
@@ -277,19 +274,61 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
   </table>
 </div>
   <ul class="stack claims" role="list">
-    <li>BM25 reads <code class="code">&lt;label&gt; · &lt;name&gt;</code>, the description one-lined to 400, the body and the
-      file's stem; the embedding the same head and the body's first 1,500 characters, with
-      <code class="code">qwen3-embedding:0.6b</code> (1,024 dimensions, 1,024 tokens). The labels come from the grove root's
-      owner and repository dirs, so a worktree's bank reads as its repository (AGENTS.md).</li>
-    <li>The vectors live in <code class="code">&lt;root&gt;/embeddings.jsonl</code>, keyed by the text's SHA-256, so the
-      evaluation's own cache reads here unchanged. <a class="link" href="index.html#serve">serve</a>'s tick embeds what
-      is missing, 128 a tick; a pull embeds at most 8 more, the lexically best, and one still missing ranks lexically
-      only.</li>
-    <li>The decision model sees each of the fifteen as <code class="code">Memory (&lt;label&gt;): &lt;name&gt; — &lt;description,
-      160&gt;. &lt;question&gt;</code> beside the state.</li>
-    <li>Traces are candidates from the moment they are written, a <a class="link" href="#tool"><code class="code">remember</code></a> included, marked <code class="code">~</code> until consolidation keeps, merges or prunes it; a <code class="code">user</code> trace of the home or grove-root bank rides the always-set.</li>
+    <li><strong>set</strong> — every note <a class="link" href="index.html#chart">the <code>notes</code> reader</a>
+      accepts under <code>&lt;root&gt;/memories/</code>, then <code>&lt;root&gt;/knowledge/</code> (path
+      <code>knowledge/&lt;topic&gt;/&lt;file&gt;</code>, bank <code>@&lt;topic&gt;</code>), then
+      <code>&lt;root&gt;/traces/</code> (path <code>traces/&lt;bank&gt;/&lt;file&gt;</code>). Frontmatter
+      <code>recall: mute</code>: nothing. <a class="link" href="#always">The always-set</a> aside, the rest are the
+      candidates, in reader order (bank, then file); <code>considered</code> counts them all.</li>
+    <li id="label"><strong>label</strong> — a bank's repository label, by its key:
+      <pre class="snippet">key(&lt;home&gt;)                                      → home (~)
+key(&lt;grove&gt;)                                     → grove root (every repository)
+@&lt;topic&gt;                                         → knowledge · &lt;topic&gt;
+key(&lt;grove&gt;/&lt;owner&gt;/&lt;repo&gt;), or extending it     → &lt;owner&gt;/&lt;repo&gt;                  (the longest first)
+key(&lt;grove&gt;/&lt;owner&gt;)                             → &lt;owner&gt; (owner: all its repositories)
+extending an owner's                             → &lt;owner&gt;/&lt;the rest&gt;              (a repository gone from disk)
+extending key(&lt;claude&gt;/jobs)                     → scratch dir
+else                                             → the key read back as a path: -- as /. and - as /, ~ for the home prefix</pre>
+      Extending is the key, then <code>-</code>, then more, so a worktree's bank folds into its repository's;
+      <code>knowledge · &lt;topic&gt;</code> is no repository's, so it earns no bonus. <code>key</code> is
+      <a class="link" href="index.html#encode">encode</a>'s bank key, so it is lossy: a label is resolved by listing
+      <code>&lt;grove&gt;</code>'s owner and repository dirs (hidden ones skipped) and comparing keys, and a bank matching
+      none reads as the path guess. <code>&lt;grove&gt;</code> is <code>$SANDMAN_GROVE</code>, else
+      <code>$HOME/.grove/code</code>; <code>&lt;claude&gt;</code> <code>$CLAUDE_CONFIG_DIR</code>, else
+      <code>$HOME/.claude</code>.</li>
+    <li><strong>texts</strong> — the head is <code>&lt;label&gt; · &lt;name&gt;\n&lt;description one-lined to 400&gt;</code>.
+      BM25 reads <code>&lt;head&gt;\n&lt;body&gt; &lt;file without .md&gt;</code>; the embedding
+      <code>&lt;head&gt;\n&lt;body's first 1,500 characters&gt;</code>, with
+      <code>qwen3-embedding:0.6b</code> (1,024 dimensions, 1,024 tokens).</li>
+    <li><strong>bm25</strong> — k1 1.2, b 0.75, idf ln(1 + (n − df + ½) ÷ (df + ½)), of each candidate's tokens for the
+      distinct <a class="link" href="#cue">tokens</a> of <code>&lt;cue&gt; &lt;given&gt;</code>; plus 4 in the about's bank,
+      else 1 in home's or the grove root's, none when its <code>&lt;name&gt; &lt;description&gt;</code> lowercased holds a
+      <code>CLAIM</code> phrase or <code>every</code>, <code>any</code> or <code>all</code> <code> request</code> ending
+      a word, an <code>s</code> allowed (<a class="link" href="#risks">risks</a>). Descending, a tie in reader order.</li>
+    <li><strong>cosine</strong> — the query, <code>EMBED[1]</code> + the state, embedded, against each candidate's
+      vector from the cache. A candidate it lacks: at most <code>$SANDMAN_RECALL_EMBED</code> (8), the best by BM25,
+      embedded and appended, the rest in the BM25 rank only. Sums are Python 3.12's (Neumaier). Descending, a tie in
+      reader order.</li>
+    <li><strong>embedding</strong> — <a class="link" href="#infer"><code>sandman-infer</code></a>'s
+      <code>{"op":"embed","texts":[…16 at most]}</code>, raw, each vector L2-normalised. The cache is
+      <code>&lt;root&gt;/embeddings.jsonl</code>, one <code>{"h","path","v"}</code> a line, <code>h</code>
+      the SHA-256 hex of <code>qwen3-embedding:0.6b\n1024\n&lt;text&gt;</code>, the last line per <code>h</code>
+      winning: the evaluation's key, so its own cache copies in and every cached vector stays valid.
+      <a class="link" href="index.html#serve">serve</a>'s tick embeds what is missing, 128 a tick. A failure is
+      <code>embed: &lt;cause&gt;</code>: the query's drops the cosine rank, an inline one leaves those candidates
+      lexical.</li>
+    <li><strong>fuse</strong> — reciprocal rank: each rank r from 0 adds 1 ÷ (61 + r), BM25's then the cosine's;
+      descending, a tie in BM25's order. No cosine rank: BM25's order.</li>
+    <li><strong>decide</strong> — the fused top 15 in one request, to
+      <a class="link" href="#fallback">each scorer in turn</a>:
+      <pre class="snippet">{"model","questions":{"&lt;rank&gt;":{"instructions":"Memory (&lt;label&gt;): &lt;name&gt; — &lt;description one-lined to 160&gt;. &lt;question&gt;","type":"noul"}},"state"}</pre>
+      <code>&lt;rank&gt;</code> counts from 0, zero-padded to one width, so the keys sort in rank order.
+      <code>&lt;question&gt;</code> is <code>&lt;root&gt;/prompts/question.md</code> when it holds any non-blank text
+      (trimmed; <a class="link" href="index.html#reflect">the weekly review</a> writes it), else the built-in
+      <code>Does the agent need this memory to carry out the request correctly?</code></li>
+    <li>Traces are candidates from the moment they are written, a <a class="link" href="#tool"><code>remember</code></a> included, marked <code>~</code> until consolidation keeps, merges or prunes it; a <code>user</code> trace of the home or grove-root bank rides the always-set.</li>
     <li>Knowledge pages and playbooks, and their traces, are candidates in the same pass under the label
-      <code class="code">knowledge · &lt;topic&gt;</code>: no repository's bonus, never the always-set
+      <code>knowledge · &lt;topic&gt;</code>: no repository's bonus, never the always-set
       (<a class="link" href="knowledge.html#recall">the knowledge store</a>).</li>
   </ul>
 </section>
@@ -298,17 +337,21 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
   <header class="decision-head">
     <h2 class="h2">What comes along without a vote?</h2><span class="badge badge-ok">settled</span>
   </header>
-  <p>Every <code class="code">user</code> memory homed in the home bank or the grove root's, plus any pinned: facts
-    about the person bear on every session whatever the cue. A <code class="code">user</code> memory homed anywhere
+  <p>Every <code>type: user</code> note homed in the home bank or the grove root's (the banks BM25
+    adds 1 in), plus any pinned outside a <code>@&lt;topic&gt;</code> bank, unscored and never sent: facts
+    about the person bear on every session whatever the cue. A <code>user</code> memory homed anywhere
     else, a repository's or a scratch directory's, is an ordinary candidate, ranked and cut like the rest; a pin is
     the per-note way to make one ride from any bank. They ride the seed only, printed ahead of the ranked lines and budgeted after them: the
     ranked lines claim the seed's budget first and the set fills what they leave, in its order, so it can never
     starve them. A pull never prints them.</p>
   <ul class="stack claims" role="list">
-    <li>A pin is the note's <code class="code">recall: pin</code> frontmatter, <code class="code">recall: mute</code>
+    <li>A pin is the note's <code>recall: pin</code> frontmatter, <code>recall: mute</code>
       keeps a note out of recall; <a class="link" href="#pane">the pane</a>'s keys to write them are next.</li>
-    <li>A line of the set past the budget is cut, and every one after it, named in one line under the block:
-      <code class="code">… &lt;n&gt; more not shown (budget)</code>. When that line shows, the set is the next decision.</li>
+    <li>Under the heading <code>always · about the person, or pinned</code>, a line each:
+      <code>  · &lt;mark&gt;&lt;name&gt; (&lt;type&gt; · &lt;path&gt;) — &lt;description, 160&gt;</code>.</li>
+    <li>A line of the set past the budget is cut, and every one after it, at no cost, named in one line under the block:
+      <code>  … &lt;n&gt; more not shown (budget)</code>; no verb lists the set. When that line shows, the set is
+      the next decision.</li>
   </ul>
 </section>
 
@@ -320,15 +363,30 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
   <table data-table>
     <thead><tr><th>option</th><th>what it means</th><th>cost</th></tr></thead>
     <tbody>
-      <tr class="is-proposed"><td>one line per memory, a verb to read one</td><td><code class="code">.NN name (type · path) — description</code>, <code class="code">~name</code> for a trace, and <code class="code">sandman show &lt;path&gt;</code> once</td><td>a body costs a tool call when the session needs it</td></tr>
+      <tr class="is-proposed"><td>one line per memory, a verb to read one</td><td><code>.NN name (type · path) — description</code>, <code>~name</code> for a trace, and <code>sandman show &lt;path&gt;</code> once</td><td>a body costs a tool call when the session needs it</td></tr>
       <tr><td>bodies for the top few, lines for the rest</td><td>the best matches arrive whole</td><td>a body costs the budget of several lines</td></tr>
       <tr><td>bodies for all that fit</td><td>no reads needed</td><td>a handful of memories per session</td></tr>
     </tbody>
   </table>
 </div>
-  <p>The house rule. A read through <code class="code">show</code>
+  <p>The house rule. A read through <code>show</code>
     writes a ledger line, so line-then-read is also the use signal <a class="link" href="#record">record</a> needs; a
     body sent whole leaves no trace of whether it helped.</p>
+  <pre class="snippet">recall · &lt;cue, 60&gt; · &lt;sent&gt; of &lt;considered&gt;[ · &lt;n&gt; cut for budget] · &lt;path&gt;[: &lt;failures' stage names joined by " and "&gt; failed]
+.NN &lt;mark&gt;&lt;name&gt; (&lt;type&gt; · &lt;path&gt;) — &lt;description, 160&gt;
+read one in full: &lt;me&gt; show &lt;path&gt;</pre>
+  <ul class="stack claims" role="list">
+    <li><strong>header</strong> — <code>&lt;n&gt;</code> the lines inside the at-most that the budget cut, absent at 0;
+      <code>&lt;path&gt;</code> the scorer (<code>pplx (infer &lt;version&gt;)</code> when its reply carries a
+      <code>version</code>, plain <code>pplx</code> without), <code>hybrid, no decision model</code> or
+      <code>lexical</code>, absent when the gate closed or there is no candidate.</li>
+    <li><strong>line</strong> — <code>.NN</code> the score to two places without a leading 0; <code>&lt;mark&gt;</code>
+      <code>~</code> for a trace, provisional until consolidated, else nothing; <code>&lt;path&gt;</code> what
+      <a class="link" href="#show"><code>show</code></a> takes.</li>
+    <li><strong>no line</strong> — <code>nothing recalled</code> in place of the lines and the footer,
+      <code>nothing recalled: no specific ask</code> when the gate closed.</li>
+    <li><strong>exit</strong> — 0 whatever the models did.</li>
+  </ul>
 </section>
 
 <section class="docs-section" id="budget">
@@ -346,14 +404,27 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
   </table>
 </div>
   <p>Six, where the reference ships five: a missed must-have is the worse error, and the sixth line buys 1.9 points
-    of must-recall for 1.9 of precision. Each line shows one number in its order: a fused score over the best
-    possible, 2/61, so the top line reads <code class="code">1.00</code> and a kept one no less than
-    <code class="code">.92</code>; the lexical cut shows BM25 over the top one. Then the characters: 9,000 for the seed,
-    4,000 for a pull, under the 10,000 session-start cap; a cue with no ask gets nothing. A line past the budget is
-    cut, and every one after it, at no cost to the budget, and the header says so:
-    <code class="code">· &lt;n&gt; cut for budget</code>.</p>
-  <p class="docs-note"><code class="code">$SANDMAN_RECALL_CAP</code>, <code class="code">$SANDMAN_FLOOR</code>,
-    <code class="code">--budget</code> and <code class="code">$SANDMAN_SEED_BUDGET</code> move them.</p>
+    of must-recall for 1.9 of precision. Each line shows one number in its order: a fused score × 61 ÷ 2, over the best
+    possible, 2/61, so the top line reads <code>1.00</code> and a kept one no less than
+    <code>.92</code>; the lexical cut shows BM25 ÷ the top one (÷ 1 when that is 0). Then the characters: 9,000 for the seed,
+    4,000 for a pull, under the 10,000 session-start cap; a cue with no ask gets nothing. A line past the at-most or the budget is
+    cut, and every one after it, at no cost to the budget, and the header says so,
+    <code>· &lt;n&gt; cut for budget</code>, itself counted against the budget with that note at its longest.</p>
+  <ul class="stack claims" role="list">
+    <li><strong>scorer's cut</strong> — the scorer's order (descending noul, a tie in fused order) and the fused order
+      within the 15, fused again: 1 ÷ (61 + its rank) + 1 ÷ (61 + the fused rank); descending, a tie newer
+      <code>updated</code>, else <code>created</code>, then the scorer's order; kept at 2/66 or more, at most
+      <code>$SANDMAN_RECALL_CAP</code> (6). A kept line whose noul is under <code>$SANDMAN_FLOOR</code> (0.05) holds
+      its place in the at-most and is not sent, nothing below it promoted, at no cost to the budget and not counted in
+      <code>cut</code>.</li>
+    <li><strong>hybrid cut</strong> — no scorer, with a cosine rank: the fused order, kept at 0.028438886647841874 or
+      more and within 0.006272091157751175 of the top, at most 8.</li>
+    <li><strong>lexical cut</strong> — neither: BM25's, descending, a tie newer first, at most 5.</li>
+    <li><strong>seen</strong> — then a kept candidate sent by an earlier recall of the session is skipped; then the
+      at-most and the budget cut.</li>
+  </ul>
+  <p class="docs-note"><code>$SANDMAN_RECALL_CAP</code>, <code>$SANDMAN_FLOOR</code>,
+    <code>--budget</code> and <code>$SANDMAN_SEED_BUDGET</code> move them.</p>
 </section>
 
 <section class="docs-section" id="when">
@@ -364,18 +435,31 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
     is about to do, the repository it is entering, the decision it is about to make — through the CLI or the same verbs as MCP
     tools. Nothing in the mod calls a model per prompt.</p>
   <p>The session's start is a seed, the one verb the mod runs there, at the first prompt with an ask: ① the start
-    mark, first and whatever follows, an interactive session's only (a headless <code class="code">claude -p</code>
-    run, a routine, gets the seed's text and its recall line, never a mark, so nothing takes or encodes it);
+    mark (<a class="link" href="index.html#mark"><code>mark</code></a>'s line, <code>kind</code> <code>start</code>,
+    <code>reason</code> and <code>resume</code> null), first and whatever follows, only when stdin's
+    <code>interactive</code> is true (false, null or absent is headless: a <code>claude -p</code>
+    run, a routine, gets the seed's text and its recall line, never a mark, so <code>take</code>, reconcile and encode
+    never see it);
     ② short instructions, with the session id, saying memory exists and when and how to pull it (<a class="link" href="#seed">the
     sample</a>); the alarm when recall has gone silent; what is <a class="link" href="intentions.html#seed">due</a>;
     ③ the always-set; ④ memories for the first prompt, only when the gate finds a real ask; the footer.</p>
   <ul class="stack claims" role="list">
-    <li>After <code class="code">/clear</code> the session has a new id, and the seed runs again for it.</li>
-    <li>A silent failure surfaces within a day: when the machine's asking seeds of the last 24 hours
-      (<code class="code">$SANDMAN_ALARM_HOURS</code>) number 10 or more (<code class="code">$SANDMAN_ALARM_SEEDS</code>) and
-      not one sent a ranked line, the seed opens with an alarm, ahead of the due block and counted before any row: how
-      many, since when, how many cut rows or failed a stage, and the routes they took, for the agent to raise with the
-      person. Its ledger line carries <code class="code">alarm</code>, the count.</li>
+    <li><strong>printed</strong> — in this order: the instructions (<code>SEED</code>, <code>&lt;id&gt;</code> the
+      session), a blank line, the alarm, the due block (<a class="link" href="intentions.html#verbs"><code>due</code></a>'s,
+      at most 10 rows, then <code>  … &lt;n&gt; more: &lt;me&gt; due</code>; absent when nothing is due),
+      <a class="link" href="#always">the always-set</a> under its heading; after a pass,
+      <a class="link" href="#shape">the pull's header and ranked lines</a>; the footer.</li>
+    <li><strong>budgeted</strong> — within <code>$SANDMAN_SEED_BUDGET</code> (9,000) characters, the fixed parts counted
+      first (the instructions, the alarm, the due block, the heading, the header and the footer, and with an always-set
+      its <code>more</code> line at its longest), then the ranked lines by the cut, then the always-set in its order with
+      what they left.</li>
+    <li>After <code>/clear</code> the session has a new id, and the seed runs again for it.</li>
+    <li><strong>alarm</strong> — a silent failure surfaces within a day: when this machine's asking seed lines of the last 24 hours
+      (<code>$SANDMAN_ALARM_HOURS</code>) number 10 or more (<code>$SANDMAN_ALARM_SEEDS</code>) and
+      not one sent a ranked line, the seed opens with an alarm, ahead of the due block and counted before any row:
+      <code>alarm · recall sent nothing at the last &lt;n&gt; session starts, since &lt;earliest at&gt;: raise it with the
+      person</code>, then the counts with <code>cut</code>, with <code>error</code>, and per route
+      (<code>tests/sandman.rs</code> <code>seed</code>). Its ledger line carries <code>alarm</code>, the count.</li>
   </ul>
 </section>
 
@@ -383,8 +467,8 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
   <header class="decision-head">
     <h2 class="h2">What does the seed wait for?</h2><span class="badge badge-ok">settled</span>
   </header>
-  <p>At most 4 s for the whole pass, every embedding and every scorer tried (<code class="code">$SANDMAN_SEED_MS</code>),
-    inside the mod's 5 s; a pull has <code class="code">$SANDMAN_RECALL_MS</code>, 10 s. The seed never fails the prompt: past the bound it
+  <p>At most 4 s for the whole pass, from its start, every embedding and every scorer included (<code>$SANDMAN_SEED_MS</code>, 4,000),
+    inside the mod's 5 s; a pull has <code>$SANDMAN_RECALL_MS</code>, 10,000. The seed never fails the prompt: past the bound it
     prints what the stages that answered allow, exits 0 and records why.</p>
 </section>
 
@@ -393,18 +477,43 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
     <h2 class="h2">What happens when a model is down?</h2><span class="badge badge-ok">settled</span>
   </header>
   <p>Each stage drops out within the same bound and the rest answer, never an error to the agent: the embeddings down,
-    the decision runs on BM25's order; a decision model down, the next in <code class="code">$SANDMAN_SCORERS</code>
-    (<code class="code">pplx,jev</code>), each sent the same request; none, the hybrid cut; nothing, the lexical cut.
-    The header names the path and what failed (<code class="code">· pplx (infer &lt;version&gt;)</code>, the build
-    that answered, plain <code class="code">· pplx</code> from an older child,
-    <code class="code">· jev: pplx failed</code>, <code class="code">· hybrid, no decision model</code>,
-    <code class="code">· lexical: embed and pplx and jev failed</code>) and the ledger line keeps each cause.</p>
+    the decision runs on BM25's order; a decision model down, the next in <code>$SANDMAN_SCORERS</code>
+    (<code>pplx,jev</code>), each sent the same request; none, the hybrid cut; nothing, the lexical cut.
+    The header names the path and what failed (<code>· pplx (infer &lt;version&gt;)</code>, the build
+    that answered, plain <code>· pplx</code> from an older child,
+    <code>· jev: pplx failed</code>, <code>· hybrid, no decision model</code>,
+    <code>· lexical: embed and pplx and jev failed</code>) and the ledger line keeps each cause.</p>
   <ul class="stack claims" role="list">
-    <li>Down is no socket or a refused connection, a timeout, an HTTP error or a refusal
-      (<code class="code">booting</code>, <code class="code">no_model</code>), a reply without a noul or an embedding per
-      text, or Jev without a key.</li>
-    <li>Jev out of credit or refused (<code class="code">billing_error</code>, 401, 402, 403) is held down for 6 hours,
-      anything else for 60 s, in <code class="code">&lt;root&gt;/jev-down.json</code>; while it holds, Jev is skipped.</li>
+    <li><strong>scorers</strong> — <code>$SANDMAN_SCORERS</code>: an unknown name is skipped, empty is none; each is
+      tried until one answers a noul per question. <code>pplx</code> is
+      <a class="link" href="#infer"><code>sandman-infer</code></a>'s <code>{"op":"decide","questions","state"}</code>
+      (the request without <code>model</code>; its reply's <code>version</code> is the engine, the header's and the
+      ledger line's), <code>jev</code> <code>jev-latest</code> at <code>https://api.typesafe.ai/v1/systemone</code>.
+      A failure is <code>&lt;scorer&gt;: &lt;cause&gt;</code>.</li>
+    <li><strong>the socket</strong> — <code>pplx</code> and the embeddings: <code>&lt;root&gt;/run/infer.sock</code>, one
+      request line and one reply line, the socket's read and write timeouts what is left of the pass's bound (the
+      read's what the write left), never retried: every request is read-only. A reply's <code>"ok":false</code> fails
+      as its <code>code</code>, then <code>: &lt;reason&gt;</code> when it carries one (a booting child reads
+      <code>embed: booting</code>, <code>pplx: booting</code>); no socket or a refused connect as
+      <code>infer: not running</code>; a spent bound before the connect, or a write or a read past it, as
+      <code>timed out after &lt;ms&gt; ms</code>.</li>
+    <li><strong>Jev</strong> — curl through <code>sh -c</code>, in its own process group, killed when the pass's bound
+      runs out; the request on the shell's stdin, the reply on stdout read beside the wait:
+      <pre class="snippet">{ printf 'header = "Authorization: Bearer %s"\n' "$SANDMAN_SYSTEMONE_KEY" | SANDMAN_SYSTEMONE_KEY= curl -q -K - -sS --fail-with-body --max-time &lt;bound&gt; -H 'Content-Type: application/json' --data-binary @/dev/fd/3 &lt;url&gt;; } 3&lt;&amp;0</pre>
+      Its key, <code>$TYPESAFE_API_KEY</code> else <code>~/.config/typesafe/api_key</code> (trimmed), is given to
+      <code>sh</code> as <code>SANDMAN_SYSTEMONE_KEY</code>: a builtin <code>printf</code> pipes the
+      <code>Authorization</code> header to curl as config on its stdin (<code>-K -</code>), the request goes on fd 3
+      (<code>@/dev/fd/3</code>), and curl runs with that variable emptied, so the key is never in an argv. No key is
+      <code>no API key: set TYPESAFE_API_KEY or write it to ~/.config/typesafe/api_key</code>.</li>
+    <li><strong>the other failures</strong> — <code>&lt;status&gt;: &lt;stderr&gt;</code> (curl's),
+      <code>timed out after &lt;ms&gt; ms</code>, <code>output: &lt;parse error&gt;</code>,
+      <code>reply: no noul for question &lt;rank&gt;</code>, <code>reply: not one embedding per text</code>.</li>
+    <li><strong>held down</strong> — a failure of Jev's writes <code>{"error","until"}</code> to
+      <code>&lt;root&gt;/jev-down.json</code>, <code>until</code> (ms since the epoch) now +
+      <code>$SANDMAN_JEV_HELD_MS</code> (21,600,000, 6 hours) when its stdout or stderr holds
+      <code>billing_error</code>, <code>error: 401</code>, <code>error: 402</code> or
+      <code>error: 403</code> (out of credit or refused), else + <code>$SANDMAN_JEV_DOWN_MS</code> (60,000); while
+      <code>until</code> is ahead, Jev is skipped.</li>
   </ul>
 </section>
 
@@ -414,7 +523,7 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
   </header>
   <p>Local: both models run on the machine, and nothing leaves it unless hosted Jev is in the scorer order and
     reached, which in the default order needs pplx to fail first. Then the cue and fifteen names, descriptions and repository
-    labels go to <code class="code">api.typesafe.ai</code>; bodies never do, nor <a class="link" href="#always">the always-set</a>, never a candidate.</p>
+    labels go to <code>api.typesafe.ai</code>; bodies never do, nor <a class="link" href="#always">the always-set</a>, never a candidate.</p>
 </section>
 
 <section class="docs-section" id="record">
@@ -430,14 +539,22 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
     </tbody>
   </table>
 </div>
-  <pre class="snippet">{"about"?:"&lt;owner/repo&gt;","alarm"?:n,"always"?:["&lt;path&gt;"],"ask":true,"at":…,"considered":n,"cue":"&lt;200&gt;","cued"?:true,"cut":n,"embedded":true,"engine":"&lt;version&gt;","error"?,"kind":"recall","machine":…,"ms":n,"scorer":"pplx","seed"?:true,"sent":[{"file":"&lt;path&gt;","id":"&lt;its id&gt;","score":0.97}],"session":…,"shortlist":[{"bm25":2,"cosine":3,"file":"&lt;path&gt;","fused":2,"noul":0.9,"out":null}],"tokens":n}
-{"at":…,"file":"&lt;path&gt;","id":"&lt;its id&gt;","kind":"show","machine":…,"session":…}
-{"at":…,"file":"traces/&lt;bank&gt;/&lt;file&gt;","id":"&lt;its id&gt;","kind":"remember","machine":…,"session":…,"type":"feedback"}</pre>
+  <pre class="snippet">{"about"?:"&lt;label&gt;","alarm"?:&lt;n&gt;,"always"?:["&lt;path&gt;",…],"ask":bool,"at","considered","cue":&lt;one-lined, 200&gt;,"cued"?:true,"cut","embedded":bool,"engine":"&lt;version&gt;"|null,"error"?:"&lt;stage&gt;: &lt;cause&gt;[; …]","kind":"recall","machine","ms","scorer":"pplx"|"jev"|null,"seed"?:true,"sent":[{"file":"&lt;path&gt;","id":&lt;the note's id&gt;|null,"score":&lt;2 places&gt;}],"session":&lt;uuid&gt;|null,"shortlist":[{"bm25":&lt;rank&gt;,"cosine":&lt;rank&gt;|null,"file":"&lt;path&gt;","fused":&lt;rank&gt;,"noul":&lt;p&gt;|null,"out":null|"floor"|"low"|"seen"|"cap"|"budget"}],"tokens"}
+{"at","file":"&lt;path&gt;","id":&lt;its id&gt;|null,"kind":"show","machine","session":&lt;uuid&gt;|null}
+{"at","file":"traces/&lt;bank&gt;/&lt;file&gt;","id","kind":"remember","machine","session":&lt;uuid&gt;|null,"type"}</pre>
   <p class="docs-note"><strong>Proposed:</strong> sent, then read, then pinned or muted is the whole feedback loop.</p>
   <ul class="stack claims" role="list">
-    <li><strong>decision</strong> — <code class="code">shortlist</code>: the fifteen the pass decided among, in the cut's order, each with its BM25, cosine and fused rank, the scorer's <code class="code">noul</code> (null on the hybrid and lexical cuts) and <code class="code">out</code>, why it was not sent: <code class="code">floor</code> (under the keep rule), <code class="code">low</code> (its noul under <a class="link" href="#chosen">the floor</a>), <code class="code">seen</code> (sent earlier in the session), <code class="code">budget</code> or <code class="code">cap</code>; null when sent.</li>
-    <li><strong>use</strong> — a <code class="code">show</code> line of a sent memory in the same session.</li>
-    <li><strong>pin, mute</strong> — from the pane: the memory's <code class="code">recall:</code> field and a ledger line <span class="badge">next</span>.</li>
+    <li><strong>line</strong> — each through <a class="link" href="index.html#mark"><code>mark</code></a>'s writer, a
+      failed write ignored. On a recall's: <code>always</code> and <code>seed</code> on a seed's line, the always-set
+      it printed; <code>alarm</code> its <code>&lt;n&gt;</code> when printed; <code>about</code> given or inferred;
+      <code>embedded</code> whether the cosine rank took part; <code>engine</code> the <code>version</code> of
+      <code>pplx</code>'s deciding reply, else null; <code>scorer</code> the model that decided, else null;
+      <code>cut</code> every line cut, past the at-most or the budget, the always-set's included.</li>
+    <li><strong>decision</strong> — <code>shortlist</code>: what the pass decided, never the always-set, empty without a pass: the fused top 15 (the lexical cut's own top 15) in the cut's order, each with its rank from 1 in BM25's order, the cosine's (null when it took no part or the candidate has no vector) and the fused one (BM25's without a cosine rank), <code>noul</code> the scorer's value (null on the hybrid and lexical cuts) and <code>out</code>, why it was not sent, the first that holds: <code>floor</code> (under the cut's keep rule; the lexical cut has none), <code>low</code> (its noul under <code>$SANDMAN_FLOOR</code>, <a class="link" href="#chosen">the floor</a>, the scorer's cut alone), <code>seen</code> (sent earlier in the session), <code>budget</code> (the header's <code>&lt;n&gt;</code>), <code>cap</code> (any other cut line); null when sent.</li>
+    <li><strong>stats</strong> — stderr, <code>sandman recall: &lt;error&gt;</code> when a stage failed, then:
+      <pre class="snippet">recall: scorer=&lt;"…"|null&gt; embedded=&lt;bool&gt; ask=&lt;bool&gt; about=&lt;"…"|null&gt; ms=&lt;wall&gt; tokens=&lt;usage.input_tokens&gt; considered=&lt;n&gt; sent=&lt;n&gt; cut=&lt;n&gt;</pre></li>
+    <li><strong>use</strong> — a <code>show</code> line of a sent memory in the same session.</li>
+    <li><strong>pin, mute</strong> — from the pane: the memory's <code>recall:</code> field and a ledger line <span class="badge">next</span>.</li>
     <li><strong><a class="link" href="index.html#reflect">reflect</a></strong> reads memories sent three times or more and never read as evidence that their names and descriptions miss when they apply.</li>
   </ul>
 </section>
@@ -445,49 +562,145 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
 <section class="docs-section" id="tool">
   <header>
     <h2 class="h2">The tools</h2>
-    <p class="docs-note">The seed is the mod's, <code class="code">recall</code> and <code class="code">show</code> the
-      agent's, <code class="code">remember</code> its write, each a command and the agent's three also MCP tools; the
-      contracts are in AGENTS.md.</p>
+    <p class="docs-note">The seed is the mod's, <code>recall</code> and <code>show</code> the
+      agent's, <code>remember</code> its write, each a command and the agent's three also MCP tools:
+      <a class="link" href="#pass">recall</a>, <a class="link" href="#remember">remember</a>,
+      <a class="link" href="#show">show</a>, <a class="link" href="#mcp">mcp</a>, and the models'
+      <a class="link" href="#infer">sandman-infer</a>.</p>
   </header>
   <ul class="stack claims" role="list">
-    <li><strong><code class="code">sandman recall &lt; {"session","prompt"?,"cue"?,…}</code></strong> — <a class="link" href="#when">the seed</a>, ranking on <a class="link" href="#cue"><code class="code">cue</code></a> when its caller names one; the start mark only when <code class="code">interactive</code> is true.
-      <code class="code">CLAUDE_MEMORY_PIPELINE=1</code>: that mark only. Bad stdin: exit 2, nothing written.</li>
-    <li><strong><code class="code">sandman recall --cue "…" [--about &lt;path&gt;] [--session &lt;uuid&gt;] [--budget &lt;chars&gt;]</code></strong>
-      — the pull: <a class="link" href="#proposed">the flow</a>, the models over <a class="link" href="#infer">the
-      infer socket</a>, Jev by curl (its key as curl config on its stdin, never in an argv); stdout the header, the ranked lines and
-      the footer, never the always-set; stderr one stats line; one ledger line; within a session nothing already sent,
-      by the seed or a pull, is sent again.</li>
-    <li><strong><code class="code">sandman show &lt;path&gt; [--session &lt;uuid&gt;]</code></strong> — the memory's or trace's body under its name, type (a trace says so)
-      and date, and a ledger line; a memory is <code class="code">&lt;bank&gt;/&lt;file&gt;</code>, a knowledge page
-      <code class="code">knowledge/&lt;topic&gt;/&lt;file&gt;</code>, a trace
-      <code class="code">traces/&lt;bank&gt;/&lt;file&gt;</code>, anything else refused.</li>
-    <li><strong><code class="code">sandman remember "&lt;body&gt;" [--type &lt;type&gt;] [--topic &lt;topic&gt;] [--name …] [--description …] [--about &lt;path&gt;] [--session &lt;uuid&gt;]</code></strong> — encodes on purpose: one trace written at once to
-      <code class="code">traces/&lt;bank&gt;/</code>, a new <code class="code">id</code>, source <code class="code">remember &lt;ISO&gt; · &lt;session&gt;</code>
-      (<code class="code">origin: hand</code> without one),
-      a <code class="code">knowledge</code> or <code class="code">playbook</code> by its <code class="code">--topic</code>
-      (<a class="link" href="knowledge.html#write">the knowledge store</a>), else homed by <code class="code">--about</code> as an encoded trace is, else by the cwd (from the root: about the person,
-      or true everywhere); defaults feedback, the body's first eight words, its first line. It prints the
-      <code class="code">show</code> line to read it back and writes a ledger line; encode never writes it again, and
-      consolidation takes it like any other trace.</li>
-    <li><strong><code class="code">sandman mcp</code></strong> — the three as
-      MCP tools over stdio, <code class="code">recall {cue, about?, budget?}</code>, <code class="code">remember {body,
-      about?, topic?, type?}</code>, <code class="code">show {path}</code>, beside
-      <a class="link" href="intentions.html#verbs"><code class="code">defer</code>, <code class="code">done</code>,
-      <code class="code">drop</code> and <code class="code">due</code></a> and <a class="link" href="index.html#cycle-rethink"><code class="code">rethink</code></a>, each description the seed's when-to-pull line; a call runs
-      the verb itself, so its text, ledger line and de-duplication are the command's, and a failure is a tool result
-      flagged <code class="code">isError</code> carrying the verb's error line. The session is Claude Code's
-      <code class="code">$CLAUDE_CODE_SESSION_ID</code>, which it gives every stdio server, unless a call passes
-      <code class="code">session</code>; registering it is AGENTS.md's.</li>
-    <li>Every command printed for the agent names the binary as invoked: <code class="code">sandman</code>, or <code class="code">sandman-next</code> for a dev build.</li>
+    <li><strong><code>--session</code></strong> — anywhere, it must be a session id, as
+      <a class="link" href="index.html#mark"><code>mark</code></a> checks, else one stderr line, exit 2.</li>
+    <li><strong><code>&lt;me&gt;</code></strong> — every command printed for the agent to run (the seed's instructions,
+      the footer, <code>remember</code>'s line) names the file name the binary was invoked as, so
+      <code>sandman-next</code>, a dev build, prints <code>sandman-next show …</code>; usage and error
+      prefixes say <code>sandman</code>.</li>
+  </ul>
+
+  <h3 class="h3" id="pass"><code>sandman recall</code></h3>
+  <p>Two entries, one pass.</p>
+  <ul class="stack claims" role="list">
+    <li><strong>the seed</strong> — <code>sandman recall</code> with no <code>--cue</code>, the mod's at a session's
+      first prompt (<a class="link" href="#when">when</a>), reads one object on stdin, <code>session</code> checked as
+      <a class="link" href="index.html#mark"><code>mark</code></a> checks it, else one stderr line, exit 2, nothing
+      written:
+      <pre class="snippet">{"session":"&lt;uuid&gt;","cue":"&lt;str&gt;"?,"cwd":"&lt;path&gt;"?,"surface":"&lt;str&gt;"?,"interactive":bool?,"prompt":"&lt;the first prompt's text&gt;"?}</pre>
+      It ranks on <a class="link" href="#cue"><code>cue</code></a> when its caller names one; the start
+      mark only when <code>interactive</code> is true. <code>CLAUDE_MEMORY_PIPELINE=1</code>:
+      that mark, nothing else, exit 0.</li>
+    <li><strong>the pull</strong> — <code>sandman recall --cue "&lt;text&gt;" [--about &lt;path&gt;] [--session &lt;uuid&gt;] [--budget &lt;chars&gt;]</code>,
+      the agent's, any time: stdout <a class="link" href="#shape">the header, the ranked lines and the footer</a>, never
+      the always-set; stderr <a class="link" href="#record">the stats line</a>; one ledger line; within a session
+      nothing already sent, by the seed or a pull, is sent again.</li>
+    <li><strong>the pass</strong> — the evaluation's <code>reference.py</code>'s
+      (<a class="link" href="#chosen">chosen</a>), but for the shortlist's size and the noul floor, both measured
+      since. In order: the set, each bank's label (<a class="link" href="#candidates">candidates</a>); the about, the
+      tokens, the gate (<a class="link" href="#cue">cue</a>); the head, BM25, the cosine over the embeddings, the fusion,
+      the decision (<a class="link" href="#candidates">candidates</a>) over its transport
+      (<a class="link" href="#fallback">fallback</a>) within the bound (<a class="link" href="#latency">latency</a>); the
+      cut (<a class="link" href="#budget">budget</a>); stdout (<a class="link" href="#shape">shape</a>, the seed's
+      <a class="link" href="#when">when</a>); the stats and the ledger line (<a class="link" href="#record">record</a>).</li>
+  </ul>
+
+  <h3 class="h3" id="remember"><code>sandman remember</code></h3>
+  <pre class="snippet">sandman remember "&lt;body&gt;" [--type user|feedback|project|reference|knowledge|playbook] [--topic &lt;topic&gt;] [--name &lt;name&gt;] [--description &lt;line&gt;] [--about &lt;path&gt;] [--session &lt;uuid&gt;]</pre>
+  <p>The agent's write, the body first. It encodes on purpose: one trace written at once,
+    <code>&lt;root&gt;/traces/&lt;bank&gt;/&lt;type&gt;_&lt;slug&gt;.md</code> by temp + rename,
+    <a class="link" href="index.html#encode">encode</a>'s slug, clash and writer, <code>about</code> and
+    <code>session</code> written when given; encode never writes it again, and consolidation takes it like any other
+    trace.</p>
+  <pre class="snippet">---
+id: &lt;12 hex, minted&gt;
+name: &lt;--name, else the body's first eight words; one-lined, 200&gt;
+description: &lt;--description, else the body's first line one-lined to 160; one-lined, 400&gt;
+type: &lt;--type, else feedback&gt;
+created: &lt;now&gt;
+about: &lt;--about, canonical when it is a directory&gt;?
+topic: &lt;--topic&gt;?                (knowledge and playbook only)
+session: &lt;uuid&gt;?
+origin: hand                     (without --session)
+source: remember &lt;now&gt; · &lt;uuid, else -&gt;
+---
+
+&lt;body, trimmed&gt;</pre>
+  <ul class="stack claims" role="list">
+    <li><strong>type</strong> — <code>--type</code> defaults to <code>feedback</code>, to <code>knowledge</code> when
+      <code>--topic</code> is given; a memory type ignores <code>--topic</code>; a <code>knowledge</code> or
+      <code>playbook</code> goes by its <code>--topic</code>
+      (<a class="link" href="knowledge.html#write">the knowledge store</a>).</li>
+    <li><strong>bank</strong> — <code>@&lt;topic&gt;</code> for a knowledge type, else <code>key(project(dir))</code>, as
+      an encoded trace is homed: <code>dir</code> is <code>--about</code> when it is a directory (a relative one from the
+      cwd), else the cwd, else <code>$HOME</code>. Without <code>--about</code>, a session started at the root lands in
+      the root's bank: about the person, or true everywhere.</li>
+    <li><strong>out</strong> — stdout <code>&lt;me&gt; show traces/&lt;bank&gt;/&lt;file&gt;</code>, the line to read it
+      back; then <a class="link" href="#record">its ledger line</a>, a failed write ignored.</li>
+    <li><strong>refused</strong> — an empty body, another type, or <code>knowledge</code>/<code>playbook</code> without a
+      topic slug (lowercase ASCII letters, digits and <code>-</code>, a letter or digit first), exit 2, nothing written:
+      <pre class="snippet">sandman remember: takes a non-empty "&lt;body&gt;" first and --type user|feedback|project|reference, or knowledge|playbook with --topic &lt;slug&gt;</pre>
+      A failed trace write: <code>sandman remember: &lt;error&gt;</code>, exit 1, no ledger line.</li>
+  </ul>
+
+  <h3 class="h3" id="show"><code>sandman show</code></h3>
+  <p><code>sandman show &lt;path&gt; [--session &lt;uuid&gt;]</code>: a memory is
+    <code>&lt;bank&gt;/&lt;file&gt;.md</code>, a knowledge page
+    <code>knowledge/&lt;topic&gt;/&lt;file&gt;.md</code>, a trace
+    <code>traces/&lt;bank&gt;/&lt;file&gt;.md</code>. It prints the note
+    <a class="link" href="index.html#chart">the <code>notes</code> reader</a> finds at exactly that path (so no
+    <code>..</code>, absolute path, hidden or <code>_</code> name, or <code>MEMORY.md</code> resolves) under one line,
+    its body with the frontmatter stripped and trimmed:</p>
+  <pre class="snippet">&lt;name&gt; (&lt;type&gt;[ · trace]) · &lt;updated, else created, else undated&gt;</pre>
+  <p>Then <a class="link" href="#record">its ledger line</a>, a failed write ignored: the signal that a recalled note
+    was read. No such note, exit 1:</p>
+  <pre class="snippet">sandman show: no memory &lt;arg&gt; (want [traces/]&lt;bank&gt;/&lt;file&gt;.md or knowledge/&lt;topic&gt;/&lt;file&gt;.md under &lt;root&gt;)</pre>
+
+  <h3 class="h3" id="mcp"><code>sandman mcp</code></h3>
+  <p>The agent's verbs as MCP tools over stdio: newline-delimited JSON-RPC 2.0, one compact reply line per request, keys
+    alphabetical; the legacy era (an <code>initialize</code> handshake), which Claude Code falls back to when its
+    <code>server/discover</code> probe gets an error. recall, remember and show stand beside
+    <a class="link" href="intentions.html#verbs"><code>defer</code>, <code>done</code>,
+    <code>drop</code> and <code>due</code></a> and
+    <a class="link" href="index.html#cycle-rethink"><code>rethink</code></a>; registering it is
+    AGENTS.md's.</p>
+  <pre class="snippet">defer    {"what":string, "when":string, "about"?:string, "id"?:string, "session"?:string}
+done     {"id":string, "note"?:string, "session"?:string}
+drop     {"id":string, "note"?:string, "session"?:string}
+due      {"all"?:boolean, "session"?:string}
+recall   {"cue":string, "about"?:string, "budget"?:number, "session"?:string}
+remember {"body":string, "about"?:string, "session"?:string, "topic"?:string, "type"?:string}
+rethink  {"path":string, "verdict":string, "session"?:string, "why"?:string}
+show     {"path":string, "session"?:string}</pre>
+  <ul class="stack claims" role="list">
+    <li><strong><code>initialize</code></strong> —
+      <code>{"capabilities":{"tools":{}},"protocolVersion","serverInfo":{"name":"sandman","version":&lt;crate version&gt;}}</code>,
+      the client's <code>protocolVersion</code> when it is <code>2025-11-25</code>, <code>2025-06-18</code>,
+      <code>2025-03-26</code> or <code>2024-11-05</code>, else <code>2025-11-25</code>. <code>ping</code> answers
+      <code>{}</code>.</li>
+    <li><strong><code>tools/list</code></strong> — <code>{"tools":[…]}</code>, alpha-sorted, the schemas above, each
+      description the seed's when-to-pull guidance.</li>
+    <li><strong><code>tools/call</code></strong> — runs the verb as <code>&lt;this executable&gt; &lt;tool&gt; …</code>,
+      stdin closed: the first required argument positional (recall's as <code>--cue</code>, <code>""</code> when missing
+      or none is required), <code>verdict</code> as <code>--&lt;verdict&gt;</code>, every other given one
+      <code>--&lt;name&gt; &lt;value&gt;</code> (a number as its digits), <code>--session</code> always; so the text, the
+      ledger lines and the session's de-duplication are the verb's own. The result is
+      <code>{"content":[{"text","type":"text"}],"isError"}</code>: exit 0, the verb's stdout, <code>isError</code>
+      false; else its stderr, the verb's error line, <code>isError</code> true.</li>
+    <li><strong>session</strong> — the call's <code>session</code>, else
+      <code>$CLAUDE_CODE_SESSION_ID</code> when it is a session id (Claude Code sets it in a stdio server's
+      env, measured 2026-11-13 · 2.1.325), else one minted from <code>/dev/urandom</code> for the process.</li>
+    <li><strong>errors</strong> — <code>{"error":{"code","message"},"id","jsonrpc":"2.0"}</code>: a line that is not a
+      JSON object <code>-32700</code> <code>Parse error</code> (<code>id</code> null); an unknown tool
+      <code>-32602</code> <code>Unknown tool: &lt;name&gt;</code>; any other method <code>-32601</code>
+      <code>Method not found</code>. A line without <code>id</code> is a notification, unanswered. EOF on stdin exits
+      0.</li>
   </ul>
   <figure class="figure">
     <pre class="snippet wrap" id="seed"><a class="link" href="data/recall-seed.txt">docs/data/recall-seed.txt</a></pre>
-    <figcaption>Sample: the seed over the test corpus for the prompt <code class="code">add a clock to the alpha
+    <figcaption>Sample: the seed over the test corpus for the prompt <code>add a clock to the alpha
       tests</code>; the suite fails unless this is the verb's output.</figcaption>
   </figure>
   <figure class="figure">
     <pre class="snippet wrap" id="digest"><a class="link" href="data/recall-digest.txt">docs/data/recall-digest.txt</a></pre>
-    <figcaption>Sample: a pull of the same cue with <code class="code">--budget 560</code>, pplx answering, three lines
+    <figcaption>Sample: a pull of the same cue with <code>--budget 560</code>, pplx answering, three lines
       before the budget; the suite fails unless this is the verb's output.</figcaption>
   </figure>
 </section>
@@ -496,10 +709,10 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
   <header>
     <h2 class="h2">The pane</h2>
     <p class="docs-note">The subether mod's pane: a row per recall, the seed and each pull, newest first and open;
-      open, its path (<code class="code">pplx (infer &lt;version&gt;)</code> names the engine that answered) and wall
+      open, its path (<code>pplx (infer &lt;version&gt;)</code> names the engine that answered) and wall
       time, a failed stage's cause, the seed's due work and always-set, and the sent lines by bank or topic, each
       pressed open to its description and the verb that reads it. It opens unasked at an interactive session's start,
-      placed from 144 columns; <code class="code">/subether</code> opens it at any width.</p>
+      placed from 144 columns; <code>/subether</code> opens it at any width.</p>
   </header>
   <figure class="figure">
     <div class="pane-frame">
@@ -520,18 +733,18 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
 </div>
 </div>
     <figcaption>Sample: a row per recall (when, who asked, its cue, what it sent), the newest open with one memory
-      pressed open; <code class="code">~</code> a remembered trace not yet consolidated. Scores rank; they are not
+      pressed open; <code>~</code> a remembered trace not yet consolidated. Scores rank; they are not
       probabilities (<a class="link" href="#risks">risks</a>).</figcaption>
   </figure>
   <div class="table-wrap">
   <table data-table>
     <thead><tr><th>key</th><th>does</th><th>records</th></tr></thead>
     <tbody>
-      <tr><td><code class="code">enter</code></td><td>opens or closes the row: a recall, its due or always group, a memory's description and the verb to read it</td><td>nothing</td></tr>
-      <tr><td><code class="code">o</code> <span class="badge">next</span></td><td>opens the memory file</td><td>nothing: the pane is the person, not the session</td></tr>
-      <tr><td><code class="code">p</code> <span class="badge">next</span></td><td>pins: always sent from now on</td><td><code class="code">recall: pin</code> on the memory, a ledger line</td></tr>
-      <tr><td><code class="code">m</code> <span class="badge">next</span></td><td>mutes: never a candidate</td><td><code class="code">recall: mute</code> on the memory, a ledger line</td></tr>
-      <tr><td><code class="code">r</code> <span class="badge">next</span></td><td>pulls again with the open pull's cue</td><td>a new <code class="code">recall</code> line</td></tr>
+      <tr><td><code>enter</code></td><td>opens or closes the row: a recall, its due or always group, a memory's description and the verb to read it</td><td>nothing</td></tr>
+      <tr><td><code>o</code> <span class="badge">next</span></td><td>opens the memory file</td><td>nothing: the pane is the person, not the session</td></tr>
+      <tr><td><code>p</code> <span class="badge">next</span></td><td>pins: always sent from now on</td><td><code>recall: pin</code> on the memory, a ledger line</td></tr>
+      <tr><td><code>m</code> <span class="badge">next</span></td><td>mutes: never a candidate</td><td><code>recall: mute</code> on the memory, a ledger line</td></tr>
+      <tr><td><code>r</code> <span class="badge">next</span></td><td>pulls again with the open pull's cue</td><td>a new <code>recall</code> line</td></tr>
     </tbody>
   </table>
 </div>
@@ -546,11 +759,11 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
       argue for its own selection. Planted beside the corpus, a memory claiming it applies to every request came back in
       5 of 15 robustness cues; withholding the bank bonus from any name or description that claims its own importance
       cuts that to 2 of 15 with the headline unchanged. The description is capped at 160 characters, the question is
-      the binary's until a rewrite scores no worse on the judged sends, and <code class="code">reflect</code> watches
+      the binary's until a rewrite scores no worse on the judged sends, and <code>reflect</code> watches
       for memories sent often and never used.</li>
     <li><strong>the number</strong> — a fused score ranks; it is not a probability, and the floors are where this
       corpus's scores fell.</li>
-    <li><strong>one child</strong> — the best path needs <code class="code">sandman-infer</code> with both models
+    <li><strong>one child</strong> — the best path needs <code>sandman-infer</code> with both models
       resident; without it a pull is Jev's over BM25's order when Jev answers, else the lexical cut, .12 less
       must-recall (<a class="link" href="#needs">needs</a>).</li>
   </ul>
@@ -560,14 +773,14 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
   <header>
     <h2 class="h2">What must be running</h2>
   </header>
-  <p><code class="code">sandman-infer</code>, <a class="link" href="index.html#serve">the daemon's child</a>, runs both models in process over llama.cpp (Metal on macOS, the CPU on
+  <p><code>sandman-infer</code>, <a class="link" href="index.html#serve">the daemon's child</a>, runs both models in process over llama.cpp (Metal on macOS, the CPU on
     Linux) and answers on <a class="link" href="#infer">the infer socket</a>:
-    <code class="code">qwen3-embedding-0.6b-q8_0.gguf</code> (639 MB) and
-    <code class="code">decider-flash-v1.2-q8_0.gguf</code>, the pplx System One decision model (5.2 GB), both in
-    <code class="code">&lt;root&gt;/models</code> (<code class="code">$SANDMAN_MODELS</code>), which
-    <code class="code">sandman setup</code> creates and names the sources for; both loaded at start. It reports
-    <code class="code">booting</code> until they are, and recall falls back meanwhile and says so
-    (<code class="code">embed: booting</code>). Without the child, recall loses its cosine rank and the pplx scorer
+    <code>qwen3-embedding-0.6b-q8_0.gguf</code> (639 MB) and
+    <code>decider-flash-v1.2-q8_0.gguf</code>, the pplx System One decision model (5.2 GB), both in
+    <code>&lt;root&gt;/models</code> (<code>$SANDMAN_MODELS</code>), which
+    <code>sandman setup</code> creates and names the sources for; both loaded at start. It reports
+    <code>booting</code> until they are, and recall falls back meanwhile and says so
+    (<code>embed: booting</code>). Without the child, recall loses its cosine rank and the pplx scorer
     and says so (<a class="link" href="#risks">risks</a>).</p>
 </section>
 
@@ -575,35 +788,100 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
   <header>
     <h2 class="h2">The infer socket</h2>
   </header>
-  <p>One JSON request line, one JSON reply line, a connection each, on
-    <code class="code">&lt;root&gt;/run/infer.sock</code> (<a class="link" href="index.html#root">the root</a>). A client has 1 s from its accept to send the
-    whole line (at most 1 MiB), and 1 s to take the reply.</p>
-  <pre class="snippet">{"op":"decide","questions":{"&lt;id&gt;":{"instructions"?:"&lt;text&gt;","type":"noul"}},"state":"&lt;text&gt;"}
-  → {"answers":{"&lt;id&gt;":{"noul":&lt;0..1&gt;,"type":"noul"}},"ok":true,"usage":{"input_tokens":n},"version":"&lt;build&gt;"}
+  <p><code>sandman-infer</code> is the models in process, a foreground daemon over llama.cpp,
+    <a class="link" href="index.html#serve">serve's child</a>. One newline-terminated JSON request line, one JSON reply
+    line, compact, keys alphabetical, a connection each, on
+    <code>&lt;root&gt;/run/infer.sock</code> (<a class="link" href="index.html#root">the root</a>, as
+    <code>sandman</code>'s). A client has 1 s from its accept to send the
+    whole line, however it trickles (at most 1 MiB, <code>CAP</code>: 16 texts of 1,500 characters, every one escaped
+    to six bytes, fit), and 1 s to take the reply; past either it is dropped unanswered.</p>
+  <pre class="snippet">{"op":"health"}
+  → {"models":{"decide":bool,"embed":bool},"ok":true,"pid","since","state":"booting"|"ready"|"degraded"|"stopping","version":"&lt;release&gt;-&lt;build&gt;"}
 
-{"op":"embed","texts":["&lt;text&gt;",…]}
+{"op":"decide","questions":{"&lt;id&gt;":{"instructions"?:str,"type":"noul"},…},"state":str}
+  → {"answers":{"&lt;id&gt;":{"noul":p,"type":"noul"},…},"ok":true,"usage":{"input_tokens":n},"version":"&lt;release&gt;-&lt;build&gt;"}
+
+{"op":"embed","texts":[str,…]}
   → {"embeddings":[[f32,…],…],"ok":true}
 
-refused  → {"code":"&lt;code&gt;","ok":false,"reason"?:"&lt;text&gt;"}</pre>
+anything else  → {"code","ok":false,"reason"?}</pre>
   <ul class="stack claims" role="list">
-    <li><strong>request</strong> — <code class="code">questions</code> is a non-empty object of non-empty ids, each
-      <code class="code">{"type":"noul"}</code> with an optional string <code class="code">instructions</code> and no other field;
-      <code class="code">state</code> is a string. A noul is the model's probability that the answer is yes, one per id, and the
-      prompt holds at most 8,192 tokens. <code class="code">embed</code> cuts each text to 1,024 tokens and answers
-      its last token's state, L2-normalised.</li>
-    <li><strong>refusals</strong> — <code class="code">bad_request</code> (a malformed line, or a <code class="code">decide</code> not
-      shaped as above, the reason naming the shape), <code class="code">too_long</code> (over 8,192 tokens, the reason the count),
-      <code class="code">no_model</code> (the op's model failed to load, the reason its cause),
-      <code class="code">failed</code> (llama.cpp failed mid-op, the reason its error), <code class="code">unknown_op</code>,
-      <code class="code">booting</code> (the models are still loading: retry later) and <code class="code">stopping</code>.</li>
-    <li><strong>readiness</strong> — <code class="code">{"op":"health"}</code> answers at once, even while booting, with
-      <code class="code">"state"</code> <code class="code">booting</code>, <code class="code">ready</code>,
-      <code class="code">degraded</code> or <code class="code">stopping</code> and <code class="code">"models"</code>
-      <code class="code">{"decide":bool,"embed":bool}</code>; a model op answers only once
-      <code class="code">booting</code> has passed.</li>
-    <li><strong>one at a time</strong> — the accept loop reads each connection in turn and one worker runs the model ops in the
-      order they arrive, <code class="code">decide</code> and <code class="code">embed</code> alike, so a second request waits behind
-      the first; a stop answers the queued ones <code class="code">stopping</code>.</li>
+    <li><strong>start</strong> — as <a class="link" href="index.html#serve">serve</a>'s: a socket path over 103 bytes, a
+      <code>run/</code> not this user's or reachable by group or other, or a held exclusive <code>flock</code> on
+      <code>run/infer.lock</code> is one stderr line <code>sandman-infer: &lt;error&gt;</code> and exit 1. Else it binds
+      <code>run/infer.new</code>, renames it over <code>run/infer.sock</code>, logs its start and prints its health
+      line on stdout (<code>booting</code>); then one worker thread loads both models, <code>decide</code> first, and
+      owns them for life. There is no pid file.</li>
+    <li><strong>load</strong> — each load reads the GGUF's metadata itself (llama.cpp's model drops every array and
+      prints numbers to six places), keeping the <code>pplx_decider.*</code> keys alone and dropping them once the op
+      has its values (every other value is walked past unkept; an array of arrays fails the load as
+      <code>invalid data</code>), loads the model with every layer offloaded and builds its context:
+      <code>decide</code> 8,192 tokens, one sequence, one batch; <code>embed</code> 16 × 1,024, 16 sequences, last-token
+      pooling. A model missing or failing disables its op alone. llama.cpp's own logging is off before its backend
+      starts (its init already logs; <code>void_logs</code> comes too late).</li>
+    <li><strong>request</strong> — <code>questions</code> is a non-empty object of non-empty ids, each
+      <code>{"type":"noul"}</code> with an optional string <code>instructions</code> (absent or
+      empty is the default, <code>Choose the best matching option.</code>) and no other field, so no
+      <code>criteria</code>, no <code>images</code>;
+      <code>state</code> is a string. A noul is the model's probability that the answer is yes, one per id, and the
+      prompt holds at most 8,192 tokens, nothing cut or split.</li>
+    <li><strong>refusals</strong> — <code>bad_request</code> (a malformed line, no <code>op</code>, or an op not
+      shaped as above, the reason naming the shape), <code>too_long</code> (over 8,192 tokens, the reason
+      <code>&lt;n&gt; tokens, over 8192</code>),
+      <code>no_model</code> (the op's model failed to load, the reason its cause),
+      <code>failed</code> (llama.cpp failed mid-op, the reason its error), <code>unknown_op</code>,
+      <code>booting</code> (a model op before the load is done: retry later) and <code>stopping</code>.</li>
+    <li><strong>readiness</strong> — <code>{"op":"health"}</code> answers at once, even while booting, with
+      <code>"state"</code> <code>booting</code> until the load is done (both models
+      <code>false</code>; about 13 s on the first start after an install while Metal compiles its shaders, measured
+      2026-11-22, M4 Max), <code>ready</code> with both,
+      <code>degraded</code> with <code>"models"</code> naming the missing one, or
+      <code>stopping</code> in the drain; a model op answers only once
+      <code>booting</code> has passed. <code>version</code>, health's and decide's, is
+      <code>sandman version</code>'s (<code>build.rs</code>).</li>
+    <li><strong>one at a time</strong> — the accept loop is one thread: it reads each connection in turn, answers
+      <code>health</code> and the refusals itself and queues the model ops for the one worker, which runs them in the
+      order they arrive, <code>decide</code> and <code>embed</code> alike, so a second request waits behind
+      the first; a stop answers the queued ones <code>stopping</code>.</li>
+    <li><strong>embed</strong> — each text tokenised raw (no special tokens added or parsed), cut to 1,023 tokens, the
+      vocabulary's end token appended (<code>&lt;|endoftext|&gt;</code>, as the HF post-processor does), each a
+      sequence of one decode, 16 a decode, the rest in successive decodes; the answer its last token's state,
+      L2-normalised.</li>
+    <li><strong>decide</strong> — rendered as the official encoder (<code>pplx_decider/protocol.py</code>) renders this
+      subset: its system prompt; the user turn <code>State:\n&lt;state&gt;</code>, then per question, joined by blank
+      lines,
+      <pre class="snippet">Question &lt;i&gt;:
+&lt;instructions&gt;
+Options:
+&lt;code 0&gt;: No / false
+&lt;code 1&gt;: Yes / true
+&lt;marker&gt;</pre>
+      in the Qwen chat template with thinking off
+      (<code>&lt;|im_start|&gt;assistant\n&lt;think&gt;\n\n&lt;/think&gt;\n\n</code>). Questions go in key order,
+      serde_json's sorted order (the encoder takes insertion order; equal for recall's padded keys). In the state and
+      the instructions each of the GGUF's <code>pplx_decider.escape_tokens</code> and its marker, longest first, has
+      <code>&lt;</code> and <code>&gt;</code> replaced by <code>＜</code> and <code>＞</code>. Tokenised with special
+      tokens parsed. One sequence, one decode, the cache cleared first; at each marker token, P(true) is the softmax of
+      the first two <code>pplx_decider.token_ids</code> logits ÷ <code>pplx_decider.temperature</code>, the second's.
+      Every one of these, the codes (<code>pplx_decider.codes</code>) and the template's name
+      (<code>joint-question-inline-readout-v1</code>, <code>pplx_decider.template</code>) come from the GGUF; a model
+      without them, whose marker is not one token, or whose two token ids are not both inside its vocabulary does not
+      load: <code>failed</code>,
+      <code>not a joint-question-inline-readout-v1 model: pplx_decider metadata missing or invalid</code>.</li>
+    <li><strong>stop</strong> — SIGTERM, SIGINT and SIGHUP stop the queueing, and so does EOF on stdin: the op in hand
+      finishes and is answered, a queued one is answered <code>stopping</code>, health says <code>stopping</code>, then
+      the socket is removed, <code>{"event":"exit","reason":"signal &lt;NAME&gt;"|"stdin closed"}</code> logged and exit
+      0. A stop during the load waits for it. EOF on stdin always stops it, so a standalone run keeps stdin open (a
+      terminal, or a pipe held as serve holds it); <code>/dev/null</code> or a closed stdin stops it at once.</li>
+    <li><strong>a dead worker</strong> — a worker that dies (a panic, logged by the hook) ends the process: its request
+      in hand and any queued closed unanswered, the socket removed,
+      <code>{"event":"exit","reason":"worker died"}</code> logged and exit 1, so serve respawns it; health never
+      outlives the worker.</li>
+    <li><strong>log</strong> — <code>run/infer.log</code> is the daemon's, <code>serve.log</code>'s shape and cap
+      (<code>$SANDMAN_LOG_CAP</code>, one <code>.log.1</code>): <code>{"event":"start","pid","version"}</code>,
+      <code>{"event":"load","ms","op","outcome":"loaded"|"failed","reason"?}</code> per model (<code>ms</code> from the
+      worker's start, the backend's init in <code>decide</code>'s), the exit line,
+      <code>{"event":"panic","reason"}</code> from the panic hook.</li>
   </ul>
 </section>
 
@@ -611,10 +889,19 @@ refused  → {"code":"&lt;code&gt;","ok":false,"reason"?:"&lt;text&gt;"}</pre>
   <header>
     <h2 class="h2">Parity with the reference models</h2>
   </header>
-  <p><code class="code">infer/tests/infer.rs</code> <code class="code">parity</code>, run when
-    <code class="code">$SANDMAN_INFER_PARITY</code> names the real models, holds the engine to the references: the
+  <p><code>infer/tests/infer.rs</code> <code>parity</code>, run when
+    <code>$SANDMAN_INFER_PARITY</code> names the real models, holds the engine to the references: the
     decision prompt tokenises to the official encoder's ids, nouls within .01 of the native run, each embedding at
-    cosine .9999 or more against Ollama's <code class="code">qwen3-embedding:0.6b</code>.</p>
+    cosine .9999 or more against Ollama's <code>qwen3-embedding:0.6b</code>. Unset, it passes at once
+    (CI); set, it prints what it measured:</p>
+  <pre class="snippet">SANDMAN_INFER_PARITY=&lt;decider.gguf&gt;:&lt;embedding.gguf&gt;:&lt;dir of syn.jsonl and syn.ollama.jsonl&gt; cargo test --release -p sandman-infer --test infer parity -- --nocapture</pre>
+  <ul class="stack claims" role="list">
+    <li><strong>embed</strong> — cosine 0.99999955 or more with Ollama's on the 50 synthetic texts (measured
+      2026-11-22 · <code>parity</code>).</li>
+    <li><strong>decide</strong> — the golden's ids and markers (<code>infer/tests/golden.json</code>) give the same
+      nouls (|Δ| 1.1e-16) and token counts; <code>syn-a</code>, <code>syn-b</code> within 1.5e-7 of the native run's
+      (measured 2026-11-22 · <code>parity</code>).</li>
+  </ul>
 </section>
 
 <section class="docs-section" id="open">
@@ -622,43 +909,12 @@ refused  → {"code":"&lt;code&gt;","ok":false,"reason"?:"&lt;text&gt;"}</pre>
     <h2 class="h2">Open questions</h2>
   </header>
   <ul class="stack claims" role="list">
-    <li>Hosted first or local first: <code class="code">$SANDMAN_SCORERS</code> is one setting, and the order is the
+    <li>Hosted first or local first: <code>$SANDMAN_SCORERS</code> is one setting, and the order is the
       owner's call.</li>
     <li>Jev on this pipeline's shortlist is not yet measured.</li>
   </ul>
 </section>
 
-<nav class="row link-row" aria-label="links">
-  <a class="pill" href="index.html">sandman · design</a>
-  <a class="pill" href="https://github.com/jgeschwendt/sandman">source · jgeschwendt/sandman</a>
-</nav>
-
 </main>
-<script>
-/* The theme contract of jgeschwendt/ui theme.js — same localStorage key, so a
-   theme chosen on the ui pages is the theme this one opens in. */
-const THEME_KEY = "ui-theme";
-function applyTheme(mode) {
-  const root = document.documentElement;
-  if (mode === "auto") {
-    root.removeAttribute("data-theme");
-    localStorage.removeItem(THEME_KEY);
-  } else {
-    root.dataset.theme = mode;
-    localStorage.setItem(THEME_KEY, mode);
-  }
-  for (const b of document.querySelectorAll("[data-theme-set]")) {
-    b.setAttribute("aria-pressed", String(b.dataset.themeSet === mode));
-  }
-}
-for (const b of document.querySelectorAll("[data-theme-set]")) {
-  b.addEventListener("click", () => applyTheme(b.dataset.themeSet));
-}
-applyTheme(localStorage.getItem(THEME_KEY) || "auto");
-/* the samples, the test-pinned output of `sandman recall` */
-for (const id of ["digest", "seed"]) {
-  fetch(`data/recall-${id}.txt`).then((r) => r.ok && r.text()).then((t) => t && (document.getElementById(id).textContent = t));
-}
-</script>
 </body>
 </html>
