@@ -69,7 +69,7 @@
 <section class="docs-section" id="kinds">
   <header>
     <h2 class="h2">Time-based and event-based</h2>
-    <p class="docs-note">Memory science splits prospective memory in two; a stored item is an intention.</p>
+    <p class="docs-note">Memory science splits prospective memory in two; a stored item is an intention, and either kind can be parked.</p>
   </header>
   <div class="table-wrap">
   <table data-table>
@@ -77,6 +77,7 @@
     <tbody>
       <tr><td>time-based</td><td>a day arrives</td><td><code>today</code>, <code>tomorrow</code>, a weekday (the next one after today), <code>YYYY-MM-DD</code>, <code>+3d</code>, <code>+2w</code></td><td><code>due: &lt;date&gt;</code>, resolved once, from the local today</td><td>on and after that date</td></tr>
       <tr><td>event-based</td><td>something happens</td><td>any other words: <code>after grove ships</code>, verbatim, a malformed date's too</td><td><code>after: &lt;the words&gt;</code></td><td>always listed, marked waiting: no date tells when an event happened</td></tr>
+      <tr><td>parked</td><td>none for now</td><td><code>someday</code></td><td><code>someday: &lt;date&gt;</code>, its <code>due</code> or <code>after</code> kept</td><td>never: listed only by <code>due --all</code>, last</td></tr>
     </tbody>
   </table>
   </div>
@@ -92,19 +93,21 @@
   </header>
   <ul class="stack claims" role="list">
     <li><strong>defer</strong> — <code>sandman defer "&lt;what&gt;" --when &lt;when&gt; [--about &lt;path&gt;] [--session &lt;uuid&gt;]</code>,
-      the what first, writes one intention and prints <code>&lt;id&gt; &lt;date&gt;</code> or
-      <code>&lt;id&gt; waiting: &lt;event&gt;</code>. A blank or missing <code>--when</code>, or no what and no
+      the what first, writes one intention and prints <code>&lt;id&gt; &lt;date&gt;</code>,
+      <code>&lt;id&gt; waiting: &lt;event&gt;</code> or <code>&lt;id&gt; someday</code>. A blank or missing <code>--when</code>, or no what and no
       <code>--id</code>, is refused, exit 2, nothing written: a deferral without a when is a todo, which this is not.
       <code>sandman defer --id &lt;id&gt; --when &lt;when&gt; [--note "&lt;text&gt;"]</code> pushes one to a new when and
       reopens it. A failed file write is <code>sandman defer: &lt;error&gt;</code>, exit 1, no ledger line.</li>
     <li><strong>when</strong> — trimmed and lowercased, against the local today (<code>$SANDMAN_TODAY</code>, the
       suite's fixed day, else <code>date +%F</code>): <code>today</code>, <code>tomorrow</code>, a weekday name,
       <code>+&lt;n&gt;d</code>, <code>+&lt;n&gt;w</code> (<code>n</code> to 65,535) or a real
-      <code>YYYY-MM-DD</code> from 1970 is a date; any other non-blank text is the event, as given, one-lined to 400.</li>
+      <code>YYYY-MM-DD</code> from 1970 is a date; <code>someday</code> parks it, its date or event kept, until a
+      push to any other when; any other non-blank text is the event, as given, one-lined to 400.</li>
     <li><strong>due</strong> — <code>sandman due [--all]</code> (<code>--all false</code>, as MCP passes it, is not
-      all), writing nothing: the open ones with <code>due</code> at or before the local today, most overdue first, then
-      every one with no <code>due</code> (an event, always listed); <code>--all</code> adds the rest by
-      <code>due</code>; ties by <code>created</code>. Under the header, one row each, the what one-lined to 160 and
+      all), writing nothing: of the open ones not parked, those with <code>due</code> at or before the local today,
+      most overdue first, then every one with no <code>due</code> (an event, always listed); <code>--all</code> adds
+      the rest by <code>due</code>, then the parked by <code>due</code>, each <code>someday</code>, followed by
+      <code>: </code> and its date or <code>waiting: &lt;event&gt;</code> when it has one; ties by <code>created</code>. Under the header, one row each, the what one-lined to 160 and
       <code>&lt;label&gt;</code> <a class="link" href="recall.html#candidates">recall's repository label</a> of
       <code>about</code>'s bank when it is set; <code>nothing due</code> without a row.</li>
     <li><strong>done</strong>, <strong>drop</strong> — <code>sandman done|drop &lt;id&gt; [--note "&lt;text&gt;"] [--session &lt;uuid&gt;]</code>
@@ -125,15 +128,15 @@
       writer (a failed write ignored), <code>kind</code> <code>defer</code>, <code>push</code>, <code>done</code> or
       <code>drop</code>, <code>session</code> null without one.</li>
   </ul>
-  <pre class="snippet">sandman defer: takes "&lt;what&gt;" first, or --id &lt;id&gt;, and --when today|tomorrow|&lt;weekday&gt;|YYYY-MM-DD|+&lt;n&gt;d|+&lt;n&gt;w|&lt;event&gt;    exit 2
+  <pre class="snippet">sandman defer: takes "&lt;what&gt;" first, or --id &lt;id&gt;, and --when today|tomorrow|&lt;weekday&gt;|YYYY-MM-DD|+&lt;n&gt;d|+&lt;n&gt;w|someday|&lt;event&gt;    exit 2
 sandman &lt;verb&gt;: &lt;id&gt; is not one intention's id (&lt;n&gt; match)                                                exit 1
 sandman done: &lt;artifact&gt;: &lt;read error&gt;                                                                   exit 1
 sandman done: &lt;artifact&gt; does not hold the line "&lt;line&gt;"                                                 exit 1
 
 due · deferred work: raise it with the person, never start it unasked
-  · &lt;id&gt; &lt;due | waiting: &lt;after&gt;&gt; — &lt;what, 160&gt;[ (&lt;label&gt;)]
+  · &lt;id&gt; &lt;due | waiting: &lt;after&gt; | someday[: &lt;due | waiting: &lt;after&gt;&gt;]&gt; — &lt;what, 160&gt;[ (&lt;label&gt;)]
 
-{"after"|"due","at","id","kind":"defer"|"push","machine","note"?,"session":&lt;uuid&gt;|null}
+{"after"|"due"|"someday","at","id","kind":"defer"|"push","machine","note"?,"session":&lt;uuid&gt;|null}
 {"at","id","kind":"done"|"drop","machine","note"?,"session"}
 {"from":[&lt;the note's entry&gt;],"kind":"rewrite","model":null,"op":"graduate","reason":null,"to":{"artifact":&lt;artifact:&gt;}}</pre>
   <p>Nothing expires or closes on its own: an intention stays open until the person's session closes it.</p>
@@ -147,6 +150,7 @@ due · deferred work: raise it with the person, never start it unasked
   <pre class="snippet">&lt;root&gt;/intentions/0a1b2c3d.md
 ---
 due: 2026-11-03                  or  after: after grove ships
+someday: 2026-11-14              parked: the local today of its push, its due or after kept
 created: 2026-11-02T09:00:00Z
 about: /work/alpha               the repository, when given
 session: 5a000000-0000-4000-8000-00000000000a
@@ -161,7 +165,8 @@ note: …                          the close's note
 sample: rerun the alpha bench on the new box</pre>
   <p>Written by temp + rename, <code>&lt;id&gt;</code> 8 hex from <code>/dev/urandom</code>, the fields in this order,
     an empty one left out. The body is what was deferred, in the person's words, trimmed. A push rewrites the file in
-    that order: <code>due</code> or <code>after</code> set, the other gone, <code>state</code> <code>open</code>,
+    that order: <code>due</code> or <code>after</code> set, the other and <code>someday</code> gone, or
+    <code>someday</code> set, both kept; <code>state</code> <code>open</code>,
     <code>closed</code> gone, <code>note</code> <code>--note</code>'s or gone; a close sets <code>state</code>,
     <code>closed</code> now and <code>note</code> the same way, the rest kept. <code>about</code> is canonical when it
     is a directory. The weekly review writes one per graduation it proposes
@@ -213,7 +218,7 @@ sample: rerun the alpha bench on the new box</pre>
     </div>
     <figcaption>Sample. Sessions lie behind now; intentions ahead of it. An intention whose day has passed is overdue
       and carried to now, listed first; one waiting on an event has no place on the axis, so every session sees it
-      until it is closed.</figcaption>
+      until it is closed or parked.</figcaption>
   </figure>
 </section>
 
@@ -244,7 +249,8 @@ sample: rerun the alpha bench on the new box</pre>
   <ul class="stack claims" role="list">
     <li>How an event-based intention is matched to a session: a lexical match on its words, the decision model as
       recall asks it, or the person's word alone.</li>
-    <li>Whether a long-waiting event crowds the seed: unmeasured; the cap of ten bounds it.</li>
+    <li>Whether a long-waiting event crowds the seed: unmeasured; the cap of ten bounds it, and
+      <code>someday</code> parks one by hand.</li>
     <li>Recurring items are out of scope: anything that repeats on a schedule is a routine.</li>
   </ul>
 </section>

@@ -924,7 +924,7 @@ printf '%s\n' "$body" | awk '{{ s = $0; sub(/^\{{"op":"embed","texts":\["/, "", 
             .map(|shown| format!("0\n<id> {shown}\n"))
             .concat(),
         )?;
-        let refused = "2\nsandman defer: takes \"<what>\" first, or --id <id>, and --when today|tomorrow|<weekday>|YYYY-MM-DD|+<n>d|+<n>w|<event>\n";
+        let refused = "2\nsandman defer: takes \"<what>\" first, or --id <id>, and --when today|tomorrow|<weekday>|YYYY-MM-DD|+<n>d|+<n>w|someday|<event>\n";
         for args in [
             &["defer", "x"][..],
             &["defer", "x", "--when", " "],
@@ -1133,6 +1133,95 @@ printf '%s\n' "$body" | awk '{{ s = $0; sub(/^\{{"op":"embed","texts":\["/, "", 
             )?;
         }
         Ok(())
+    }
+
+    /// `--when someday` parks an intention: a new one with no date or event, a pushed one keeping
+    /// its own. `due` and the seed hide the parked; `--all` lists them last, by date then created;
+    /// any other when unparks one, and a close keeps the mark.
+    #[test]
+    fn someday() -> Outcome {
+        let root = temp("someday")?;
+        let envs = [
+            ("SANDMAN_MACHINE", "studio"),
+            ("SANDMAN_ROOT", root.as_str()),
+            ("SANDMAN_TODAY", "2026-11-14"),
+        ];
+        plant(
+            &root,
+            &[
+                (
+                    "intentions/0000000a.md",
+                    "---\nafter: after grove ships\ncreated: 2026-10-01T00:00:00Z\nstate: open\n---\n\nsample: event\n",
+                ),
+                (
+                    "intentions/0000000b.md",
+                    "---\ndue: 2026-11-02\ncreated: 2026-10-01T00:00:00Z\nstate: open\n---\n\nsample: dated\n",
+                ),
+            ],
+        )?;
+        let mut got = String::new();
+        for args in [
+            &["defer", "--id", "0000000a", "--when", " Someday "][..],
+            &["defer", "--id", "0000000b", "--when", "someday"],
+            &["defer", "sample: new", "--when", "someday"],
+        ] {
+            got.push_str(&sandman(&envs, args, "")?);
+        }
+        let fresh = fs::read_dir(format!("{root}/intentions"))?
+            .filter_map(|entry| entry.ok()?.path().file_stem()?.to_str().map(str::to_owned))
+            .find(|stem| !stem.starts_with("0000000"))
+            .ok_or("fresh")?;
+        same(
+            &got.replace(&fresh, "<id>"),
+            "0\n0000000a someday\n0\n0000000b someday\n0\n<id> someday\n",
+        )?;
+        same(&sandman(&envs, &["due"], "")?, "0\nnothing due\n")?;
+        let seed = sandman(&envs, &["recall"], &format!(r#"{{"session":"{ID}a"}}"#))?;
+        same(&seed.contains("due \u{b7}").to_string(), "false")?;
+        let header = "due \u{b7} deferred work: raise it with the person, never start it unasked\n";
+        same(
+            &sandman(&envs, &["due", "--all"], "")?.replace(&fresh, "<id>"),
+            &format!(
+                "0\n{header}  \u{b7} 0000000a someday: waiting: after grove ships \u{2014} sample: event\n  \u{b7} <id> someday \u{2014} sample: new\n  \u{b7} 0000000b someday: 2026-11-02 \u{2014} sample: dated\n"
+            ),
+        )?;
+        same(
+            &fs::read_to_string(format!("{root}/intentions/0000000a.md"))?,
+            "---\nafter: after grove ships\nsomeday: 2026-11-14\ncreated: 2026-10-01T00:00:00Z\nstate: open\n---\n\nsample: event\n",
+        )?;
+        // any other when unparks; a close keeps the mark
+        let mut unparked = String::new();
+        for args in [
+            &["defer", "--id", "0000000a", "--when", "after grove ships"][..],
+            &["defer", "--id", "0000000b", "--when", "2026-11-02"],
+            &["done", &fresh],
+        ] {
+            unparked.push_str(&sandman(&envs, args, "")?);
+        }
+        same(
+            &unparked.replace(&fresh, "<id>"),
+            "0\n0000000a waiting: after grove ships\n0\n0000000b 2026-11-02\n0\n<id> done\n",
+        )?;
+        same(
+            &sandman(&envs, &["due"], "")?,
+            &format!(
+                "0\n{header}  \u{b7} 0000000b 2026-11-02 \u{2014} sample: dated\n  \u{b7} 0000000a waiting: after grove ships \u{2014} sample: event\n"
+            ),
+        )?;
+        same(
+            &fs::read_to_string(format!("{root}/intentions/{fresh}.md"))?
+                .lines()
+                .filter(|line| line.starts_with("someday") || line.starts_with("state"))
+                .collect::<Vec<_>>()
+                .join("\n"),
+            "someday: 2026-11-14\nstate: done",
+        )?;
+        let lines = ledger(&root)?;
+        same(
+            &lines.lines().take(2).collect::<Vec<_>>().join("\n"),
+            r#"{"at":"A","id":"0000000a","kind":"push","machine":"studio","session":null,"someday":"2026-11-14"}
+{"at":"A","id":"0000000b","kind":"push","machine":"studio","session":null,"someday":"2026-11-14"}"#,
+        )
     }
 
     /// The tick encodes this machine's taken episodes one a tick, oldest first, through the stub
