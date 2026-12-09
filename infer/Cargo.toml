@@ -18,6 +18,10 @@ serde_json = "1"
 # SIGTERM, SIGINT, SIGHUP into a thread: std has no signal handling and `unsafe_code` is forbidden.
 signal-hook = "0.4"
 
+[dev-dependencies]
+# SO_SNDBUF for the suite's 1 MiB lines: std sets no socket buffer and `unsafe_code` is forbidden.
+socket2 = "0.6"
+
 [lints]
 workspace = true
 

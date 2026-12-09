@@ -15,6 +15,7 @@ mod tests {
     use llama_cpp_2::token::LlamaToken;
     use llama_cpp_2::{LogOptions, send_logs_to_tracing};
     use serde_json::{Value, json};
+    use socket2::SockRef;
     use std::error::Error;
     use std::fs::{self, File, OpenOptions, Permissions};
     use std::io::{self, BufRead as _, BufReader, Read as _, Write as _};
@@ -23,6 +24,7 @@ mod tests {
     use std::os::unix::net::UnixStream;
     use std::path::Path;
     use std::process::{Child, ChildStdin, Command, ExitStatus, Stdio, id};
+    use std::sync::mpsc::{self, RecvTimeoutError};
     use std::time::{Duration, Instant};
     use std::{env, iter, thread};
 
@@ -626,47 +628,52 @@ mod tests {
         )
     }
 
-    /// A client trickling its line holds the accept loop no longer than the line's 1 s deadline:
-    /// health behind it answers within 1.5 s. A line over the 1 MiB cap is closed unanswered, one
-    /// just under it answered.
+    /// A client trickling its line holds the accept loop for the line's 1 s deadline and no longer:
+    /// health behind it answers no sooner, and while the trickle, which ends only at that answer,
+    /// still runs (a minute of it is the failure's bound, never the pass's). A line over the 1 MiB
+    /// cap is closed unanswered, one just under it answered: each sent from a send buffer that
+    /// holds it whole, so the deadline times the daemon's reads alone, never this thread's turns
+    /// with it.
     #[test]
     fn trickle() -> Outcome {
         let dir = root("trickle", &[])?;
         let (daemon, _) = start(&dir, &[])?;
         drop(settled(&dir, 60)?);
         let sock = format!("{dir}/run/infer.sock");
-        let mut slow = UnixStream::connect(&sock)?;
-        let dripping = thread::spawn(move || {
-            for _ in 0u8..6 {
-                drop(slow.write_all(b" "));
-                thread::sleep(Duration::from_millis(500));
-            }
-        });
         let begun = Instant::now();
+        let mut slow = UnixStream::connect(&sock)?;
+        let (answered, waiting) = mpsc::channel::<()>();
+        let dripping = thread::spawn(move || {
+            (0u8..120).any(|_| {
+                drop(slow.write_all(b" "));
+                waiting.recv_timeout(Duration::from_millis(500)) != Err(RecvTimeoutError::Timeout)
+            })
+        });
         let health = call(&dir, &json!({"op": "health"}))?;
         let spent = begun.elapsed();
+        drop(answered);
+        let trickling = dripping.join().is_ok_and(|still| still);
         let padded = |size: usize| -> io::Result<String> {
+            let line = format!("{}\n", json!({"op": "health", "pad": "x".repeat(size)}));
             let mut stream = UnixStream::connect(&sock)?;
-            drop(writeln!(
-                stream,
-                "{}",
-                json!({"op": "health", "pad": "x".repeat(size)})
-            ));
+            // the whole line in one write, whatever the daemon has read: through macOS's 8 KiB
+            // default it crosses in 128 turns with the daemon, every wake-up inside its 1 s
+            SockRef::from(&stream).set_send_buffer_size(2 << 20)?;
+            drop(stream.write_all(line.as_bytes()));
             let mut reply = String::new();
             drop(stream.read_to_string(&mut reply));
             Ok(reply)
         };
         same(
             &format!(
-                "{} {} {:?} {}",
+                "{} {} {trickling} {:?} {}",
                 health["ok"],
-                spent < Duration::from_millis(1500),
+                spent >= Duration::from_secs(1),
                 padded(1usize << 20u8)?,
                 padded((1usize << 20u8) - 64)?.contains(r#""ok":true"#)
             ),
-            r#"true true "" true"#,
+            r#"true true true "" true"#,
         )?;
-        drop(dripping.join());
         same(&stopped(daemon)?, "true Some(0)")
     }
 
