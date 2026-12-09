@@ -88,7 +88,7 @@
   </nav>
 </header>
 
-<section class="docs-section" id="root">
+<section class="docs-section" id="root" data-component="root">
   <header>
     <h2 class="h2">Data root</h2>
     <p class="docs-note"><code class="code">$SANDMAN_ROOT</code>, else
@@ -123,7 +123,7 @@
   </div>
 </section>
 
-<section class="docs-section" id="mark">
+<section class="docs-section" id="mark" data-component="mark">
   <header>
     <h2 class="h2">mark</h2>
     <p class="docs-note">Run by the subether mod inside its 1.5 s budget, so it does nothing slow: a start or end mark, or a guard per tool call the mod's guard denies. <a class="link" href="recall.html#tool">recall</a>'s seed writes the start mark and <a class="link" href="#take"><code class="code">take</code></a> the end through the same writer.</p>
@@ -144,7 +144,7 @@
     the root cannot hold the line: one stderr line.</p>
 </section>
 
-<section class="docs-section" id="take">
+<section class="docs-section" id="take" data-component="take">
   <header>
     <h2 class="h2">take</h2>
     <p class="docs-note">The one verb the mod runs at a session's end, inside its 1.5 s budget: nothing slow, nothing spawned. A session without a start mark is outside this system, and <a class="link" href="recall.html#when">the seed</a> marks only an interactive one, so a headless <code class="code">claude -p</code> run (a routine) is never taken, reconciled or encoded.</p>
@@ -192,7 +192,7 @@
   </ul>
 </section>
 
-<section class="docs-section" id="chart">
+<section class="docs-section" id="chart" data-component="chart">
   <header>
     <h2 class="h2">chart</h2>
     <p class="docs-note">One compact JSON object on stdout, keys alphabetical. It reads the root and
@@ -264,7 +264,7 @@
   </figure>
 </section>
 
-<section class="docs-section" id="forget">
+<section class="docs-section" id="forget" data-component="forget">
   <header>
     <h2 class="h2">forget</h2>
     <p class="docs-note">The privacy ending, and the one verb that deletes for good: no <code class="code">.pruned/</code> copy, and nothing recorded that names the session.
@@ -315,7 +315,7 @@
   </ul>
 </section>
 
-<section class="docs-section" id="serve">
+<section class="docs-section" id="serve" data-component="serve">
   <header>
     <h2 class="h2">serve</h2>
     <p class="docs-note">The daemon, a foreground process launchd keeps alive as
@@ -352,7 +352,7 @@
     one else is alive; and writes <code class="code">run/serve.pid</code>. Then it logs its start and
     prints its health line on stdout, so whoever spawned it knows it is ready without polling.</p>
   <p>One newline-terminated JSON request and one reply per connection, compact, keys alphabetical; a
-    connection silent for 1 s is dropped unanswered.</p>
+    connection silent for 1 s is dropped unanswered. Errors are typed codes.</p>
   <pre class="snippet">{"op":"health"}   → {"machine":str,"ok":true,"pid":int,"since":"&lt;RFC 3339 start&gt;","state":"booting"|"ready"|"stopping","version":"&lt;release&gt;-&lt;build&gt;"}
 {"op":"shutdown"} → {"ok":true}, written after the listener is dropped
 anything else     → {"code":"bad_request"|"unknown_op","ok":false}</pre>
@@ -451,7 +451,7 @@ claude setup-token                                          # in a terminal: pri
 install -m 600 /dev/stdin ~/Codes/claude-oauth-token        # paste it, then Ctrl-D</pre>
 </section>
 
-<section class="docs-section" id="encode">
+<section class="docs-section" id="encode" data-component="encode">
   <header>
     <h2 class="h2">encode</h2>
     <p class="docs-note">A job of <a class="link" href="#serve">serve</a>'s tick, not a verb: one episode, a taken
@@ -538,7 +538,7 @@ In /work/ledger-api, tests take time from a clock passed in. Said 2026-03-04: "n
 Why: "mocks hid a real ordering bug last year".</pre>
 </section>
 
-<section class="docs-section" id="consolidate">
+<section class="docs-section" id="consolidate" data-component="consolidate">
   <header>
     <h2 class="h2">consolidate</h2>
     <p class="docs-note">A job of <a class="link" href="#serve">serve</a>'s tick: it stabilises a bank's traces and
@@ -624,7 +624,7 @@ Why: "mocks hid a real ordering bug last year".</pre>
     <a class="link" href="#cycle-rewrite">order measure</a>.</p>
 </section>
 
-<section class="docs-section" id="reflect">
+<section class="docs-section" id="reflect" data-component="reflect">
   <header>
     <h2 class="h2">reflect</h2>
     <p class="docs-note">A job of <a class="link" href="#serve">serve</a>'s tick, the weekly review: the pipeline rewrites
@@ -727,7 +727,7 @@ Does the agent need this memory to carry out the request correctly?
     (all three counts 0). One review costs one model run plus three per input replayed: at most 19 with the defaults.</p>
 </section>
 
-<section class="docs-section" id="cycle">
+<section class="docs-section" id="cycle" data-component="cycle">
   <header>
     <h2 class="h2">The memory cycle</h2>
     <p class="docs-note">Text and Rust, no database: every fact here is a file or a ledger line, and any index is a
@@ -1066,7 +1066,7 @@ sandman check --release  # what the release job would delete now, with its bytes
     first, exit 1 while any holds the job back.</p>
 </section>
 
-<section class="docs-section" id="gate-spans">
+<section class="docs-section" id="gate-spans" data-component="gate-spans">
   <header>
     <h2 class="h2">Gate spans</h2>
     <p class="docs-note">Every run of <code class="code">mise run check</code> is one OpenTelemetry trace through
@@ -1091,7 +1091,7 @@ sandman check --release  # what the release job would delete now, with its bytes
     <code class="code">sandman-infer</code> <code class="code">ops</code> test, so it stays on ⁅unverified 2026-12-08 · needs a llama.cpp rebuild to probe⁆.</p>
 </section>
 
-<section class="docs-section" id="next">
+<section class="docs-section" id="next" data-component="next">
   <header>
     <h2 class="h2">Next</h2>
     <p class="docs-note">Not built.</p>
