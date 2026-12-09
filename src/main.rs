@@ -214,8 +214,9 @@ fn adopt(root: &Path, changes: &[(&str, String)]) -> io::Result<Map<String, Valu
 /// The due block `sandman due` and the seed print: a header, then a row per open intention, `<id>
 /// <due date | waiting: <event>> — <what>[ (<repository>)]`; the time-based ones due by the local
 /// today, most overdue first, then every event-based one (no date tells when an event happened),
-/// then with `all` the upcoming ones by date; past `cap` rows, `… <n> more: <me> due`. Empty
-/// without a row.
+/// then with `all` the upcoming ones by date and last the parked ones (`someday` set), each
+/// `someday[: <date | waiting: <event>>]`; past `cap` rows, `… <n> more: <me> due`. Empty without
+/// a row.
 fn agenda<F: Fn(&str) -> String>(root: &Path, all: bool, cap: usize, me: &str, label: F) -> String {
     let now = today();
     let mut open: Vec<(u8, Value)> = intentions(root)
@@ -225,7 +226,7 @@ fn agenda<F: Fn(&str) -> String>(root: &Path, all: bool, cap: usize, me: &str, l
             let group = held["due"]
                 .as_str()
                 .map_or(1, |due| if due <= now.as_str() { 0 } else { 2 });
-            (group, held)
+            ([group, 3][usize::from(held["someday"].is_string())], held)
         })
         .filter(|pair| all || pair.0 < 2)
         .collect();
@@ -240,14 +241,20 @@ fn agenda<F: Fn(&str) -> String>(root: &Path, all: bool, cap: usize, me: &str, l
     let shown: String = open
         .into_iter()
         .take(cap)
-        .map(|(_, held)| {
+        .map(|(group, held)| {
+            let trigger = held["due"].as_str().map_or_else(
+                || format!("waiting: {}", text(&held["after"])),
+                str::to_owned,
+            );
+            let cued = held["due"].is_string() || held["after"].is_string();
             format!(
                 "  \u{b7} {} {} \u{2014} {}{}\n",
                 text(&held["id"]),
-                held["due"].as_str().map_or_else(
-                    || format!("waiting: {}", text(&held["after"])),
-                    str::to_owned
-                ),
+                match (group, cued) {
+                    (3, true) => format!("someday: {trigger}"),
+                    (3, false) => "someday".to_owned(),
+                    _ => trigger,
+                },
                 one_line(text(&held["body"]), 160),
                 held["about"].as_str().map_or_else(String::new, |about| {
                     format!(" ({})", label(&key(&project(Path::new(about)))))
@@ -3207,6 +3214,7 @@ fn main() -> ExitCode {
                     );
                     let ahead = match spoken.as_str() {
                         "" => return None,
+                        "someday" => return Some(("someday", today())),
                         "today" => Some(0),
                         "tomorrow" => Some(1),
                         _ => "sunday monday tuesday wednesday thursday friday saturday"
@@ -3242,7 +3250,7 @@ fn main() -> ExitCode {
                 if deferring && (when.is_none() || (given.is_none() && what.is_empty())) {
                     return Err((
                         2,
-                        "sandman defer: takes \"<what>\" first, or --id <id>, and --when today|tomorrow|<weekday>|YYYY-MM-DD|+<n>d|+<n>w|<event>".to_owned(),
+                        "sandman defer: takes \"<what>\" first, or --id <id>, and --when today|tomorrow|<weekday>|YYYY-MM-DD|+<n>d|+<n>w|someday|<event>".to_owned(),
                     ));
                 }
                 let hits: Vec<Value> = intentions(&root)
@@ -3273,24 +3281,30 @@ fn main() -> ExitCode {
                     |hit| text(&hit["id"]).to_owned(),
                 );
                 // the store's fields in their order: a push files it anew and reopens it, a close
-                // stamps it
+                // stamps it; `someday` parks one and keeps its due or after, any other when
+                // unparks it
                 let held = found.cloned().unwrap_or_else(
                     || json!({"about": regarding, "created": now, "session": pull}),
                 );
                 let mut fields = Vec::from(
                     [
-                        "due", "after", "created", "about", "session", "graduate", "artifact",
-                        "line", "state", "closed", "note",
+                        "due", "after", "someday", "created", "about", "session", "graduate",
+                        "artifact", "line", "state", "closed", "note",
                     ]
                     .map(|key| (key, text(&held[key]))),
                 );
                 let state = ["open", "done", "dropped"]
                     [usize::from(!deferring).saturating_add(usize::from(verb == "drop"))];
-                let other = ["due", "after"][usize::from(field == "due")];
+                let [first, second] = match field {
+                    "due" => ["after", "someday"],
+                    "after" => ["due", "someday"],
+                    _ => ["someday"; 2],
+                };
                 let closed = ["", now.as_str()][usize::from(!deferring)];
                 let changes = [
+                    (first, ""),
+                    (second, ""),
                     (field, value.as_str()),
-                    (other, ""),
                     ("state", state),
                     ("closed", closed),
                     ("note", noted.as_str()),
@@ -3298,7 +3312,7 @@ fn main() -> ExitCode {
                 amend(
                     &mut fields,
                     changes
-                        .get([0, 2][usize::from(!deferring)]..)
+                        .get([0, 3][usize::from(!deferring)]..)
                         .unwrap_or_default(),
                 );
                 let failed = |error: io::Error| (1, format!("sandman {verb}: {error}"));
@@ -3351,6 +3365,7 @@ fn main() -> ExitCode {
                 Ok(match (deferring, field) {
                     (false, _) => format!("{id} {state}{graduated}"),
                     (true, "due") => format!("{id} {value}"),
+                    (true, "someday") => format!("{id} someday"),
                     _ => format!("{id} waiting: {value}"),
                 })
             };
@@ -3633,11 +3648,11 @@ fn main() -> ExitCode {
             };
             let tools = json!([
                 {"description": "Defer work at once when the person puts it off (later, tomorrow, after X), in their words: it is surfaced to the session it comes due in, never started on its own. With `id`, push that one to a new when.",
-                 "inputSchema": {"properties": {"about": string("the repository path, when it is in one"), "id": string("an intention's id, to push it to a new when"), "session": sessioned, "what": string("the person's words"), "when": string("today, tomorrow, a weekday, YYYY-MM-DD, +3d, +2w, or the event's words: after grove ships")}, "required": ["what", "when"], "type": "object"},
+                 "inputSchema": {"properties": {"about": string("the repository path, when it is in one"), "id": string("an intention's id, to push it to a new when"), "session": sessioned, "what": string("the person's words"), "when": string("today, tomorrow, a weekday, YYYY-MM-DD, +3d, +2w, someday (parked: listed only with `all`, its date or event kept), or the event's words: after grove ships")}, "required": ["what", "when"], "type": "object"},
                  "name": "defer"},
                 closing("done", "once it is finished"),
                 closing("drop", "the person no longer wants"),
-                {"description": "List deferred work that is due, and every one waiting on an event; `all` adds the upcoming. Raise it with the person; never start it unasked.",
+                {"description": "List deferred work that is due, and every one waiting on an event; `all` adds the upcoming, then the parked. Raise it with the person; never start it unasked.",
                  "inputSchema": {"properties": {"all": {"description": "add the upcoming ones", "type": "boolean"}, "session": sessioned}, "required": [], "type": "object"},
                  "name": "due"},
                 {"description": "Pull memory from earlier sessions before work in a repository, before a choice the person may already have ruled on, and when a correction may already be recorded; not every turn. Each line is a pointer: read it with `show` before acting on it; a `~` marks one remembered but not yet consolidated.",
