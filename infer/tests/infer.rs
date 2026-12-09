@@ -24,7 +24,8 @@ mod tests {
     use std::os::unix::net::UnixStream;
     use std::path::Path;
     use std::process::{Child, ChildStdin, Command, ExitStatus, Stdio, id};
-    use std::sync::mpsc::{self, RecvTimeoutError};
+    use std::sync::mpsc::{self, RecvTimeoutError, Sender};
+    use std::thread::JoinHandle;
     use std::time::{Duration, Instant};
     use std::{env, iter, thread};
 
@@ -39,6 +40,8 @@ mod tests {
 
     /// A test's fallible outcome.
     type Outcome = Result<(), Box<dyn Error>>;
+    /// The thread reading a reply `held` back.
+    type Reader = JoinHandle<io::Result<Vec<u8>>>;
 
     /// A running `sandman-infer` and its stdin, held apart from the child (whose `wait` would close
     /// it, racing a signal's stop) as `serve` holds it; killed and reaped when it drops. The file
@@ -65,6 +68,35 @@ mod tests {
     /// `request` as one line to the daemon over `root`, its reply parsed.
     fn call(root: &str, request: &Value) -> Result<Value, Box<dyn Error>> {
         Ok(serde_json::from_str(&ask(root, &format!("{request}\n"))?)?)
+    }
+
+    /// The worker over `root` held mid-reply: an embed whose reply is far past a socket's buffer,
+    /// its first bytes come. The rest is taken 4 KiB every 250 ms (inside the daemon's 1 s write
+    /// deadline) until the sender drops, then at once, so no reader keeps a pace for the reply's
+    /// length; joined, the whole reply.
+    fn held(root: &str) -> Result<(Sender<()>, Reader), Box<dyn Error>> {
+        let texts: Vec<String> = (0u16..3000).map(|index| format!("text {index}")).collect();
+        // the line in one write from a send buffer that holds it whole, as `trickle`'s (a
+        // `writeln!` of a `Value` is a write per fragment, each a turn inside the 1 s line deadline)
+        let mut slow = UnixStream::connect(format!("{root}/run/infer.sock"))?;
+        SockRef::from(&slow).set_send_buffer_size(1 << 20)?;
+        slow.write_all(format!("{}\n", json!({"op": "embed", "texts": texts})).as_bytes())?;
+        let ((writing, begun), (hold, release)) = (mpsc::channel::<()>(), mpsc::channel::<()>());
+        // already in its read when the reply's first bytes come: one wake-up inside the deadline
+        let reader = thread::spawn(move || -> io::Result<Vec<u8>> {
+            let mut reply = Vec::new();
+            loop {
+                let _: usize = (&slow).take(4096).read_to_end(&mut reply)?;
+                writing.send(()).unwrap_or_default();
+                if release.recv_timeout(Duration::from_millis(250))
+                    != Err(RecvTimeoutError::Timeout)
+                {
+                    return slow.read_to_end(&mut reply).map(|_| reply);
+                }
+            }
+        });
+        begun.recv()?;
+        Ok((hold, reader))
     }
 
     /// `kill <signal> <pid>`: whether the signal was delivered.
@@ -567,10 +599,9 @@ mod tests {
         same(&stopped(daemon)?, "true Some(0)")
     }
 
-    /// The drain: SIGTERM while the worker is writing a reply its client reads slowly, 4 KB every
-    /// 50 ms (each read well inside the 1 s write timeout, the whole well past the stop); health
-    /// says `stopping`, a new op is refused `stopping`, the reply in hand is finished whole, an op
-    /// queued behind it is answered `stopping`, then exit 0.
+    /// The drain: SIGTERM while the worker is writing a reply its client holds back until the test
+    /// has seen `stopping`. Health says `stopping`, a new op is refused `stopping`, the reply in
+    /// hand is finished whole, an op queued behind it is answered `stopping`, then exit 0.
     #[test]
     fn drain() -> Outcome {
         let dir = root(
@@ -579,28 +610,10 @@ mod tests {
         )?;
         let (mut daemon, _) = start(&dir, &[])?;
         drop(settled(&mut daemon, &dir, 60)?);
-        let sock = format!("{dir}/run/infer.sock");
-        let texts: Vec<String> = (0u16..3000).map(|index| format!("text {index}")).collect();
-        // far past a socket's buffer: the worker blocks writing it until this end reads
-        let mut slow = UnixStream::connect(&sock)?;
-        writeln!(slow, "{}", json!({"op": "embed", "texts": texts}))?;
-        let mut head = [0u8; 1];
-        slow.read_exact(&mut head)?;
-        let reader = thread::spawn(move || -> io::Result<Vec<u8>> {
-            let (mut rest, mut chunk) = (vec![head[0]], [0u8; 4096]);
-            loop {
-                thread::sleep(Duration::from_millis(50));
-                match slow.read(&mut chunk)? {
-                    0 => return Ok(rest),
-                    size => rest.extend_from_slice(chunk.get(..size).unwrap_or_default()),
-                }
-            }
-        });
-        let mut queued = UnixStream::connect(&sock)?;
-        writeln!(
-            queued,
-            "{}",
-            json!({"op": "decide", "questions": {"0": {"type": "noul"}}, "state": "x"})
+        let (stopping, reader) = held(&dir)?;
+        let mut queued = UnixStream::connect(format!("{dir}/run/infer.sock"))?;
+        queued.write_all(
+            b"{\"op\":\"decide\",\"questions\":{\"0\":{\"type\":\"noul\"}},\"state\":\"x\"}\n",
         )?;
         // the accept loop is one thread: this answered, the decide before it is queued
         drop(call(&dir, &json!({"op": "health"}))?);
@@ -608,17 +621,18 @@ mod tests {
         until(10, || {
             call(&dir, &json!({"op": "health"})).is_ok_and(|reply| reply["state"] == "stopping")
         })?;
+        drop(stopping);
         let refused = call(&dir, &json!({"op": "embed", "texts": []}))?;
         let whole: Value =
             serde_json::from_slice(&reader.join().map_err(|_panic| "reader panicked")??)?;
         let mut answer = String::new();
         let _: usize = queued.read_to_string(&mut answer)?;
+        // a reply that is no embeddings shown as it came, so a failed op reads as its code
+        let embedded = whole["embeddings"]
+            .as_array()
+            .map_or_else(|| whole.to_string(), |list| list.len().to_string());
         same(
-            &format!(
-                "{refused} {} {answer}{:?}",
-                whole["embeddings"].as_array().map_or(0, Vec::len),
-                daemon.0.wait()?.code()
-            ),
+            &format!("{refused} {embedded} {answer}{:?}", daemon.0.wait()?.code()),
             "{\"code\":\"stopping\",\"ok\":false} 3000 {\"code\":\"stopping\",\"ok\":false}\nSome(0)",
         )?;
         same(
@@ -628,7 +642,7 @@ mod tests {
     }
 
     /// No dead work in the line (2026-12-16: seeds that had timed out were still decided, one
-    /// after another, ahead of live requests): behind a reply its client reads slowly, with
+    /// after another, ahead of live requests): behind a reply its client holds back, with
     /// `$SANDMAN_INFER_QUEUE` 1, an op whose caller waits 1 ms is queued and one more is refused
     /// `busy` at once; the worker then answers the queued one `expired`, never started.
     #[test]
@@ -639,21 +653,7 @@ mod tests {
         )?;
         let (mut daemon, _) = start(&dir, &[("SANDMAN_INFER_QUEUE", "1")])?;
         drop(settled(&mut daemon, &dir, 60)?);
-        let sock = format!("{dir}/run/infer.sock");
-        let texts: Vec<String> = (0u16..3000).map(|index| format!("text {index}")).collect();
-        // far past a socket's buffer: the worker blocks writing it until this end reads
-        let mut slow = UnixStream::connect(&sock)?;
-        writeln!(slow, "{}", json!({"op": "embed", "texts": texts}))?;
-        let mut head = [0u8; 1];
-        slow.read_exact(&mut head)?;
-        // 4 KB every 50 ms: each read well inside the 1 s write timeout, the whole well past the rest
-        let reader = thread::spawn(move || -> io::Result<()> {
-            let mut chunk = [0u8; 4096];
-            while slow.read(&mut chunk)? > 0 {
-                thread::sleep(Duration::from_millis(50));
-            }
-            Ok(())
-        });
+        let (refused, reader) = held(&dir)?;
         let decide = |within: Option<u8>| {
             let mut request =
                 json!({"op": "decide", "questions": {"0": {"type": "noul"}}, "state": "x"});
@@ -662,11 +662,12 @@ mod tests {
             }
             request
         };
-        let mut gone = UnixStream::connect(&sock)?;
-        writeln!(gone, "{}", decide(Some(1)))?;
+        let mut gone = UnixStream::connect(format!("{dir}/run/infer.sock"))?;
+        gone.write_all(format!("{}\n", decide(Some(1))).as_bytes())?;
         // the accept loop is one thread: this answered, the decide before it is queued
         let busy = call(&dir, &decide(None))?;
-        reader.join().map_err(|_panic| "reader panicked")??;
+        drop(refused);
+        drop(reader.join().map_err(|_panic| "reader panicked")??);
         let mut expired = String::new();
         let _: usize = gone.read_to_string(&mut expired)?;
         same(
@@ -683,7 +684,8 @@ mod tests {
         let dir = root("orphan", &[(EMBEDDER, "embed.gguf")])?;
         let (mut daemon, _) = start(&dir, &[])?;
         drop(daemon.1.take());
-        same(&format!("{:?}", daemon.0.wait()?.code()), "Some(0)")?;
+        // the status, not its code: a daemon a signal killed says which
+        same(&daemon.0.wait()?.to_string(), "exit status: 0")?;
         same(
             log(&dir, "infer.log")?.last().map_or("", String::as_str),
             r#"{"at":"A","event":"exit","reason":"stdin closed"}"#,
@@ -800,7 +802,8 @@ mod tests {
     /// Metal's shader cache on disk (`$DARWIN_USER_CACHE_DIR/com.apple.metal`) is one for every
     /// process of the user's, and daemons booting at once race for its files: one invalidates a
     /// file another has mapped, which dies of SIGBUS mid-boot, its socket left behind (`ops`'s
-    /// boot wait polled that corpse to its deadline, 2026-12-11). So a daemon boots alone, the
+    /// boot wait polled that corpse to its deadline, 2026-12-11; `orphan`'s, whose whole life is its
+    /// boot, exited by it, 1 run in 480 with no lock shared). So a daemon boots alone, the
     /// boot lock held from its start until it has settled, and one that dies booting fails the
     /// wait at once by its signal: here a decider that never loads (a FIFO) holds the boot.
     #[test]

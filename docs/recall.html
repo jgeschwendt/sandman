@@ -839,7 +839,8 @@ anything else  → {"code","ok":false,"reason"?}</pre>
       shaped as above, the reason naming the shape), <code>too_long</code> (the prompt over 4,096 tokens with no
       state at all, the reason <code>&lt;n&gt; tokens without the state, over 4096</code>),
       <code>no_model</code> (the op's model failed to load, the reason its cause),
-      <code>failed</code> (llama.cpp failed mid-op, the reason its error), <code>unknown_op</code>,
+      <code>failed</code> (llama.cpp failed mid-op, and again on a context built in its place, the reason the second
+      error; the next request starts on another), <code>unknown_op</code>,
       <code>booting</code> (a model op before the load is done: retry later), <code>busy</code> (the worker's line
       is full), <code>expired</code> (its caller stopped waiting before its turn) and <code>stopping</code>.</li>
     <li><strong>readiness</strong> — <code>{"op":"health"}</code> answers at once, even while booting, with
