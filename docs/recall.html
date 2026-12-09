@@ -326,7 +326,7 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
     </tbody>
   </table>
 </div>
-  <p>One line per item plus a verb to read one in full, the house rule. A read through <code class="code">show</code>
+  <p>The house rule. A read through <code class="code">show</code>
     writes a ledger line, so line-then-read is also the use signal <a class="link" href="#record">record</a> needs; a
     body sent whole leaves no trace of whether it helped.</p>
 </section>
@@ -351,8 +351,7 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
     <code class="code">.92</code>; the lexical cut shows BM25 over the top one. Then the characters: 9,000 for the seed,
     4,000 for a pull, under the 10,000 session-start cap; a cue with no ask gets nothing. A line past the budget is
     cut, and every one after it, at no cost to the budget, and the header says so:
-    <code class="code">· &lt;n&gt; cut for budget</code>. In the seed the ranked lines are budgeted ahead of the
-    <a class="link" href="#always">always-set</a>.</p>
+    <code class="code">· &lt;n&gt; cut for budget</code>.</p>
   <p class="docs-note"><code class="code">$SANDMAN_RECALL_CAP</code>, <code class="code">$SANDMAN_FLOOR</code>,
     <code class="code">--budget</code> and <code class="code">$SANDMAN_SEED_BUDGET</code> move them.</p>
 </section>
@@ -361,15 +360,15 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
   <header class="decision-head">
     <h2 class="h2">When does it run?</h2><span class="badge badge-ok">settled</span>
   </header>
-  <p>Whenever the agent needs it: recall is the agent's tool, pulled throughout a session with its own cue — what it
+  <p>Whenever the agent needs it, with its own cue — what it
     is about to do, the repository it is entering, the decision it is about to make — through the CLI or the same verbs as MCP
     tools. Nothing in the mod calls a model per prompt.</p>
   <p>The session's start is a seed, the one verb the mod runs there, at the first prompt with an ask: ① the start
     mark, first and whatever follows, an interactive session's only (a headless <code class="code">claude -p</code>
     run, a routine, gets the seed's text and its recall line, never a mark, so nothing takes or encodes it);
-    ② short instructions saying memory exists and when and how to pull it (<a class="link" href="#seed">the
+    ② short instructions, with the session id, saying memory exists and when and how to pull it (<a class="link" href="#seed">the
     sample</a>); the alarm when recall has gone silent; what is <a class="link" href="intentions.html#seed">due</a>;
-    ③ the always-set; ④ memories for the first prompt, only when the gate finds a real ask.</p>
+    ③ the always-set; ④ memories for the first prompt, only when the gate finds a real ask; the footer.</p>
   <ul class="stack claims" role="list">
     <li>After <code class="code">/clear</code> the session has a new id, and the seed runs again for it.</li>
     <li>A silent failure surfaces within a day: when the machine's asking seeds of the last 24 hours
@@ -386,8 +385,7 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
   </header>
   <p>At most 4 s for the whole pass, every embedding and every scorer tried (<code class="code">$SANDMAN_SEED_MS</code>),
     inside the mod's 5 s; a pull has <code class="code">$SANDMAN_RECALL_MS</code>, 10 s. The seed never fails the prompt: past the bound it
-    prints what the stages that answered allow, exits 0 and records why. ① is written before any of it, so nothing
-    loses the start mark.</p>
+    prints what the stages that answered allow, exits 0 and records why.</p>
 </section>
 
 <section class="docs-section" id="fallback">
@@ -415,9 +413,8 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
     <h2 class="h2">Hosted or local?</h2><span class="badge badge-ok">settled</span>
   </header>
   <p>Local: both models run on the machine, and nothing leaves it unless hosted Jev is in the scorer order and
-    reached, which in the default order needs pplx to fail first. Then the cue and ten names, descriptions and repository
-    labels go to <code class="code">api.typesafe.ai</code>; bodies never do. The home and grove-root
-    <code class="code">user</code> memories and pinned ones are never candidates: they ride the seed unscored.</p>
+    reached, which in the default order needs pplx to fail first. Then the cue and fifteen names, descriptions and repository
+    labels go to <code class="code">api.typesafe.ai</code>; bodies never do, nor <a class="link" href="#always">the always-set</a>, never a candidate.</p>
 </section>
 
 <section class="docs-section" id="record">
@@ -441,7 +438,7 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
     <li><strong>decision</strong> — <code class="code">shortlist</code>: the fifteen the pass decided among, in the cut's order, each with its BM25, cosine and fused rank, the scorer's <code class="code">noul</code> (null on the hybrid and lexical cuts) and <code class="code">out</code>, why it was not sent: <code class="code">floor</code> (under the keep rule), <code class="code">low</code> (its noul under <a class="link" href="#chosen">the floor</a>), <code class="code">seen</code> (sent earlier in the session), <code class="code">budget</code> or <code class="code">cap</code>; null when sent.</li>
     <li><strong>use</strong> — a <code class="code">show</code> line of a sent memory in the same session.</li>
     <li><strong>pin, mute</strong> — from the pane: the memory's <code class="code">recall:</code> field and a ledger line <span class="badge">next</span>.</li>
-    <li><strong><a class="link" href="index.html#reflect">reflect</a></strong> reads memories sent three times or more and never read as evidence that their names and descriptions miss when they apply, and may rewrite encode's and consolidate's guidance for it, and the selection question when the recall evaluation scores the rewrite no worse.</li>
+    <li><strong><a class="link" href="index.html#reflect">reflect</a></strong> reads memories sent three times or more and never read as evidence that their names and descriptions miss when they apply.</li>
   </ul>
 </section>
 
@@ -453,9 +450,7 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
       contracts are in AGENTS.md.</p>
   </header>
   <ul class="stack claims" role="list">
-    <li><strong><code class="code">sandman recall &lt; {"session","prompt"?,"cue"?,…}</code></strong> — the seed, once at the first prompt, ranking on <a class="link" href="#cue"><code class="code">cue</code></a> when its caller names one: ① the start mark, first and
-      whatever follows, only when <code class="code">interactive</code> is true; then, within 9,000 characters, the instructions with the session id, the <a class="link" href="#when">alarm</a> when recall has gone silent, the <a class="link" href="intentions.html#seed">due block</a>, the always-set, the
-      prompt's ranked lines when the gate finds an ask, and the footer, the ranked lines budgeted ahead of the always-set; past 4 s, what the stages that answered allow.
+    <li><strong><code class="code">sandman recall &lt; {"session","prompt"?,"cue"?,…}</code></strong> — <a class="link" href="#when">the seed</a>, ranking on <a class="link" href="#cue"><code class="code">cue</code></a> when its caller names one; the start mark only when <code class="code">interactive</code> is true.
       <code class="code">CLAUDE_MEMORY_PIPELINE=1</code>: that mark only. Bad stdin: exit 2, nothing written.</li>
     <li><strong><code class="code">sandman recall --cue "…" [--about &lt;path&gt;] [--session &lt;uuid&gt;] [--budget &lt;chars&gt;]</code></strong>
       — the pull: <a class="link" href="#proposed">the flow</a>, the models over <a class="link" href="#infer">the
@@ -565,8 +560,7 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
   <header>
     <h2 class="h2">What must be running</h2>
   </header>
-  <p><code class="code">sandman-infer</code>, the daemon's child (<code class="code">serve</code> starts it beside
-    itself and restarts it when it exits), runs both models in process over llama.cpp (Metal on macOS, the CPU on
+  <p><code class="code">sandman-infer</code>, <a class="link" href="index.html#serve">the daemon's child</a>, runs both models in process over llama.cpp (Metal on macOS, the CPU on
     Linux) and answers on <a class="link" href="#infer">the infer socket</a>:
     <code class="code">qwen3-embedding-0.6b-q8_0.gguf</code> (639 MB) and
     <code class="code">decider-flash-v1.2-q8_0.gguf</code>, the pplx System One decision model (5.2 GB), both in
@@ -574,8 +568,7 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
     <code class="code">sandman setup</code> creates and names the sources for; both loaded at start. It reports
     <code class="code">booting</code> until they are, and recall falls back meanwhile and says so
     (<code class="code">embed: booting</code>). Without the child, recall loses its cosine rank and the pplx scorer
-    and says so: Jev still decides over the BM25 order, and only with no scorer answering does it answer from BM25
-    alone; without the cache, a pull embeds 8 and the tick fills the rest.</p>
+    and says so (<a class="link" href="#risks">risks</a>).</p>
 </section>
 
 <section class="docs-section" id="infer">
@@ -583,8 +576,7 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
     <h2 class="h2">The infer socket</h2>
   </header>
   <p>One JSON request line, one JSON reply line, a connection each, on
-    <code class="code">&lt;root&gt;/run/infer.sock</code> (<code class="code">&lt;root&gt;</code> is
-    <code class="code">$SANDMAN_ROOT</code>, else <code class="code">~/.sandman</code>). A client has 1 s from its accept to send the
+    <code class="code">&lt;root&gt;/run/infer.sock</code> (<a class="link" href="index.html#root">the root</a>). A client has 1 s from its accept to send the
     whole line (at most 1 MiB), and 1 s to take the reply.</p>
   <pre class="snippet">{"op":"decide","questions":{"&lt;id&gt;":{"instructions"?:"&lt;text&gt;","type":"noul"}},"state":"&lt;text&gt;"}
   → {"answers":{"&lt;id&gt;":{"noul":&lt;0..1&gt;,"type":"noul"}},"ok":true,"usage":{"input_tokens":n},"version":"&lt;build&gt;"}
