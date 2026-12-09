@@ -11,6 +11,10 @@
 #[path = "../../src/utc.rs"]
 mod utc;
 
+// the suite's dependency, unused by the binary's own test build
+#[cfg(test)]
+use socket2 as _;
+
 use llama_cpp_2::context::params::{LlamaContextParams, LlamaPoolingType};
 use llama_cpp_2::llama_backend::LlamaBackend;
 use llama_cpp_2::llama_batch::LlamaBatch;
