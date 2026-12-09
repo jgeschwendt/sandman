@@ -8,12 +8,21 @@ cmake = "4.5.0"
 hk = "2.5.0"
 rust = "1.94.0"
 
-# every run is one floodgate trace: `check` wraps `check:steps`, and each step is a span
-# (.mise/tasks/span): `mise run span -- <name> -- <cmd…>`, plain when floodgate is not installed
+# every run is one floodgate (OpenTelemetry) trace: `check` wraps `check:steps`, and each step is a
+# span nested under it (.mise/tasks/span): `mise run span -- <name> [--attr k=v]… -- <cmd…>`, plain
+# when floodgate is not on PATH, so floodgate's page shows which steps cost the time and CPU. A new
+# step goes in `check:steps` wrapped the same way: a bare step is time no span explains.
 [tasks.check]
 description = "the gate hk's pre-push runs over the workspace: fmt, clippy, 100 % line coverage, the stele graph"
 run = "mise run span -- check -- mise run check:steps"
 
+# LLAMA_LIB_PROFILE=Release (llama-cpp-sys-2's own hook), here and in `cover`: llama.cpp builds
+# without debug info, which would embed the build directory's absolute path in every object and keep
+# mbx from sharing them between checkouts. What remains uncached is mbx's: the ggml-cpu and
+# ggml-metal compilations carry -F<SDK>/System/Library/Frameworks, a flag its C adapter does not
+# model, and the build script is keyed by its per-checkout OUT_DIR. GGML_ACCELERATE=OFF would drop
+# the flag from ggml-cpu but hangs the sandman-infer `ops` test, so it stays on
+# ⁅unverified 2026-12-08 · needs a llama.cpp rebuild to probe⁆.
 [tasks."check:steps"]
 description = "the steps of check, one span each"
 env = { LLAMA_LIB_PROFILE = "Release" }

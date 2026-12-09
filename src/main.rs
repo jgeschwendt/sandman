@@ -834,7 +834,7 @@ fn end(
     record(root, &mut line).map(|()| line)
 }
 
-/// An episode's digest from its end line and the ledger's `lines` (AGENTS.md `### encode`), cut to
+/// An episode's digest from its end line and the ledger's `lines` (docs/index.html#encode), cut to
 /// `budget` bytes, the directory it ran in, and the notes its `# recalled` lists.
 fn episode(
     root: &Path,
@@ -1230,7 +1230,7 @@ fn key(path: &Path) -> String {
 
 /// The grove root (`$SANDMAN_GROVE`, else `<home>/.grove/code`), its owner and repository dirs as
 /// `(bank key, label)`, longest key first, and a bank's label over them, so a worktree's bank folds
-/// into its repository's (AGENTS.md `### sandman recall`).
+/// into its repository's (docs/recall.html#label).
 fn labels(home: &Path, claude: &Path) -> (PathBuf, Vec<(String, String)>, impl Fn(&str) -> String) {
     let grove =
         env::var_os("SANDMAN_GROVE").map_or_else(|| home.join(".grove/code"), PathBuf::from);
@@ -1349,7 +1349,7 @@ fn lineage<'note, I: IntoIterator<Item = &'note Value>>(notes: I) -> BTreeSet<&'
 /// `questions` (keyed by rank, the keys sorting in rank order) and `state` to each of
 /// `$SANDMAN_SCORERS` until one answers a noul per key, `pplx` on `sandman-infer`'s socket, Jev by
 /// curl, skipped while `<root>/jev-down.json` holds it down: the scorer, its nouls in the keys'
-/// order, its input tokens and, for `pplx`, the reply's `version`; and each failure, `(scorer, cause)` (AGENTS.md `### sandman recall`).
+/// order, its input tokens and, for `pplx`, the reply's `version`; and each failure, `(scorer, cause)` (docs/recall.html#fallback).
 fn decide(
     root: &Path,
     home: &Path,
@@ -2470,7 +2470,7 @@ fn sorted(mut rows: Vec<Value>, key: &str) -> Vec<Value> {
     rows
 }
 
-/// Consolidate's input for `bank` (AGENTS.md `### consolidate`): the traces whole, the memories
+/// Consolidate's input for `bank` (docs/index.html#consolidate): the traces whole, the memories
 /// whole while their bytes fit `allowance`, the rest listed, then each of `more` that has items;
 /// and the whole ones.
 fn stack<'note>(
@@ -2892,7 +2892,7 @@ fn main() -> ExitCode {
             }
         }
         "check" => {
-            // `--fix` first repairs what is mechanical (AGENTS.md `### sandman check`), each note by
+            // `--fix` first repairs what is mechanical (docs/index.html#cycle-check), each note by
             // temp + rename, then says so in the ledger: an empty or `-` `from:` or `sessions:`
             // dropped, else its words sorted and once; an `origin:` none of `ORIGINS` dropped; a
             // minted `id:` first for a note without a valid one of its own (an earlier note's is

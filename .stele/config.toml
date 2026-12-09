@@ -5,9 +5,7 @@
 [exhaustiveness]
 exclude = [".github", ".mise", "docs", "infer", "src", "target", "tests"]
 
-# The root AGENTS.md is the contract for every verb (Contracts), loaded whole: 24,213 cl100k tokens
-# and 83.7 KiB (measured 2026-11-28 · stele check), far past the 2,000-token and 32 KiB defaults.
-# The ceilings sit just over that; a split into nested nodes is the way back under them.
+# The root AGENTS.md's Map routes every file of a one-node repo, so the always-loaded set renders
+# 2,727 cl100k tokens ⁅measured 2026-12-09 · stele check⁆, past the 2,000-token default.
 [budget]
-claude_root = 25000
-codex_cap = 90000
+claude_root = 3000

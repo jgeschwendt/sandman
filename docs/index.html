@@ -6,6 +6,7 @@
 <title>sandman — design</title>
 <link rel="stylesheet" href="https://gigantic.dev/ui/ui.css" />
 <link rel="stylesheet" href="https://gigantic.dev/ui/docs.css" />
+<script src="https://gigantic.dev/ui/theme.js"></script>
 <link rel="stylesheet" href="charts/chart.css" />
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script type="module" src="charts/flow.js"></script>
@@ -28,9 +29,7 @@
 <body data-page="sandman">
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
 <!-- Phosphor Icons (regular), MIT (c) 2023 Phosphor Icons — via jgeschwendt/ui icons/ -->
-<symbol id="ph-circle-half" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm8,16.37a86.4,86.4,0,0,1,16,3V212.67a86.4,86.4,0,0,1-16,3Zm32,9.26a87.81,87.81,0,0,1,16,10.54V195.83a87.81,87.81,0,0,1-16,10.54ZM40,128a88.11,88.11,0,0,1,80-87.63V215.63A88.11,88.11,0,0,1,40,128Zm160,50.54V77.46a87.82,87.82,0,0,1,0,101.08Z"/></symbol>
 <symbol id="ph-moon" viewBox="0 0 256 256" fill="currentColor"><path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"/></symbol>
-<symbol id="ph-sun" viewBox="0 0 256 256" fill="currentColor"><path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/></symbol>
 </svg>
 <header class="appbar">
   <h1 class="appbar-title">
@@ -38,17 +37,6 @@
     sandman <small>· design</small>
   </h1>
   <span class="spacer"></span>
-  <div class="segmented" role="group" aria-label="theme">
-    <button type="button" data-theme-set="light" aria-pressed="false" title="light">
-      <svg class="icon icon-sm" aria-hidden="true"><use href="#ph-sun" /></svg>light
-    </button>
-    <button type="button" data-theme-set="auto" aria-pressed="true" title="follow the system">
-      <svg class="icon icon-sm" aria-hidden="true"><use href="#ph-circle-half" /></svg>auto
-    </button>
-    <button type="button" data-theme-set="dark" aria-pressed="false" title="dark">
-      <svg class="icon icon-sm" aria-hidden="true"><use href="#ph-moon" /></svg>dark
-    </button>
-  </div>
 </header>
 
 
@@ -56,19 +44,19 @@
 
 <header class="stack">
   <p class="eyebrow">memory for agentic sessions</p>
-  <p class="lead docs-lead"><code class="code">sandman</code> carries <code class="code">mark</code>, <code class="code">take</code>, <code class="code">chart</code>,
-    <a class="link" href="#cycle-check"><code class="code">check</code></a>, <a class="link" href="#forget"><code class="code">forget</code></a>,
-    the agent's <a class="link" href="recall.html"><code class="code">recall</code>, <code class="code">show</code> and <code class="code">remember</code></a>
-    (also over <code class="code">mcp</code>), <a class="link" href="#cycle-rethink"><code class="code">rethink</code></a>,
-    its <a class="link" href="intentions.html"><code class="code">defer</code>, <code class="code">due</code>, <code class="code">done</code> and <code class="code">drop</code></a>,
-    and the daemon, <code class="code">serve</code>, whose tick ends sessions that never ended, settles held takes, releases unheld transcripts,
+  <p class="lead docs-lead"><code>sandman</code> carries <code>mark</code>, <code>take</code>, <code>chart</code>,
+    <a class="link" href="#cycle-check"><code>check</code></a>, <a class="link" href="#forget"><code>forget</code></a>,
+    the agent's <a class="link" href="recall.html"><code>recall</code>, <code>show</code> and <code>remember</code></a>
+    (also over <code>mcp</code>), <a class="link" href="#cycle-rethink"><code>rethink</code></a>,
+    its <a class="link" href="intentions.html"><code>defer</code>, <code>due</code>, <code>done</code> and <code>drop</code></a>,
+    and the daemon, <code>serve</code>, whose tick ends sessions that never ended, settles held takes, releases unheld transcripts,
     <a class="link" href="#encode">encodes</a> episodes, <a class="link" href="#consolidate">consolidates</a> banks and
     <a class="link" href="knowledge.html">topics</a> and <a class="link" href="#reflect">reviews</a> its own guidance weekly;
-    <code class="code">status</code>, <code class="code">setup</code>, <code class="code">upgrade</code> and <code class="code">version</code> run it.
+    <code>status</code>, <code>setup</code>, <code>upgrade</code> and <code>version</code> run it.
     A fast store captures each session as an episode, a slow one absorbs episodes through replay, and the
     <a class="link" href="#cycle">memory cycle</a> decides what holds, what ends and when a transcript goes. It runs
-    unattended: every change is a ledger line, a note's earlier body kept in <code class="code">.pruned/</code>;
-    <code class="code">forget</code> and <a class="link" href="#cycle-release">release</a> alone delete for good.</p>
+    unattended: every change is a ledger line, a note's earlier body kept in <code>.pruned/</code>;
+    <code>forget</code> and <a class="link" href="#cycle-release">release</a> alone delete for good.</p>
   <nav class="row docs-toc" aria-label="sections">
     <a class="pill" href="#root">root</a>
     <a class="pill" href="#mark">mark</a>
@@ -80,7 +68,6 @@
     <a class="pill" href="#consolidate">consolidate</a>
     <a class="pill" href="#reflect">reflect</a>
     <a class="pill" href="#cycle">cycle</a>
-    <a class="pill" href="#gate-spans">gate spans</a>
     <a class="pill" href="#next">next</a>
     <a class="pill" href="recall.html">recall ↗</a>
     <a class="pill" href="knowledge.html">knowledge ↗</a>
@@ -91,12 +78,14 @@
 <section class="docs-section" id="root" data-component="root">
   <header>
     <h2 class="h2">Data root</h2>
-    <p class="docs-note"><code class="code">$SANDMAN_ROOT</code>, else
-      <code class="code">$HOME/.sandman</code>.</p>
+    <p class="docs-note"><code>$SANDMAN_ROOT</code>, else
+      <code>$HOME/.sandman</code>. <code>sandman</code> with no verb or an unknown one prints its
+      twelve-line usage on stderr, exit 2; what every verb shares (<code>--session</code>, the name a printed command
+      carries) is with <a class="link" href="recall.html#tool">the tools</a>.</p>
   </header>
   <figure class="figure">
     <div class="chart" id="flow"><noscript><p class="docs-note">The data flow needs JavaScript; its data is <a class="link" href="data/flow.json">docs/data/flow.json</a>.</p></noscript></div>
-    <figcaption>The data flow, ①–④ a session's and ⑤ the weekly review, down the left edge: the verb each moment runs, what it writes under the root (<a href="data/flow.json">docs/data/flow.json</a>), and what <code class="code">chart</code> reads back. A dashed verb is not built yet: <a class="link" href="#mark"><code class="code">mark</code></a>'s line per tool call and typed prompt.</figcaption>
+    <figcaption>The data flow, ①–④ a session's and ⑤ the weekly review, down the left edge: the verb each moment runs, what it writes under the root (<a href="data/flow.json">docs/data/flow.json</a>), and what <code>chart</code> reads back. A dashed verb is not built yet: <a class="link" href="#mark"><code>mark</code></a>'s line per tool call and typed prompt.</figcaption>
   </figure>
   <div class="table-wrap">
   <table data-table>
@@ -104,20 +93,20 @@
       <tr><th>path</th><th>holds</th></tr>
     </thead>
     <tbody>
-      <tr><td><code class="code">.archive/claude/&lt;yyyy&gt;/&lt;mm&gt;/&lt;dd&gt;/&lt;HHMMSS&gt;-…-&lt;session&gt;.jsonl</code></td><td>archived transcripts, until <a class="link" href="#cycle-release">release</a> deletes one no note holds</td></tr>
-      <tr><td><code class="code">.pruned/&lt;yyyy&gt;/&lt;mm&gt;/&lt;dd&gt;/&lt;HHMMSS&gt;-&lt;bank&gt;-&lt;file&gt;</code></td><td>what <a class="link" href="#consolidate">consolidate</a>, decay and a graduation moved aside: consumed traces, merged and pruned memories as they stood, each reply; swept to <a class="link" href="#cycle-rewrite">depth 1</a> by release, erased by <a class="link" href="#forget">forget</a></td></tr>
-      <tr><td><code class="code">embeddings.jsonl</code></td><td><a class="link" href="recall.html#candidates">recall</a>'s embedding cache: <code class="code">{"h","path","v"}</code> a line, <code class="code">h</code> the SHA-256 of the model, 1024 and the text, the last line per hash winning; appended by recall and the tick's <a class="link" href="#serve">embed</a>; derived, so a synced root ignores it</td></tr>
-      <tr><td><code class="code">eval/recall.jsonl</code></td><td><a class="link" href="#cycle-rethink">rethink</a>'s labelled (cue, note) examples, one per judged send, the recall evaluation's growing set</td></tr>
-      <tr><td><code class="code">intentions/&lt;id&gt;.md</code></td><td><a class="link" href="intentions.html">intentions</a>, work the person deferred: one <a class="link" href="intentions.html#store">file</a> each; written by <code class="code">defer</code>, <code class="code">done</code>, <code class="code">drop</code> and the weekly review's <a class="link" href="#cycle-graduate">proposals</a></td></tr>
-      <tr><td><code class="code">knowledge/&lt;topic&gt;/&lt;file&gt;.md</code></td><td>the <a class="link" href="knowledge.html">knowledge store</a>: knowledge pages and playbooks filed by topic, each revised in place; a memory file's format, <code class="code">type</code> <code class="code">knowledge</code> or <code class="code">playbook</code></td></tr>
-      <tr><td><code class="code">ledger/&lt;yyyy&gt;/&lt;mm&gt;/&lt;dd&gt;.jsonl</code></td><td>every mod event, one per line, by UTC day: <code class="code">start</code>, <code class="code">end</code>, <code class="code">guard</code> (a denied tool call); the agent's <code class="code">recall</code>, <code class="code">show</code>, <code class="code">remember</code>, <code class="code">defer</code>, <code class="code">push</code>, <code class="code">done</code>, <code class="code">drop</code> and <code class="code">rethink</code>; the daemon's <code class="code">encode</code>, <code class="code">consolidate</code> and <code class="code">reflect</code>; the <a class="link" href="#cycle">cycle</a>'s <code class="code">rewrite</code> (a <code class="code">release</code> among them) and <code class="code">check</code></td></tr>
-      <tr><td><code class="code">memories/.recent/&lt;session&gt;.json</code></td><td>an archived session's short-term pointer: <code class="code">title</code>, <code class="code">cwd</code>, <code class="code">highlights</code>, <code class="code">dreamed</code> once dreamed</td></tr>
-      <tr><td><code class="code">memories/&lt;bank&gt;/&lt;file&gt;.md</code></td><td>the banks, the long-term store's memories, filed by repository: memory files; flat <code class="code">key: value</code> frontmatter between <code class="code">---</code> fences</td></tr>
-      <tr><td><code class="code">prompts/&lt;job&gt;.md</code></td><td>a model job's guidance (<code class="code">encode</code>, <code class="code">consolidate</code>, <code class="code">reflect</code>, <code class="code">judge</code>) and recall's selection question (<code class="code">question</code>), read when present; written only by <a class="link" href="#reflect">reflect</a>, every version it replaced under <code class="code">.history/&lt;yyyy&gt;/&lt;mm&gt;/&lt;dd&gt;/&lt;HHMMSS&gt;-&lt;job&gt;.md</code></td></tr>
-      <tr><td><code class="code">models/</code></td><td><code class="code">sandman-infer</code>'s two GGUF files (<a class="link" href="recall.html#needs">recall's needs</a>), named by <code class="code">setup</code>, never fetched</td></tr>
-      <tr><td><code class="code">run/</code></td><td>the daemons', mode 0700: <code class="code">serve.lock</code>, <code class="code">serve.pid</code>, <code class="code">serve.sock</code>, <code class="code">serve.log</code> and <code class="code">serve.log.1</code>; <code class="code">infer.lock</code>, <code class="code">infer.sock</code>, <code class="code">infer.log</code>; each model run's <code class="code">&lt;job&gt;.in</code>, <code class="code">.out</code>, <code class="code">.err</code>. <code class="code">serve.err</code>, beside it, takes launchd's stderr</td></tr>
-      <tr><td><code class="code">traces/&lt;bank&gt;/&lt;file&gt;.md</code></td><td>traces, newly encoded or remembered memories awaiting consolidation, one dir per bank; a topic's knowledge and playbook traces under <code class="code">@&lt;topic&gt;</code>, a name no bank key can take</td></tr>
-      <tr><td><code class="code">machine</code></td><td>this machine's id: one line, 32 lowercase hex from <code class="code">/dev/urandom</code>, minted on first use; <code class="code">$SANDMAN_MACHINE</code> overrides it</td></tr>
+      <tr><td><code>.archive/claude/&lt;yyyy&gt;/&lt;mm&gt;/&lt;dd&gt;/&lt;HHMMSS&gt;-…-&lt;session&gt;.jsonl</code></td><td>archived transcripts, until <a class="link" href="#cycle-release">release</a> deletes one no note holds</td></tr>
+      <tr><td><code>.pruned/&lt;yyyy&gt;/&lt;mm&gt;/&lt;dd&gt;/&lt;HHMMSS&gt;-&lt;bank&gt;-&lt;file&gt;</code></td><td>what <a class="link" href="#consolidate">consolidate</a>, decay and a graduation moved aside: consumed traces, merged and pruned memories as they stood, each reply; swept to <a class="link" href="#cycle-rewrite">depth 1</a> by release, erased by <a class="link" href="#forget">forget</a></td></tr>
+      <tr><td><code>embeddings.jsonl</code></td><td><a class="link" href="recall.html#candidates">recall</a>'s embedding cache: <code>{"h","path","v"}</code> a line, <code>h</code> the SHA-256 of the model, 1024 and the text, the last line per hash winning; appended by recall and the tick's <a class="link" href="#serve">embed</a>; derived, so a synced root ignores it</td></tr>
+      <tr><td><code>eval/recall.jsonl</code></td><td><a class="link" href="#cycle-rethink">rethink</a>'s labelled (cue, note) examples, one per judged send, the recall evaluation's growing set</td></tr>
+      <tr><td><code>intentions/&lt;id&gt;.md</code></td><td><a class="link" href="intentions.html">intentions</a>, work the person deferred: one <a class="link" href="intentions.html#store">file</a> each; written by <code>defer</code>, <code>done</code>, <code>drop</code> and the weekly review's <a class="link" href="#cycle-graduate">proposals</a></td></tr>
+      <tr><td><code>knowledge/&lt;topic&gt;/&lt;file&gt;.md</code></td><td>the <a class="link" href="knowledge.html">knowledge store</a>: knowledge pages and playbooks filed by topic, each revised in place; a memory file's format, <code>type</code> <code>knowledge</code> or <code>playbook</code></td></tr>
+      <tr><td><code>ledger/&lt;yyyy&gt;/&lt;mm&gt;/&lt;dd&gt;.jsonl</code></td><td>every mod event, one per line, by UTC day: <code>start</code>, <code>end</code>, <code>guard</code> (a denied tool call); the agent's <code>recall</code>, <code>show</code>, <code>remember</code>, <code>defer</code>, <code>push</code>, <code>done</code>, <code>drop</code> and <code>rethink</code>; the daemon's <code>encode</code>, <code>consolidate</code> and <code>reflect</code>; the <a class="link" href="#cycle">cycle</a>'s <code>rewrite</code> (a <code>release</code> among them) and <code>check</code></td></tr>
+      <tr><td><code>memories/.recent/&lt;session&gt;.json</code></td><td>an archived session's short-term pointer: <code>title</code>, <code>cwd</code>, <code>highlights</code>, <code>dreamed</code> once dreamed</td></tr>
+      <tr><td><code>memories/&lt;bank&gt;/&lt;file&gt;.md</code></td><td>the banks, the long-term store's memories, filed by repository: memory files; flat <code>key: value</code> frontmatter between <code>---</code> fences</td></tr>
+      <tr><td><code>prompts/&lt;job&gt;.md</code></td><td>a model job's guidance (<code>encode</code>, <code>consolidate</code>, <code>reflect</code>, <code>judge</code>) and recall's selection question (<code>question</code>), read when present; written only by <a class="link" href="#reflect">reflect</a>, every version it replaced under <code>.history/&lt;yyyy&gt;/&lt;mm&gt;/&lt;dd&gt;/&lt;HHMMSS&gt;-&lt;job&gt;.md</code></td></tr>
+      <tr><td><code>models/</code></td><td><code>sandman-infer</code>'s two GGUF files (<a class="link" href="recall.html#needs">recall's needs</a>), named by <code>setup</code>, never fetched</td></tr>
+      <tr><td><code>run/</code></td><td>the daemons', mode 0700: <code>serve.lock</code>, <code>serve.pid</code>, <code>serve.sock</code>, <code>serve.log</code> and <code>serve.log.1</code>; <code>infer.lock</code>, <code>infer.sock</code>, <code>infer.log</code>; each model run's <code>&lt;job&gt;.in</code>, <code>.out</code>, <code>.err</code>. <code>serve.err</code>, beside it, takes launchd's stderr</td></tr>
+      <tr><td><code>traces/&lt;bank&gt;/&lt;file&gt;.md</code></td><td>traces, newly encoded or remembered memories awaiting consolidation, one dir per bank; a topic's knowledge and playbook traces under <code>@&lt;topic&gt;</code>, a name no bank key can take</td></tr>
+      <tr><td><code>machine</code></td><td>this machine's id: one line, 32 lowercase hex from <code>/dev/urandom</code>, minted on first use by a hard link from a temp file, so racing first runs agree on one; <code>$SANDMAN_MACHINE</code> overrides it</td></tr>
     </tbody>
   </table>
   </div>
@@ -126,32 +115,34 @@
 <section class="docs-section" id="mark" data-component="mark">
   <header>
     <h2 class="h2">mark</h2>
-    <p class="docs-note">Run by the subether mod inside its 1.5 s budget, so it does nothing slow: a start or end mark, or a guard per tool call the mod's guard denies. <a class="link" href="recall.html#tool">recall</a>'s seed writes the start mark and <a class="link" href="#take"><code class="code">take</code></a> the end through the same writer.</p>
+    <p class="docs-note">Run by the subether mod inside its 1.5 s budget, so it does nothing slow: a start or end mark, or a guard per tool call the mod's guard denies. <a class="link" href="recall.html#tool">recall</a>'s seed writes the start mark and <a class="link" href="#take"><code>take</code></a> the end through the same writer.</p>
   </header>
-  <p>One JSON object on stdin; <code class="code">kind</code> and <code class="code">session</code> are
-    required, any other field missing is <code class="code">null</code>.</p>
+  <p>One JSON object on stdin; <code>kind</code> and <code>session</code> are
+    required, <code>session</code> 36 characters of hex and <code>-</code>; any other field missing is
+    <code>null</code>.</p>
   <pre class="snippet">{"kind":"start"|"end","session":"&lt;uuid&gt;","cwd":"&lt;path&gt;"?,"surface":"&lt;str&gt;"?,"interactive":bool?,"reason":"&lt;str&gt;"?,"resume":"&lt;str&gt;"?}
 {"kind":"guard","session":"&lt;uuid&gt;","rationale":"&lt;str&gt;","tool":"&lt;str&gt;"?}</pre>
   <p>It appends one compact line, keys alphabetical, to today's (UTC)
-    <code class="code">ledger/&lt;yyyy&gt;/&lt;mm&gt;/&lt;dd&gt;.jsonl</code> in one
-    <code class="code">O_APPEND</code> write under a shared <code class="code">flock</code>, so concurrent writers interleave whole lines
-    and <a class="link" href="#forget">forget</a>'s rewrite loses none; a guard's rationale is one-lined to 1,000 characters:</p>
+    <code>ledger/&lt;yyyy&gt;/&lt;mm&gt;/&lt;dd&gt;.jsonl</code> in one
+    <code>O_APPEND</code> write under a shared <code>flock</code>, so concurrent writers interleave whole lines
+    and <a class="link" href="#forget">forget</a>'s rewrite loses none; <code>at</code> is RFC 3339 UTC to the second,
+    <code>Z</code>; a guard's rationale is one-lined to 1,000 characters, its <code>tool</code> null when not given:</p>
   <pre class="snippet">{"at":"2026-11-09T08:05:00Z","cwd":"/work/alpha","interactive":true,"kind":"start","machine":"studio","reason":"startup","resume":null,"session":"5a000000-0000-4000-8000-00000000000a","surface":"cli"}
 {"at":"2026-11-09T09:10:00Z","kind":"guard","machine":"studio","rationale":"sample: never force-push","session":"5a000000-0000-4000-8000-00000000000a","tool":"Bash"}</pre>
-  <p>A guard is never a session's mark: every reader of sessions (chart's <code class="code">active</code>, take, reconcile, settle, encode) reads only start, end and encode lines.</p>
-  <p><strong>exit 0</strong> written, silent; <strong>exit 2</strong> stdin not JSON, or <code class="code">kind</code>
-    or <code class="code">session</code> missing or invalid, a guard without a string <code class="code">rationale</code>: one stderr line, nothing written; <strong>exit 1</strong>
+  <p>A guard is never a session's mark: every reader of sessions (chart's <code>active</code>, take, reconcile, settle, encode) reads only start, end and encode lines; <a class="link" href="#reflect">reflect</a>'s evidence reads its own kinds.</p>
+  <p><strong>exit 0</strong> written, silent; <strong>exit 2</strong> stdin not JSON, or <code>kind</code>
+    or <code>session</code> missing or invalid, a guard without a string <code>rationale</code>: one stderr line, nothing written; <strong>exit 1</strong>
     the root cannot hold the line: one stderr line.</p>
 </section>
 
 <section class="docs-section" id="take" data-component="take">
   <header>
     <h2 class="h2">take</h2>
-    <p class="docs-note">The one verb the mod runs at a session's end, inside its 1.5 s budget: nothing slow, nothing spawned. A session without a start mark is outside this system, and <a class="link" href="recall.html#when">the seed</a> marks only an interactive one, so a headless <code class="code">claude -p</code> run (a routine) is never taken, reconciled or encoded.</p>
+    <p class="docs-note">The one verb the mod runs at a session's end, inside its 1.5 s budget: nothing slow, nothing spawned. A session without a start mark is outside this system, and <a class="link" href="recall.html#when">the seed</a> marks only an interactive one, so a headless <code>claude -p</code> run (a routine) is never taken, reconciled or encoded.</p>
   </header>
-  <p>One JSON object on stdin; <code class="code">session</code> is checked as in <a class="link" href="#mark">mark</a>.</p>
+  <p>One JSON object on stdin; <code>session</code> is checked as in <a class="link" href="#mark">mark</a>.</p>
   <pre class="snippet">{"session":"&lt;uuid&gt;","cwd":"&lt;path&gt;"?,"reason":"&lt;str&gt;"?}</pre>
-  <p>It decides one outcome, the first that holds, and appends one end line to today's ledger with the same writer as <code class="code">mark</code>:</p>
+  <p>It decides one outcome, the first that holds, and appends one end line to today's ledger with the same writer as <code>mark</code>:</p>
   <div class="table-wrap">
   <table data-table>
     <thead>
@@ -159,32 +150,36 @@
     </thead>
     <tbody>
       <tr><td>no start mark for the session in the ledger</td><td>nothing written</td></tr>
-      <tr><td><code class="code">reason</code> is <code class="code">resume</code>: the end fires on the session a resume adopts</td><td>nothing written</td></tr>
-      <tr><td><code class="code">$SANDMAN_NO_TAKE</code> set, or <code class="code">CLAUDE_MEMORY_PIPELINE=1</code></td><td><code class="code">skipped</code></td></tr>
-      <tr><td>a job's <code class="code">state.json</code> under <code class="code">&lt;claude&gt;/jobs/</code> names it, by <code class="code">resumeSessionId</code>, else <code class="code">sessionId</code>, whatever its <code class="code">state</code> (the agents view lists a finished job until the person removes it), and <code class="code">reason</code> is not <code class="code">clear</code></td><td><code class="code">held</code>, with <code class="code">job</code></td></tr>
-      <tr><td>no <code class="code">&lt;claude&gt;/projects/*/&lt;session&gt;.jsonl</code></td><td><code class="code">gone</code></td></tr>
-      <tr><td>otherwise</td><td><code class="code">taken</code>, with <code class="code">archived</code></td></tr>
+      <tr><td><code>reason</code> is <code>resume</code>: the end fires on the session a resume adopts</td><td>nothing written</td></tr>
+      <tr><td><code>$SANDMAN_NO_TAKE</code> set, or <code>CLAUDE_MEMORY_PIPELINE=1</code></td><td><code>skipped</code></td></tr>
+      <tr><td>a job's <code>state.json</code> under <code>&lt;claude&gt;/jobs/</code> names it, by <code>resumeSessionId</code>, else <code>sessionId</code>, whatever its <code>state</code> (the agents view lists a <code>done</code> or <code>stopped</code> job until the person removes it, which deletes the file), and <code>reason</code> is not <code>clear</code></td><td><code>held</code>, with <code>job</code></td></tr>
+      <tr><td>no <code>&lt;claude&gt;/projects/*/&lt;session&gt;.jsonl</code></td><td><code>gone</code></td></tr>
+      <tr><td>otherwise</td><td><code>taken</code>, with <code>archived</code></td></tr>
     </tbody>
   </table>
   </div>
   <pre class="snippet">{"archived":"&lt;path&gt;"?,"at":…,"cwd":…,"job":"&lt;job dir&gt;"?,"kind":"end","machine":…,"outcome":"skipped"|"held"|"gone"|"taken","reason":…,"session":…}</pre>
-  <p><code class="code">&lt;claude&gt;</code> is <code class="code">$CLAUDE_CONFIG_DIR</code>, else
-    <code class="code">$HOME/.claude</code>. The take renames, never copies, the transcript to
-    <code class="code">.archive/claude/&lt;yyyy&gt;/&lt;mm&gt;/&lt;dd&gt;/&lt;HHMMSS&gt;-projects-&lt;project&gt;-&lt;session&gt;.jsonl</code>
-    at the take's UTC time (<code class="code">&lt;HHMMSS&gt;-&lt;n&gt;-…</code> on a same-second clash) and its
-    sidecar dir <code class="code">&lt;session&gt;/</code>, when there is one, to the same stem plus
-    <code class="code">-dir</code>. Then it writes <code class="code">memories/.recent/&lt;session&gt;.json</code>
-    atomically, keys in this order, which <a class="link" href="#chart">chart</a> and <a class="link" href="#cycle-release">release</a> read:</p>
+  <p><code>&lt;claude&gt;</code> is <code>$CLAUDE_CONFIG_DIR</code>, else
+    <code>$HOME/.claude</code>. The take renames, never copies, the transcript to
+    <code>.archive/claude/&lt;yyyy&gt;/&lt;mm&gt;/&lt;dd&gt;/&lt;HHMMSS&gt;-projects-&lt;project&gt;-&lt;session&gt;.jsonl</code>
+    (its path under <code>&lt;claude&gt;</code>, <code>/</code> as <code>-</code>)
+    at the take's UTC time (<code>&lt;HHMMSS&gt;-&lt;n&gt;-…</code> on a same-second clash) and its
+    sidecar dir <code>&lt;session&gt;/</code>, when there is one, to the same stem plus
+    <code>-dir</code>. Then it writes <code>memories/.recent/&lt;session&gt;.json</code>
+    by temp + rename, compact, newline-terminated, byte-compatible with the earlier sandman's, keys in this order, which <a class="link" href="#chart">chart</a> and <a class="link" href="#cycle-release">release</a> read:</p>
   <pre class="snippet">{"archived":"&lt;abs path&gt;","cwd":str|null,"ended":"&lt;the transcript's mtime&gt;","title":"&lt;str&gt;","highlights":[…]}</pre>
   <ul class="stack claims" role="list">
-    <li><strong>pointer</strong> — <code class="code">cwd</code>: the first transcript line's without control
-      characters, else stdin's. <code class="code">title</code>: the first user message, whitespace
-      collapsed, cut at 80 characters, else the session id. <code class="code">highlights</code>: the
-      quoted bodies of <code class="code">sandman remember</code> and <code class="code">orrery attend</code>
-      in the commands the session ran (a tool call, a <code class="code">!</code> line), one-lined, cut
-      at 4,000 characters, the latest of a repeat kept, the last 20.</li>
+    <li><strong>pointer</strong> — <code>cwd</code>: the first transcript line's without control
+      characters, else stdin's, else null. <code>title</code>: the first <code>type:"user"</code> line's
+      string content or first <code>text</code> block, whitespace
+      collapsed, cut at 80 characters, else the session id. <code>highlights</code>: the
+      quoted bodies (<code>"…"</code> with <code>\"</code> and <code>\\</code> unescaped, or <code>\"…\"</code>) after
+      <code>sandman remember </code> then <code>orrery attend </code>
+      in the commands the session ran (an assistant <code>tool_use.input.command</code>, a user
+      <code>&lt;bash-input&gt;</code> line), one-lined, cut
+      at 4,000 characters, a repeat moved to the end, the last 20.</li>
     <li><strong>order</strong> — rename, pointer, ledger line: an interruption never loses a
-      transcript, and an archive without a pointer charts as <code class="code">archived</code>.</li>
+      transcript, and an archive without a pointer charts as <code>archived</code>.</li>
     <li><strong>exit 0</strong> — decided, silent. <strong>exit 2</strong> — bad stdin, one stderr
       line, nothing written. <strong>exit 1</strong> — a rename or write failed (cross-device
       included): one stderr line, no ledger line.</li>
@@ -196,8 +191,8 @@
   <header>
     <h2 class="h2">chart</h2>
     <p class="docs-note">One compact JSON object on stdout, keys alphabetical. It reads the root and
-      never writes it, bar minting <code class="code">machine</code>; every absence is an empty list
-      or a skipped item, never an error.</p>
+      never writes it, bar minting <code>machine</code>; every absence is an empty list
+      or a skipped item, never an error; a closed stdout ends it quietly, exit 0.</p>
   </header>
   <pre class="snippet">{"active":[{"cwd":str|null,"encoded":str|null,"end":str|null,"interactive":bool|null,"machine":str,"outcome":str|null,"seen":str|null,"session":str,"start":str|null}],
  "at":"&lt;now, RFC 3339 UTC&gt;",
@@ -211,54 +206,57 @@
  "taken":[{"bytes":int,"cwd":str|null,"dreamed":str|null,"held":bool,"highlights":int,"memories":int,"released":str|null,"session":str,"state":"waiting"|"dreamed"|"archived"|"released","taken":str,"title":str|null}],
  "traces":[{"bank":str,"created":str|null,"file":str,"from":[str],"id":str|null,"name":str,"origin":str|null,"session":str|null,"sessions":[str],"state":"active","strength":number,"type":str}]}</pre>
   <ul class="stack claims" role="list">
-    <li><strong>active</strong> — one per session in the ledger files: <code class="code">start</code>
-      the <code class="code">at</code> of its earliest start mark (a reload re-fires it),
-      <code class="code">end</code> and <code class="code">outcome</code> of its latest end mark (an end
+    <li><strong>active</strong> — one per session in the ledger files: <code>start</code>
+      the <code>at</code> of its earliest start mark (a reload re-fires it),
+      <code>end</code> and <code>outcome</code> of its latest end mark (an end
       without one: null), both null when a start mark is later (resumed, running again);
-      <code class="code">cwd</code> and <code class="code">machine</code> from that start mark, else the end
-      mark; <code class="code">encoded</code> the outcome of its latest encode line;
-      <code class="code">interactive</code> true when a start mark says so, else false when one says false,
-      else null; <code class="code">seen</code> the live transcript's mtime, null without one. By
-      <code class="code">start</code>, then session.</li>
+      <code>cwd</code> and <code>machine</code> from that start mark, else the end
+      mark; <code>encoded</code> the outcome of its latest encode line;
+      <code>interactive</code> true when a start mark says so, else false when one says false,
+      else null; <code>seen</code> the mtime of <code>&lt;claude&gt;/projects/*/&lt;session&gt;.jsonl</code>, null without one. By
+      <code>start</code> (null first), then session.</li>
     <li><strong>ended</strong>, <strong>lineage</strong> — one per note a <a class="link" href="#cycle-rewrite">rewrite line</a>
-      ended (an input whose id is not the line's <code class="code">to</code>), <code class="code">into</code> that id, null
-      for a prune; and one edge per such note with a <code class="code">to</code>. By <code class="code">at</code>.</li>
-    <li><strong>guards</strong> — one per guard line in the ledger, by <code class="code">at</code>: the denied tool calls bifrost's portals page lists.</li>
+      ended (a <code>from</code> entry with an id other than the line's <code>to</code> id: a keep continues its note):
+      <code>at</code> and <code>op</code> the line's, <code>id</code>, <code>path</code> and <code>sessions</code> the
+      entry's, <code>into</code> the <code>to</code> id, null
+      for a prune; and one edge, <code>from</code> the entry's id <code>to</code> it, per such entry whose line has a <code>to</code> id. By <code>at</code>, in ledger order.</li>
+    <li><strong>guards</strong> — one per guard line in the ledger, by <code>at</code>: the denied tool calls bifrost's portals page lists.</li>
     <li><strong>taken</strong> — one per archived transcript, a file directly in a day dir named
-      <code class="code">&lt;HHMMSS&gt;-…-&lt;session&gt;.jsonl</code>; the latest wins when a session
-      has several. <code class="code">taken</code> is that day and time in UTC,
-      <code class="code">bytes</code> the file's size; <code class="code">title</code>,
-      <code class="code">cwd</code>, <code class="code">highlights</code> (a count) and
-      <code class="code">dreamed</code> come from the pointer. <code class="code">state</code>:
-      <code class="code">waiting</code>, a pointer without <code class="code">dreamed</code>;
-      <code class="code">dreamed</code>, with it; <code class="code">archived</code>, no pointer.
-      <code class="code">memories</code> counts the memories and knowledge pages whose <code class="code">sessions</code> holds the session;
-      <code class="code">held</code> whether <a class="link" href="#cycle-release">release</a> holds it. A released session, its file gone,
-      is one row from its latest release line: <code class="code">state</code> <code class="code">released</code>,
-      <code class="code">released</code> that line's <code class="code">at</code>. By <code class="code">taken</code>, then session.</li>
-    <li><strong>memories</strong> — every <code class="code">.md</code> directly in a bank dir but
-      <code class="code">MEMORY.md</code>, banks and files starting with <code class="code">.</code> or
-      <code class="code">_</code> skipped. <code class="code">name</code> falls back to the file stem,
-      <code class="code">type</code> to <code class="code">""</code>; <code class="code">source</code> is
+      <code>&lt;HHMMSS&gt;-…-&lt;session&gt;.jsonl</code>, no symlink followed at any level; the latest wins when a session
+      has several. <code>taken</code> is that day and time in UTC,
+      <code>bytes</code> the file's size; <code>title</code>,
+      <code>cwd</code>, <code>highlights</code> (a count, 0 without) and
+      <code>dreamed</code> come from the pointer when it parses as an object. <code>state</code>:
+      <code>waiting</code>, a pointer without <code>dreamed</code>;
+      <code>dreamed</code>, with it; <code>archived</code>, no pointer.
+      <code>memories</code> counts the memories and knowledge pages whose <code>sessions</code> holds the session;
+      <code>held</code> whether <a class="link" href="#cycle-release">release</a> holds it. A released session, its file gone,
+      is one row from its latest release line: <code>state</code> <code>released</code>,
+      <code>released</code> (null on every other row) that line's <code>at</code>, <code>bytes</code> its entries' sum,
+      <code>taken</code> from its first entry's path, <code>held</code> false, the rest null or 0. By <code>taken</code>, then session.</li>
+    <li><strong>memories</strong> — every <code>.md</code> directly in a bank dir but
+      <code>MEMORY.md</code>, banks and files starting with <code>.</code> or
+      <code>_</code> skipped. <code>name</code> falls back to the file stem,
+      <code>type</code> to <code>""</code>; <code>source</code> is
       the first word of the frontmatter's when it is consolidate, dream, reflect or remember, else
-      <code class="code">other</code>; a consolidate's or a dream's <code class="code">session</code> is
-      the uuid in its source line (<code class="code">dream &lt;ISO&gt; · &lt;uuid&gt; · minds=…</code>); <code class="code">sessions</code> is the
+      <code>other</code>; a consolidate's or a dream's <code>session</code> is
+      the uuid in its source line (<code>dream &lt;ISO&gt; · &lt;uuid&gt; · minds=…</code>); <code>sessions</code> is the
       note's provenance, every archived session it descends from, sorted, once each: the uuids on its
-      <code class="code">sessions:</code> line (space-separated, directly before <code class="code">source:</code>), its <code class="code">session:</code> and that
-      <code class="code">session</code>; <code class="code">id</code>, <code class="code">from</code> (sorted) and
-      <code class="code">origin</code> are <a class="link" href="#cycle-note">the note</a>'s, <code class="code">state</code>
-      <code class="code">active</code>, <code class="code">strength</code> <a class="link" href="#cycle-strength">its count</a>. By bank, then file.</li>
-    <li><strong>intentions</strong> — every <code class="code">intentions/&lt;id&gt;.md</code>, open and closed, its
-      frontmatter as it stands and <code class="code">what</code> its body (<a class="link" href="intentions.html#store">the store</a>). By
-      <code class="code">created</code>, then id.</li>
-    <li><strong>knowledge</strong> — every page under <code class="code">knowledge/&lt;topic&gt;/</code>, read as
-      memories are, <code class="code">topic</code> in place of <code class="code">bank</code>. By topic, then file.</li>
+      <code>sessions:</code> line (space-separated, directly before <code>source:</code>), its <code>session:</code> and that
+      <code>session</code>; <code>id</code>, <code>from</code> (sorted) and
+      <code>origin</code> are <a class="link" href="#cycle-note">the note</a>'s, <code>state</code>
+      <code>active</code>, <code>strength</code> <a class="link" href="#cycle-strength">its count</a>. By bank, then file.</li>
+    <li><strong>intentions</strong> — every <code>intentions/&lt;id&gt;.md</code>, open and closed, its
+      frontmatter as it stands and <code>what</code> its body (<a class="link" href="intentions.html#store">the store</a>). By
+      <code>created</code>, then id.</li>
+    <li><strong>knowledge</strong> — every page under <code>knowledge/&lt;topic&gt;/</code>, read as
+      memories are, <code>topic</code> in place of <code>bank</code>. By topic, then file.</li>
     <li><strong>traces</strong> — every trace file, read and skipped as memories are, a topic's bank
-      <code class="code">@&lt;topic&gt;</code>; <code class="code">session</code> from its frontmatter, <code class="code">sessions</code> as a memory's. By bank, then file.</li>
+      <code>@&lt;topic&gt;</code>; <code>session</code> from its frontmatter, <code>sessions</code> as a memory's. By bank, then file.</li>
   </ul>
   <figure class="figure">
     <div class="chart" id="timeline"><noscript><p class="docs-note">The timeline needs JavaScript; its data is <a class="link" href="data/chart.json">docs/data/chart.json</a>.</p></noscript></div>
-    <figcaption>Sample data: <code class="code">sandman chart</code> over the test suite's fixture,
+    <figcaption>Sample data: <code>sandman chart</code> over the test suite's fixture,
       drawn the way its consumer, bifrost's pipeline tab, draws it. The suite fails when
       <a href="data/chart.json">docs/data/chart.json</a> is not the verb's output.</figcaption>
   </figure>
@@ -267,12 +265,12 @@
 <section class="docs-section" id="forget" data-component="forget">
   <header>
     <h2 class="h2">forget</h2>
-    <p class="docs-note">The privacy ending, and the one verb that deletes for good: no <code class="code">.pruned/</code> copy, and nothing recorded that names the session.
-      The <code class="code">/delete</code> skill and bridge's forget button run it twice.</p>
+    <p class="docs-note">The privacy ending, and the one verb that deletes for good: no <code>.pruned/</code> copy, and nothing recorded that names the session.
+      The <code>/delete</code> skill and bridge's forget button run it twice.</p>
   </header>
   <figure class="figure">
     <div class="chart-frame life" id="forgetting">
-      <svg width="736" height="178" viewBox="0 0 736 178" role="img" aria-label="forget's order: the ledger first, then removals, then rewrites; the watcher runs it again after the CLI exits">
+      <svg width="736" height="178" viewBox="0 0 736 178" aria-label="forget's order: the ledger first, then removals, then rewrites; the watcher runs it again after the CLI exits">
         <defs>
           <marker id="forget-head" viewBox="0 0 8 8" refX="8" refY="4" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L8,4L0,8Z" /></marker>
         </defs>
@@ -287,7 +285,7 @@
         <text class="life-note" x="368" y="156" text-anchor="middle">once the CLI exits, a watcher runs it again: the exit flush regrows the transcript</text>
       </svg>
     </div>
-    <figcaption>forget's order, ①–③. The ledger goes first, so a <code class="code">take</code> or a tick racing it finds no start mark and archives nothing.</figcaption>
+    <figcaption>forget's order, ①–③. The ledger goes first, so a <code>take</code> or a tick racing it finds no start mark and archives nothing.</figcaption>
   </figure>
   <pre class="snippet">sandman forget &lt;session&gt;   # forgot: &lt;n&gt; removed, &lt;n&gt; rewritten | nothing to forget</pre>
   <div class="table-wrap">
@@ -296,22 +294,22 @@
       <tr><th>store</th><th>forget</th></tr>
     </thead>
     <tbody>
-      <tr><td><code class="code">ledger/**</code>, today's too</td><td>every line holding the id dropped but a <a class="link" href="#cycle-rewrite">rewrite line</a>, kept with the id off its <code class="code">from</code> entries' <code class="code">sessions</code>; the file rewritten by temp + rename under an exclusive <code class="code">flock</code></td></tr>
-      <tr><td><code class="code">&lt;claude&gt;/projects/*/&lt;session&gt;.jsonl</code> and <code class="code">&lt;session&gt;/</code></td><td>removed, in every project</td></tr>
-      <tr><td><code class="code">.archive/claude/**</code></td><td>every copy and <code class="code">-dir</code> named for it removed</td></tr>
-      <tr><td><code class="code">memories/.recent/&lt;session&gt;.json</code></td><td>removed</td></tr>
-      <tr><td>traces, memories, knowledge pages</td><td>those whose <code class="code">session</code> is it removed (an encoded or remembered trace, a consolidate's keep), their lines in <code class="code">embeddings.jsonl</code> too; any other holding the id rewritten without it: off a <code class="code">sessions:</code> line, the line gone once empty, else <code class="code">-</code> (a merge's <code class="code">source</code>)</td></tr>
-      <tr><td><code class="code">.pruned/**</code></td><td>a copy whose <code class="code">session</code> is it removed, a reply's ops on that trace dropped, any other holding the id rewritten</td></tr>
-      <tr><td><code class="code">intentions/&lt;id&gt;.md</code></td><td>kept, its <code class="code">session</code> link dropped: deferred work is the person's, not the session's</td></tr>
-      <tr><td><code class="code">run/</code></td><td>a model run's <code class="code">.in</code>, <code class="code">.out</code>, <code class="code">.err</code> holding the id removed, and encode's when the last or next episode encoded was this one; <code class="code">serve.log</code> and <code class="code">serve.log.1</code> without its lines</td></tr>
-      <tr><td><code class="code">eval/recall.jsonl</code></td><td>its examples dropped</td></tr>
+      <tr><td><code>ledger/**</code>, today's too</td><td>every line holding the id dropped but a <a class="link" href="#cycle-rewrite">rewrite line</a>, kept with the id off its <code>from</code> entries' <code>sessions</code> (dropped too if it still names it) and, when its <code>to</code> is a note forget removes (whose id no note left holds), <code>to</code> null and that id's entries dropped, so <a class="link" href="#cycle-check">invariants 4–5</a> hold through it; each day file rewritten by temp + rename under an exclusive <code>flock</code></td></tr>
+      <tr><td><code>&lt;claude&gt;/projects/*/&lt;session&gt;.jsonl</code> and <code>&lt;session&gt;/</code></td><td>removed, in every project</td></tr>
+      <tr><td><code>.archive/claude/**</code></td><td>every copy and <code>-dir</code> named for it removed</td></tr>
+      <tr><td><code>memories/.recent/&lt;session&gt;.json</code></td><td>removed</td></tr>
+      <tr><td>traces, memories, knowledge pages</td><td>those whose <code>session</code> is it removed (an encoded or remembered trace, a consolidate's keep), their lines in <code>embeddings.jsonl</code> too; any other holding the id rewritten without it: off a <code>sessions:</code> line, the line gone once empty, else <code>-</code> (a merge's <code>source</code>)</td></tr>
+      <tr><td><code>.pruned/**</code></td><td>a copy whose frontmatter <code>session</code> is it removed; a reply <code>&lt;HHMMSS&gt;-&lt;bank&gt;-ops.json</code> rewritten without the ops on a trace whose copy <code>&lt;HHMMSS&gt;-&lt;bank&gt;-&lt;trace&gt;</code> went; any other holding the id rewritten as a note is</td></tr>
+      <tr><td><code>intentions/&lt;id&gt;.md</code></td><td>kept, its <code>session</code> link dropped: deferred work is the person's, not the session's</td></tr>
+      <tr><td><code>run/</code></td><td>a model run's <code>&lt;job&gt;.in</code>, <code>.out</code>, <code>.err</code> holding the id removed, and <code>encode.*</code> when, of every encode line and this session's end lines, the latest names it (the last or next encode was this episode's); <code>serve.log</code> and <code>serve.log.1</code> without its lines, under the lock as the ledger is</td></tr>
+      <tr><td><code>eval/recall.jsonl</code>, <code>embeddings.jsonl</code></td><td>its examples dropped, and the removed notes' vectors, each under the lock as the ledger is</td></tr>
     </tbody>
   </table>
   </div>
   <ul class="stack claims" role="list">
-    <li><strong>today's file</strong> — every append (mark, take, recall, the tick, the daemon's log, the embedding cache) is <a class="link" href="#mark">mark</a>'s write; forget holds the exclusive <code class="code">flock</code> while it reads, writes the temp file and renames it over. An append in flight finishes first; one waiting on the old file wakes holding an inode no longer at the path, sees so, and opens the replacement. The suite races 90 marks against 20 rewrites and loses none. A CLI cannot take the daemon's tick lock, and needs none: the lock is on the file.</li>
-    <li><strong>what stays</strong> — what a consolidate already merged into another memory: a merge cannot be unpicked, so only what <code class="code">session:</code> attributes is removed, and the stamp naming the session is rewritten. Claude Code's own stores (<code class="code">history.jsonl</code>, <code class="code">file-history/</code>, <code class="code">session-env/</code>) are not sandman's. An encode in flight may still write its traces and line; the second run takes them.</li>
-    <li><strong>exit</strong> — 0, idempotent: <code class="code">nothing to forget</code> once all is gone; 2 on an id that is not a session's; 1 on a failed removal or write, one stderr line, the rest left for the next run.</li>
+    <li><strong>today's file</strong> — every append (mark, take, recall, the tick, the daemon's log, the embedding cache) is <a class="link" href="#mark">mark</a>'s write; forget holds the exclusive <code>flock</code> while it reads, writes the temp file and renames it over. An append in flight finishes first; one waiting on the old file wakes holding an inode no longer at the path, sees so, and opens the replacement. The suite races 90 marks against 20 rewrites and loses none. A CLI cannot take the daemon's tick lock, and needs none: the lock is on the file.</li>
+    <li><strong>what stays</strong> — what a consolidate already merged into another memory: a merge cannot be unpicked, so only what <code>session:</code> attributes is removed, and the stamp naming the session is rewritten. Claude Code's own stores (<code>history.jsonl</code>, <code>file-history/</code>, <code>session-env/</code>) are not sandman's. An encode in flight may still write its traces and line; the second run takes them.</li>
+    <li><strong>exit</strong> — 0, idempotent: <code>nothing to forget</code> once all is gone; 2 on an id that is not a session's as <a class="link" href="#mark">mark</a> checks it, <code>sandman forget: takes a session id</code>; 1 on a failed removal or write, <code>sandman forget: &lt;error&gt;</code>, the rest left for the next run. The removals run before the rewrites, both by temp + rename where a file is rewritten.</li>
   </ul>
 </section>
 
@@ -319,14 +317,14 @@
   <header>
     <h2 class="h2">serve</h2>
     <p class="docs-note">The daemon, a foreground process launchd keeps alive as
-      <code class="code">dev.gigantic.sandman</code>. Its tick, in order, reconciles sessions
+      <code>dev.gigantic.sandman</code>. Its tick, in order, reconciles sessions
       that never ended, fills recall's embedding cache, settles held takes, <a class="link" href="#cycle-release">releases</a> transcripts no note holds, then one of: a <a class="link" href="#reflect">rollback</a> due,
       <a class="link" href="#encode">encode</a> one episode, <a class="link" href="#consolidate">consolidate</a> one bank, or, with
       neither waiting, once a week, <a class="link" href="#reflect">reflect</a> on the guidance.</p>
   </header>
   <figure class="figure">
     <div class="chart-frame life" id="lifecycle">
-      <svg width="736" height="178" viewBox="0 0 736 178" role="img" aria-label="the daemon's lifecycle: start, ready, stopping, exit, and launchd starting it again">
+      <svg width="736" height="178" viewBox="0 0 736 178" aria-label="the daemon's lifecycle: start, ready, stopping, exit, and launchd starting it again">
         <defs>
           <marker id="life-head" viewBox="0 0 8 8" refX="8" refY="4" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L8,4L0,8Z" /></marker>
         </defs>
@@ -344,12 +342,12 @@
       </svg>
     </div>
     <figcaption>The daemon's life, ①–④. A second instance, a socket path over 103 bytes or a
-      <code class="code">run/</code> not this user's or reachable by group or other stops at ① with one stderr line and exit 1.</figcaption>
+      <code>run/</code> not this user's or reachable by group or other stops at ① with one stderr line and exit 1.</figcaption>
   </figure>
-  <p>At ① it creates <code class="code">run/</code> 0700; takes an exclusive <code class="code">flock</code> on
-    <code class="code">run/serve.lock</code>, held for life; binds <code class="code">run/serve.new</code>
-    and renames it over <code class="code">run/serve.sock</code>, safe because the lock proves no
-    one else is alive; and writes <code class="code">run/serve.pid</code>. Then it logs its start and
+  <p>At ① it creates <code>run/</code> 0700; takes an exclusive <code>flock</code> on
+    <code>run/serve.lock</code>, held for life; binds <code>run/serve.new</code>
+    and renames it over <code>run/serve.sock</code>, safe because the lock proves no
+    one else is alive; and writes <code>run/serve.pid</code>. Then it logs its start and
     prints its health line on stdout, so whoever spawned it knows it is ready without polling.</p>
   <p>One newline-terminated JSON request and one reply per connection, compact, keys alphabetical; a
     connection silent for 1 s is dropped unanswered. Errors are typed codes.</p>
@@ -357,91 +355,126 @@
 {"op":"shutdown"} → {"ok":true}, written after the listener is dropped
 anything else     → {"code":"bad_request"|"unknown_op","ok":false}</pre>
   <ul class="stack claims" role="list">
-    <li><strong>state</strong> — always <code class="code">ready</code> when it answers: there is
+    <li><strong>state</strong> — always <code>ready</code> when it answers: there is
       nothing to derive before the socket is bound, and a stopping daemon no longer accepts.</li>
-    <li><strong>child</strong> — <code class="code">sandman-infer</code>, the models
-      (<a class="link" href="recall.html#needs">recall's needs</a>), started after the start line:
-      <code class="code">$SANDMAN_INFER</code>'s command when it is set (empty: none), else the file beside the
-      daemon's own executable named with <code class="code">sandman</code> read <code class="code">sandman-infer</code>
-      (<code class="code">sandman-next</code> → <code class="code">sandman-infer-next</code>), else none
-      (<code class="code">absent</code>, the Linux release). Its own process group, stderr the daemon's, stdin a pipe the
-      daemon holds and never writes: any death of the daemon closes it and the child stops, so none outlives it. An exit
-      is logged and respawned after 1 s, doubling to 60 s and back to 1 s once a child has lived 60 s.</li>
-    <li><strong>reconcile</strong> — every 30 s (<code class="code">$SANDMAN_TICK_MS</code>), from disk,
-      first: a session of this machine whose latest start mark is later than its
-      latest end, or that has none, older than 10 min (<code class="code">$SANDMAN_GRACE_MS</code>; its
+    <li><strong>child</strong> — <code>sandman-infer</code>, the models
+      (<a class="link" href="recall.html#infer">the infer socket</a>), spawned once the start line is logged, before the tick:
+      <code>$SANDMAN_INFER</code> when it is set, a shell command line through <code>sh -c</code> (empty, the suite's default: none), else the file beside the
+      daemon's own executable (<code>current_exe</code>, links resolved) named as that one is with its first <code>sandman</code> read <code>sandman-infer</code>
+      (<code>sandman</code> → <code>sandman-infer</code> in a release's directory, which <code>~/.local/bin/sandman</code> links into;
+      <code>sandman-next</code> → <code>sandman-infer-next</code>), run as <code>sh -c 'exec "$0"' &lt;it&gt;</code>; no such file: no child,
+      <code>{"event":"infer","outcome":"absent"}</code> logged once, everything else as without it (the Linux release). Its own process group, stdout null, stderr the daemon's
+      (<code>serve.err</code> under launchd), the env inherited (<code>SANDMAN_ROOT</code>, <code>PATH</code>), stdin a pipe the
+      supervisor holds for the child's life and never writes: the kernel closes it on any death of the daemon, a SIGKILL or a panic included, and the child stops at the EOF, so none outlives it. Each spawn
+      logs <code>{"event":"infer","outcome":"started","pid"}</code>, each exit <code>{"event":"infer","outcome":"exited","status":&lt;its exit status, or the spawn's error&gt;}</code>;
+      while no stop is set it respawns after <code>$SANDMAN_INFER_BACKOFF_MS</code> (1 000), doubling to 60 s and back to it once a child has lived 60 s.
+      A stop TERMs the child's group within 20 ms (the supervisor polls the flag, so it overlaps the accept loop's last read and the tick's job), KILLs the group 1 s later if the child still lives,
+      and after any exit (or a failed wait) KILLs whatever of its group is left and the child itself, then reaps it. The group signals are <code>/bin/kill</code>'s, as the model runs' are, never one found on
+      <code>PATH</code>; the main thread joins the supervisor after the tick, before the exit line.</li>
+    <li><strong>tick</strong> — a thread: every <code>$SANDMAN_TICK_MS</code> (30 000) it re-reads the ledger and runs seven jobs in order: reconcile, embed, settle,
+      <a class="link" href="#cycle-release">release</a> and its sweep, then one of a <a class="link" href="#reflect">reflect</a> rollback when due, else <a class="link" href="#encode">encode</a> when an episode waits,
+      else <a class="link" href="#consolidate">consolidate</a>, else reflect when due. Nothing is held in memory. The drain sets the stop flag, wakes the tick and joins it: the action in hand finishes, each job checks the flag before its next,
+      and the tick leaves its loop before the exit (an exited loop is also what llvm-cov's counts of the loop body assume).</li>
+    <li><strong>reconcile</strong> — from disk,
+      first: a session whose earliest start mark has this machine's id, whose latest start mark is later than its
+      latest end, or that has none, older than 10 min (<code>$SANDMAN_GRACE_MS</code>; its
       transcript may not exist yet), no job naming it: without a live transcript it ends
-      <code class="code">gone</code>, reason <code class="code">no end recorded</code> (a crash, a kill, a
-      session from before <code class="code">take</code>), at most 20 a tick; with one untouched for a
-      week (<code class="code">$SANDMAN_IDLE_MS</code>) it is taken as <a class="link" href="#take">take</a>
-      does, reason <code class="code">idle</code>, one a tick, so an abandoned session's memory is kept;
+      <code>gone</code>, reason <code>no end recorded</code> (a crash, a kill, a
+      session from before <code>take</code>), at most 20 a tick; with one untouched for a
+      week (<code>$SANDMAN_IDLE_MS</code>) it is taken as <a class="link" href="#take">take</a>
+      does, reason <code>idle</code>, one a tick, so an abandoned session's memory is kept;
       otherwise it may be alive and is left. A session resumed later gets a new start mark and is open
       again.</li>
-    <li><strong>embed</strong> — the cache rewritten to its live lines once it passes twice their
-      size, then every candidate <a class="link" href="recall.html#candidates">recall</a> would embed
-      and the cache lacks, in reader order, at most 128 a tick (<code class="code">$SANDMAN_EMBED_TICK</code>),
-      16 a request to <code class="code">sandman-infer</code>. At a stop the child answers the request in hand.</li>
-    <li><strong>settle</strong> — a session whose latest end is <code class="code">held</code> on this
-      machine with no start since, no job naming it any more, its transcript untouched for 120 s
-      (<code class="code">$SANDMAN_QUIET_MS</code>), is taken as <a class="link" href="#take">take</a> does:
-      <code class="code">taken</code> or <code class="code">gone</code>, reason
-      <code class="code">job gone</code>. A take that fails is logged and stays held for the next tick.</li>
+    <li><strong>embed</strong> — <code>embeddings.jsonl</code> rewritten (temp + rename) to its live lines, one per hash of a current candidate's embedding text, once it passes twice their
+      bytes, then every candidate <a class="link" href="recall.html#candidates">recall</a> would embed
+      and the cache lacks, in reader order, at most 128 a tick (<code>$SANDMAN_EMBED_TICK</code>),
+      embedded as recall embeds, 16 a request to <code>sandman-infer</code> under a 60 s bound, and appended; logged as
+      <code>{"embedded":&lt;n&gt;,"event":"embed"}</code> or <code>{"event":"embed","reason"}</code>. At a stop the child, TERMed, answers the request in hand or closes it.</li>
+    <li><strong>settle</strong> — a session whose latest end is <code>held</code> on this
+      machine with no start mark later (lines of other kinds never hide it), no job naming it any more, its transcript untouched for 120 s
+      (<code>$SANDMAN_QUIET_MS</code>), is taken as <a class="link" href="#take">take</a> does:
+      <code>taken</code> or <code>gone</code>, reason
+      <code>job gone</code>. A take that fails is logged and stays held for the next tick.</li>
     <li><strong>signals</strong> — SIGTERM, SIGINT and SIGHUP take the shutdown path; SIGPIPE is
-      ignored. The drain budget is 2 s, launchd's <code class="code">ExitTimeOut</code>: the one
+      ignored. The drain budget is 2 s, launchd's <code>ExitTimeOut</code>: the one
       connection in hand, at most its 1 s read, the tick's job in hand (a running model command
-      is killed) and, beside them, the child: TERMed at the stop, its group KILLed 1 s later; the tick starts no other. On exit it removes <code class="code">serve.pid</code>
-      and <code class="code">serve.sock</code> while the pid file still holds its pid.</li>
-    <li><strong>log</strong> — <code class="code">run/serve.log</code>, one compact object per line
-      with <code class="code">at</code>: <code class="code">start</code> (pid, version),
-      <code class="code">infer</code> (the child <code class="code">absent</code>, <code class="code">started</code> with its pid, <code class="code">exited</code> with its status),
-      <code class="code">exit</code> (reason: <code class="code">signal TERM</code>,
-      <code class="code">shutdown request</code>, an accept error), <code class="code">embed</code>
-      (<code class="code">embedded</code>, or the failure as <code class="code">reason</code>), <code class="code">reconcile</code>, <code class="code">take</code>,
-      <code class="code">encode</code>, <code class="code">consolidate</code> and <code class="code">reflect</code> (the tick's ledger line, or
-      its <code class="code">session</code>, <code class="code">bank</code> or <code class="code">kind</code> and the write's error as
-      <code class="code">reason</code>),
-      <code class="code">panic</code> from the panic hook. A line that finds it at <code class="code">$SANDMAN_LOG_CAP</code> bytes
-      (1 MiB) first renames it to <code class="code">serve.log.1</code>.</li>
-    <li><strong>version</strong> — <code class="code">sandman version</code> prints <code class="code">&lt;release&gt;-&lt;build&gt;</code>: the
-      <code class="code">YYYY.M.N</code> the release workflow stamps (a checkout's build: the crate version), then the commit
-      it was built from (<code class="code">-dirty</code> over uncommitted work), the same string health carries: an installer's smoke check.</li>
-    <li><strong>status</strong> — sends health and prints the reply with the child's own health added as
-      <code class="code">infer</code> (null when it does not answer), exit 0, with one stderr line
-      naming both versions and the fix, <code class="code">sandman setup</code>,
-      for each of the daemon and the child whose version is not the client's; no daemon prints
-      <code class="code">{"code":"down","ok":false}</code>, exit 1.</li>
+      is killed) and, beside them, the child: TERMed at the stop, its group KILLed 1 s later; the tick starts no other. On exit it removes <code>serve.pid</code>
+      and <code>serve.sock</code> while the pid file still holds its pid.</li>
+    <li><strong>log</strong> — <code>run/serve.log</code>, the daemon's own: one compact object per line, written whole in one <code>write</code>, keys alphabetical,
+      with <code>at</code> and <code>event</code>: <code>start</code> (pid, version),
+      <code>infer</code> (the child <code>absent</code>, <code>started</code> with its pid, <code>exited</code> with its status),
+      <code>exit</code> (reason: <code>signal TERM</code>,
+      <code>shutdown request</code>, an accept error), <code>embed</code>
+      (<code>embedded</code>, or the failure as <code>reason</code>), <code>sweep</code> (<code>swept</code>), <code>reconcile</code>, <code>take</code>,
+      <code>release</code>, <code>encode</code>, <code>consolidate</code> and <code>reflect</code> (the tick's ledger line, or
+      its <code>session</code>, <code>bank</code> or <code>kind</code> and the write's error as
+      <code>reason</code>),
+      <code>panic</code> from the panic hook. A line that finds it at <code>$SANDMAN_LOG_CAP</code> bytes
+      (1 MiB) first renames it to <code>serve.log.1</code>.</li>
+    <li><strong>version</strong> — <code>sandman version</code> prints <code>&lt;release&gt;-&lt;build&gt;</code>: the
+      <code>YYYY.M.N</code> the release workflow stamps (a checkout's build: the crate version), then the commit
+      it was built from (<code>-dirty</code> over uncommitted work, <code>unknown</code> outside git), the same string health carries; exit 0: an installer's smoke check.</li>
+    <li><strong>status</strong> — sends health and prints the reply with the child's own health, asked on <code>run/infer.sock</code> the same way (1 s), added as
+      <code>infer</code> (null when it does not answer), exit 0, with one stderr line
+      naming both versions and the fix
+      for each of the daemon and the child whose version is not the client's:
+      <code>sandman status: the daemon is &lt;its&gt;, this client &lt;ours&gt;; swap it: &lt;me&gt; setup</code>, <code>sandman-infer</code> in place of
+      <code>the daemon</code> for the child. No socket, a refused connect, or no <code>"ok":true</code> reply within 1 s prints
+      <code>{"code":"down","ok":false}</code>, exit 1. No retries.</li>
     <li><strong>setup</strong> — installs the release and the agent. First it boots out and removes the retired agents
-      <code class="code">dev.gigantic.sandman.breathe</code>, <code class="code">.reflect</code> and <code class="code">.report</code>;
-      then <a class="link" href="https://gigantic.dev/hotswap/">hotswap</a>'s <code class="code">ensure</code> brings the
-      release into its layout (<code class="code">~/.local/share/hotswap/sandman/&lt;version&gt;/</code>: a mise install of a newer
+      <code>dev.gigantic.sandman.breathe</code>, <code>.reflect</code> and <code>.report</code>;
+      then <a class="link" href="https://gigantic.dev/hotswap/">hotswap</a>'s <code>ensure</code> brings the
+      release into its layout (<code>~/.local/share/hotswap/sandman/&lt;version&gt;/</code>: a mise install of a newer
       version moved in, else, with none active, the latest release installed through packslip under the signer
-      <code class="code">ps1_nensfiggtc7n6uctbniwf7q4am</code>), links <code class="code">~/.local/bin/sandman</code> through its
-      <code class="code">current</code> and owns the upgrade agent, <code class="code">dev.gigantic.sandman.upgrade</code>
-      (<code class="code">sandman upgrade</code> every 900 s), which setup never writes, loads or boots out. The daemon's plist runs
-      that link, never the executable that ran setup, so a checkout's setup wires the installed release: the link and
-      <code class="code">serve</code>, the root it ran with and the caller's <code class="code">PATH</code> (launchd's
-      finds no <code class="code">claude</code>), KeepAlive, RunAtLoad, ThrottleInterval 10,
-      ExitTimeOut 2, stderr to <code class="code">serve.err</code> beside <code class="code">run/</code> for failures before the log;
-      <code class="code">--print</code> prints it and writes nothing. <code class="code">setup</code> creates
-      <code class="code">&lt;root&gt;/models</code> and, while a model is missing there, prints one line naming both files and their
-      sources (it fetches nothing), then writes <code class="code">~/Library/LaunchAgents/dev.gigantic.sandman.plist</code> by temp + rename, then kickstarts it when that plist was already
-      loaded and loads it afresh otherwise. After a bootout it polls <code class="code">launchctl print</code> until the job is gone
-      (at most <code class="code">$SANDMAN_BOOTOUT_MS</code>, 30 s): a bootstrap before then fails. Without <code class="code">launchctl</code> (Linux) it stops
-      before writing anything; <code class="code">--remove</code> has hotswap forget the upgrade agent, the layout and its record,
-      then boots the daemon out and removes its plist and the link, leaving the root alone.</li>
-    <li><strong>upgrade</strong> — <code class="code">sandman upgrade [--check | --back | --retry]</code> is hotswap's swap under
+      <code>ps1_nensfiggtc7n6uctbniwf7q4am</code>), links <code>~/.local/bin/sandman</code> through its
+      <code>current</code> and owns the upgrade agent, <code>dev.gigantic.sandman.upgrade</code>
+      (<code>sandman upgrade</code> every 900 s), which setup never writes, loads or boots out. The daemon's plist runs
+      that link, never the executable that ran setup, so a checkout's setup wires the installed release: <code>ProgramArguments</code> the link and
+      <code>serve</code>, <code>EnvironmentVariables</code> the root it ran with and the caller's <code>PATH</code> (launchd's
+      finds no <code>claude</code>), <code>KeepAlive</code>, <code>RunAtLoad</code>, <code>ThrottleInterval</code> 10,
+      <code>ExitTimeOut</code> 2, <code>StandardErrorPath</code> <code>&lt;root&gt;/serve.err</code> beside <code>run/</code> for failures before the log;
+      <code>--print</code> prints it and writes nothing. <code>setup</code> creates
+      <code>&lt;root&gt;/models</code> and, while a model is missing there, prints one line naming both files and their
+      sources (it fetches nothing), then writes <code>~/Library/LaunchAgents/dev.gigantic.sandman.plist</code> by temp + rename, then kickstarts it when that plist was already
+      loaded and loads it afresh otherwise. After a bootout it polls <code>launchctl print</code> until the job is gone
+      (at most <code>$SANDMAN_BOOTOUT_MS</code>, 30 s): a bootstrap before then fails. Without <code>launchctl</code> (Linux) it stops
+      before writing anything; <code>--remove</code> has hotswap forget the upgrade agent, the layout and its record,
+      then boots the daemon out and removes its plist and the link, leaving the root alone. Idempotent.
+      <code>launchctl</code> is resolved from <code>PATH</code>, the domain <code>gui/&lt;id -u&gt;</code>, and each call that changes something is printed as
+      <code>launchctl &lt;args&gt;</code>; the retired agents (2026-11-14) are booted out only when loaded, and none is ever written. hotswap's calls are
+      <code>ensure("sandman", manifest)</code> and, for <code>--remove</code>, <code>forget</code>, refused while a swap runs. <code>serve.err</code> sits outside
+      <code>run/</code>, which launchd would otherwise create 0744. Nothing is fetched because an upgrade runs setup. When the same plist is already loaded the swap is
+      <code>kickstart -k</code>; else a loaded one is booted out, then <code>bootstrap</code>. The bootout poll is every 100 ms, its bound past a default
+      <code>ExitTimeOut</code> of 20 s.
+      <pre class="snippet">removed &lt;path&gt;                         each retired plist; --remove's plist and link
+linked &lt;link&gt; → &lt;its target&gt;           ~/.local/bin/sandman through hotswap's current
+models: &lt;dir&gt; wants qwen3-embedding-0.6b-q8_0.gguf (https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF/resolve/main/Qwen3-Embedding-0.6B-Q8_0.gguf, SHA-256 06507c7b…c439) and decider-flash-v1.2-q8_0.gguf (Perplexity's gated pplx-decider-flash-v1.2 GGUF repository, SHA-256 ffb27ade…42c2)
+                                       one line while either is missing, the digests in full
+wrote &lt;path&gt;                           the plist
+
+sandman setup: launchctl: &lt;error&gt; (setup installs a launchd agent, macOS only; --print prints the plist)    exit 1, before anything is written
+sandman setup: &lt;hotswap's line&gt;                                                                             exit 1
+sandman setup: launchctl &lt;args&gt;: &lt;its stderr&gt;                                                               exit 1
+&lt;label&gt; still loaded &lt;ms&gt; ms after its bootout                                                              exit 1</pre></li>
+    <li><strong>upgrade</strong> — <code>sandman upgrade [--check | --back | --retry]</code> is hotswap's swap under
       sandman's manifest, its exit code hotswap's (0 green or settled, 1 red, 2 unable to try). A release is newer when
-      <code class="code">releases/latest</code> names a newer tag; packslip installs it beside the running version,
-      <code class="code">current</code> moves, then <code class="code">sandman setup</code>, one <code class="code">kickstart -k</code> of
-      <code class="code">dev.gigantic.sandman</code> (when launchd shows it loaded at login with a managed launch constraint
+      <code>releases/latest</code> names a newer tag; packslip installs it beside the running version,
+      <code>current</code> moves, then <code>sandman setup</code>, one <code>kickstart -k</code> of
+      <code>dev.gigantic.sandman</code> (when launchd shows it loaded at login with a managed launch constraint
       and not disabled, hotswap instead boots it out, waits for the job to go and bootstraps it from its plist, since a
-      kickstart keeps the constraint a swapped binary trips) and the smoke: <code class="code">sandman version</code>, then
-      <code class="code">sandman status</code> once a second until the restarted daemon answers with that same version, 30 s at most.
+      kickstart keeps the constraint a swapped binary trips) and the smoke: <code>sandman version</code>, then
+      <code>sandman status</code> once a second until the restarted daemon answers with that same version, 30 s at most.
       A failed step rolls back to the previous version and holds the red one off until a newer release. No drain step: the
       kickstart's SIGTERM is the daemon's own 2 s drain, and a separate stop would race KeepAlive's respawn.
-      Releases come from <code class="code">.github/workflows/release.yaml</code>, one per merge to main,
-      <code class="code">YYYY.M.N</code>, for <code class="code">aarch64-apple-darwin</code> and
-      <code class="code">x86_64-unknown-linux-gnu</code>, signed by packslip.</li>
+      Releases come from <code>.github/workflows/release.yaml</code>, one per merge to main,
+      <code>YYYY.M.N</code>, for <code>aarch64-apple-darwin</code> and
+      <code>x86_64-unknown-linux-gnu</code>, signed by packslip: <code>SANDMAN_VERSION</code> is what <code>build.rs</code> stamps, the Mac archive holds
+      <code>sandman</code> and <code>sandman-infer</code> at its root, the Linux one <code>sandman</code> alone (no llama.cpp build). Another argument is
+      <code>usage: sandman upgrade [--check | --back | --retry]</code>, exit 2. The manifest: repo <code>jgeschwendt/sandman</code>, signer
+      <code>ps1_nensfiggtc7n6uctbniwf7q4am</code> (packslip's fingerprint of the repository id ⁅verified 2026-11-17 · v2026.11.1's bundle, <code>packslip pin</code>⁆), bin
+      <code>sandman</code>, setup <code>sandman setup</code>, agents <code>dev.gigantic.sandman</code>, smoke <code>sandman version</code> then
+      <code>/bin/sh -c</code> polling <code>sandman status</code> until its health's <code>version</code> is <code>sandman version</code>'s; hotswap's default deadlines.
+      <code>mise run install</code> builds a checkout to <code>~/.local/bin/sandman-next</code> and its child to <code>sandman-infer-next</code> beside it; setup never wires it.</li>
   </ul>
   <pre class="snippet">sandman setup                            # install the release, retire the old agents, load or swap
 sandman status                           # the daemon's health, its version the binary's
@@ -456,69 +489,101 @@ install -m 600 /dev/stdin ~/Codes/claude-oauth-token        # paste it, then Ctr
     <h2 class="h2">encode</h2>
     <p class="docs-note">A job of <a class="link" href="#serve">serve</a>'s tick, not a verb: one episode, a taken
       session, at a time, written as traces, newly encoded memories still labile, under
-      <code class="code">traces/&lt;bank&gt;/</code>, apart from the banks until <a class="link" href="#consolidate">consolidate</a>.</p>
+      <code>traces/&lt;bank&gt;/</code>, apart from the banks until <a class="link" href="#consolidate">consolidate</a>.</p>
   </header>
   <p>Each tick it derives from the ledger the oldest session of this machine whose
-    latest end is <code class="code">taken</code>, with no start or encode since, decides one outcome, and appends one line with
-    <code class="code">mark</code>'s writer:</p>
+    latest end is <code>taken</code>, with no start mark or encode line later (a <code>recall</code> or <code>show</code> naming it never hides it), so an
+    encoded episode is never picked again; decides one outcome, and appends one line with
+    <code>mark</code>'s writer, logged to <code>serve.log</code> as <code>event</code> <code>encode</code>:</p>
   <div class="table-wrap">
   <table data-table>
     <thead>
       <tr><th>when</th><th>outcome</th></tr>
     </thead>
     <tbody>
-      <tr><td>no start mark of the session says <code class="code">interactive</code> true: a start marked by <code class="code">mark</code> alone, since the seed never marks a headless run</td><td><code class="code">skipped</code>, no model call</td></tr>
-      <tr><td>no file at the end line's <code class="code">archived</code></td><td><code class="code">gone</code></td></tr>
-      <tr><td>the encoder exits non-zero, outlives <code class="code">$SANDMAN_ENCODE_MS</code> (300 000), or prints no valid object</td><td><code class="code">failed</code>, with <code class="code">error</code>; no trace written</td></tr>
-      <tr><td>otherwise</td><td><code class="code">encoded</code>; <code class="code">traces</code> counts them, often 0</td></tr>
+      <tr><td>no start mark of the session says <code>interactive</code> true: a start marked by <code>mark</code> alone, since the seed never marks a headless run</td><td><code>skipped</code>, no model call</td></tr>
+      <tr><td>no file at the end line's <code>archived</code></td><td><code>gone</code></td></tr>
+      <tr><td>the encoder exits non-zero, outlives <code>$SANDMAN_ENCODE_MS</code> (300 000), or prints no valid object</td><td><code>failed</code>, with <code>error</code>; no trace written</td></tr>
+      <tr><td>otherwise</td><td><code>encoded</code>; <code>traces</code> counts them, often 0</td></tr>
     </tbody>
   </table>
   </div>
   <pre class="snippet">{"at":…,"error":"&lt;one line&gt;"?,"ids":["&lt;each trace's id&gt;"]?,"kind":"encode","machine":…,"outcome":"encoded"|"skipped"|"gone"|"failed","session":…,"token":…?,"traces":&lt;count&gt;}</pre>
   <ul class="stack claims" role="list">
     <li><strong>digest</strong> — what the model reads, built from the archive:
-      <code class="code"># episode</code> (the take's time, the cwd as the pointer finds it), <code class="code"># already remembered</code>
-      (what the session saved with <a class="link" href="recall.html#tool"><code class="code">remember</code></a>, one name and description each, which the contract says never to write again), <code class="code"># highlights</code>
-      (take's, those no remembered note already holds word for word), <code class="code"># recalled</code> (the notes
-      recall sent and the session left unjudged, <a class="link" href="#cycle-rethink">for its verdicts</a>), <code class="code"># transcript</code>: a <code class="code">user:</code> or
-      <code class="code">assistant:</code> line per message text and a <code class="code">tool:</code> line per tool
-      call (its name and command or file, 200 characters); tool results dropped. Over
-      <code class="code">$SANDMAN_DIGEST_BYTES</code> (300 000) it keeps the head and the tail, whole lines, and the
-      middle becomes <code class="code">… &lt;n&gt; bytes omitted …</code>.</li>
-    <li><strong>model run</strong> — shared by every model job: <code class="code">$SANDMAN_ENCODER</code> here, a command
-      line run by <code class="code">sh -c</code> in its own process group with <code class="code">CLAUDE_MEMORY_PIPELINE=1</code>
-      and <code class="code">SANDMAN_NO_TAKE=1</code>, so a session it starts is never taken; by default a headless
+      <code># episode</code> (<code>date:</code> the end's <code>at</code>, <code>cwd:</code> as the pointer's, else <code>unknown</code>), <code># already remembered</code>
+      (what the session saved with <a class="link" href="recall.html#tool"><code>remember</code></a>, <code>- &lt;name&gt; — &lt;description&gt;</code> per memory, then trace, whose
+      <code>session</code> is the episode's and whose <code>source</code> begins <code>remember</code>, which the contract says never to write again), <code># highlights</code>
+      (<code>- &lt;body&gt;</code> per take highlight whose body differs from every such note's body one-lined to 4,000), <code># recalled</code> (the notes
+      recall sent and the session left unjudged, <a class="link" href="#cycle-rethink">for its verdicts</a>), <code># transcript</code>: a <code>user:</code> or
+      <code>assistant:</code> line per message text and a <code>tool:</code> line per tool
+      call (<code>tool: &lt;name&gt; &lt;command|file_path&gt;</code>, one-lined to 200 characters); tool results and other lines dropped; a section is absent when empty. Over
+      <code>$SANDMAN_DIGEST_BYTES</code> (300 000) it keeps the head and the tail, whole lines, and the
+      middle becomes <code>… &lt;n&gt; bytes omitted …</code>.</li>
+    <li><strong>model run</strong> — shared by every model job: <code>$SANDMAN_ENCODER</code> here, a command
+      line run by <code>sh -c</code> in its own process group with <code>CLAUDE_MEMORY_PIPELINE=1</code>
+      and <code>SANDMAN_NO_TAKE=1</code>, so a session it starts is never taken; by default a headless
       Claude Opus with no tools, no hooks, MCP servers or CLAUDE.md, and no saved session:
-      <code class="code">claude -p --model opus --output-format text --safe-mode --tools "" --no-session-persistence</code>.
-      Its stdin is the guidance, the contract and the data; its stdout one object, text around it ignored; exit 0.</li>
+      <code>claude -p --model opus --output-format text --safe-mode --tools "" --no-session-persistence</code>.
+      Its stdin is <code>run/&lt;job&gt;.in</code>, <code>&lt;guidance&gt;\n&lt;contract&gt;\n&lt;data&gt;</code>, its stdout and stderr <code>run/&lt;job&gt;.out</code> and
+      <code>.err</code>; a reply is exit 0 and stdout holding one object, read from its first <code>{</code> to its last <code>}</code>. The wait and the reply parse are
+      shared with <a class="link" href="recall.html#tool">recall</a>. A stop signal fails the run, the group killed.</li>
     <li><strong>sign-in</strong> — the stored interactive login expires; a token file outlives it, a year.
-      Read at each run, so a replaced file needs no restart: <code class="code">$SANDMAN_CLAUDE_TOKEN_FILE</code>, else
-      <code class="code">~/Codes/claude-oauth-token</code>, a regular file no group or other can read, its trimmed
-      text set as <code class="code">CLAUDE_CODE_OAUTH_TOKEN</code> for the command alone. The line's
-      <code class="code">token</code> says which, never the value: absent without the file (the stored login),
-      the path when used, <code class="code">refused: &lt;path&gt;: mode &lt;octal&gt;, want a regular file of mode 600</code>
-      or <code class="code">ignored: &lt;path&gt; is empty</code>, the run going ahead without it.</li>
+      Read at each run, so a replaced file needs no restart: <code>$SANDMAN_CLAUDE_TOKEN_FILE</code>, else
+      <code>~/Codes/claude-oauth-token</code>, a regular file no group or other can read, its trimmed
+      text set as <code>CLAUDE_CODE_OAUTH_TOKEN</code> for the command alone. The line's
+      <code>token</code> says which, never the value: absent without the file (the stored login),
+      the path when used, <code>refused: &lt;path&gt;: mode &lt;octal&gt;, want a regular file of mode 600</code>
+      (or the open error) or <code>ignored: &lt;path&gt; is empty</code>, the run going ahead without it. <code>--safe-mode</code> leaves auth alone;
+      <code>--bare</code> would ignore the token ⁅verified 2026-11-14 · <code>claude --help</code>, code.claude.com/docs/en/authentication⁆.</li>
     <li><strong>prompt</strong> — two parts. The contract (<a class="link" href="https://github.com/jgeschwendt/sandman/blob/main/src/prompts/encode.contract.md">src/prompts/encode.contract.md</a>)
       fixes the input layout and the reply's shape; it is built in and always sent, so no edit can break
-      parsing. The guidance, what a trace is and how to word one, is <code class="code">&lt;root&gt;/prompts/encode.md</code>
+      parsing. The guidance, what a trace is and how to word one, is <code>&lt;root&gt;/prompts/encode.md</code>
       when that file holds any text, else the built-in default
       (<a class="link" href="https://github.com/jgeschwendt/sandman/blob/main/src/prompts/encode.md">src/prompts/encode.md</a>),
       so it changes without a rebuild. A local model replaces Opus with any command that keeps the contract:
       <pre class="snippet">{"traces":[{"type":"user"|"feedback"|"project"|"reference"|"knowledge"|"playbook","name":str,"description":str,"body":str,"about":str|null,"topic":str|null}],
- "verdicts"?:[{"file":str,"verdict":"used"|"wrong"|"stale"|"irrelevant","why":str|null}]}</pre></li>
+ "verdicts"?:[{"file":str,"verdict":"used"|"wrong"|"stale"|"irrelevant","why":str|null}]}</pre>
+      <code>about</code>, <code>topic</code> and <code>why</code> may be absent; <code>topic</code> is a slug as
+      <a class="link" href="recall.html#tool"><code>remember</code></a> takes it, required for <code>knowledge</code> and <code>playbook</code> and ignored for the rest.
+      Only reflect writes <code>prompts/</code>.</li>
+    <li><strong>failed</strong> — <code>error</code> is one line, 400 characters, and no file is written:
+      <pre class="snippet">exit status: &lt;n&gt;: &lt;stderr&gt;
+timed out after &lt;ms&gt; ms              $SANDMAN_ENCODE_MS; the group killed
+output: &lt;parse error&gt;
+output: not a trace: &lt;it&gt;
+output: not a verdict: &lt;it&gt;          verdicts neither absent, null nor a list, or a verdict off its shape</pre></li>
+    <li><strong>written</strong> — one file per trace, <code>about:</code> and <code>topic:</code> when given, then per verdict in reply order
+      <a class="link" href="#cycle-rethink">rethink</a>'s line and example (<code>by</code> <code>encode</code>, <code>session</code> the episode's), then the encode line,
+      <code>ids</code> in reply order:
+      <pre class="snippet">---
+id: &lt;12 hex, minted&gt;
+name: &lt;one-lined, 200&gt;
+description: &lt;one-lined, 400&gt;
+type: &lt;type&gt;
+created: &lt;now&gt;
+about: &lt;one-lined, 400&gt;?
+topic: &lt;slug&gt;?
+session: &lt;uuid&gt;
+archived: &lt;path&gt;
+source: encode &lt;now&gt; · &lt;uuid&gt; · model=&lt;the word after --model in the command, else its first word&gt;
+---
+
+&lt;body, trimmed&gt;</pre></li>
     <li><strong>homing</strong> — a session's cwd says little about what a fact concerns
-      (<a class="link" href="recall.html#problem">the problem</a>). A <code class="code">knowledge</code> or
-      <code class="code">playbook</code> trace is homed by its <code class="code">topic</code>, in <code class="code">traces/@&lt;topic&gt;/</code>
+      (<a class="link" href="recall.html#problem">the problem</a>). A <code>knowledge</code> or
+      <code>playbook</code> trace is homed by its <code>topic</code>, in <code>traces/@&lt;topic&gt;/</code>
       (<a class="link" href="knowledge.html#store">the knowledge store</a>). Any other
-      trace names its repository in <code class="code">about</code>; the bank is that directory's key when it is an absolute path to an existing
-      directory, else the episode cwd's, else <code class="code">$HOME</code>'s. A key is the
+      trace names its repository in <code>about</code>; the bank is that directory's key when it is an absolute path to an existing
+      directory, else the episode cwd's, else <code>$HOME</code>'s. A key is the earlier sandman's
+      <code>Bank::key_for(project::root(dir))</code> (<code>project</code>, <code>common</code>): the
       directory a linked worktree sits in, the checkout a nested worktree belongs to, else the directory itself,
-      every byte not alphanumeric <code class="code">-</code>. The trace lands at
-      <code class="code">traces/&lt;bank&gt;/&lt;type&gt;_&lt;slug&gt;.md</code> by temp file and rename, the slug the bank
-      format's (the name lowercased, non-alphanumeric runs <code class="code">_</code>, 60 characters),
-      <code class="code">_2</code>, <code class="code">_3</code> on a clash.</li>
+      every byte not alphanumeric <code>-</code>. The trace lands at
+      <code>traces/&lt;bank&gt;/&lt;type&gt;_&lt;slug&gt;.md</code> by temp file and rename, the slug the bank
+      format's (<code>slug::slug</code>: the name lowercased, non-alphanumeric runs <code>_</code>, trimmed, 60 characters),
+      <code>_2</code>, <code>_3</code> on a clash.</li>
     <li><strong>stop</strong> — a stop signal or shutdown request kills the model's group and writes no
-      line, so the job runs again after the next start. <code class="code">failed</code> is final: the tick
+      line, so the job runs again after the next start. <code>failed</code> is final: the tick
       never retries it; removing its line from the ledger does.</li>
   </ul>
   <pre class="snippet">---
@@ -545,18 +610,19 @@ Why: "mocks hid a real ordering bug last year".</pre>
       integrates them with what the bank holds; a trace or a verdict revising a memory is reconsolidation. Nothing
       waits for a person.</p>
   </header>
-  <p>One bank a tick, derived from disk: of the
-    banks holding a trace or a note judged (a <code class="code">wrong</code> or <code class="code">stale</code> verdict since its
-    body last changed), a topic's <code class="code">@&lt;topic&gt;</code> among them, whose newest trace
-    <code class="code">created</code> and verdict are older than <code class="code">$SANDMAN_CONSOLIDATE_QUIET_MS</code>
-    (600 000, so a burst of episodes lands first), the one whose oldest is oldest. It needs a trace newer than its last
-    <code class="code">failed</code> consolidate, or a verdict newer than its last consolidate of either outcome, so a
+  <p>At most one bank a tick, only when no episode waits (never in the tick of an encode), derived from disk: of the
+    banks holding a trace file (the <code>notes</code> reader's) or a note judged (a <code>rethink</code> line naming it, by <code>file</code>, else <code>id</code>, with verdict
+    <code>wrong</code> or <code>stale</code> and <code>at</code> after its <code>updated</code>, else <code>created</code>),
+    a topic's <code>@&lt;topic&gt;</code> among them, whose newest trace
+    <code>created</code> and judged verdict <code>at</code> are at or before now − <code>$SANDMAN_CONSOLIDATE_QUIET_MS</code>
+    (600 000, so a burst of episodes lands first), the one whose earliest such time is earliest. A topic's keeps take <code>knowledge</code> or <code>playbook</code>, a bank's the four memory types. It needs a trace newer than its last
+    <code>failed</code> consolidate, or a verdict newer than its last consolidate of either outcome, so a
     bad reply never storms and a verdict left standing is answered once. The model run is encode's, with
-    <code class="code">$SANDMAN_CONSOLIDATOR</code> and <code class="code">$SANDMAN_CONSOLIDATE_MS</code> (600 000), its guidance
-    <code class="code">&lt;root&gt;/prompts/consolidate.md</code> else the default, then its contract
+    <code>$SANDMAN_CONSOLIDATOR</code> and <code>$SANDMAN_CONSOLIDATE_MS</code> (600 000), its guidance
+    <code>&lt;root&gt;/prompts/consolidate.md</code> else the default, then its contract
     (<a class="link" href="https://github.com/jgeschwendt/sandman/blob/main/src/prompts/consolidate.contract.md">src/prompts/consolidate.contract.md</a>),
-    then the bank. A topic's runs the same way with <code class="code">knowledge/&lt;topic&gt;/</code> in place of
-    <code class="code">memories/&lt;bank&gt;/</code> (<a class="link" href="knowledge.html#write">how a page is written</a>):</p>
+    then the bank. A topic's runs the same way with <code>knowledge/&lt;topic&gt;/</code> in place of
+    <code>memories/&lt;bank&gt;/</code> (<a class="link" href="knowledge.html#write">how a page is written</a>):</p>
   <pre class="snippet"># bank
 -work-ledger-api
 
@@ -578,49 +644,67 @@ Why: "mocks hid a real ordering bug last year".</pre>
 
 # elsewhere
 - knowledge/postgres/knowledge_job_queues.md · Postgres job queues · Queueing jobs in Postgres: SKIP LOCKED, one table</pre>
-  <p>Memories go whole while their bytes fit <code class="code">$SANDMAN_CONSOLIDATE_BYTES</code> (300 000); the rest
-    are listed, and the contract says a listed memory may not be changed; <code class="code"># judged</code>, absent when
-    empty, lists each verdict a memory answers to, <code class="code">-</code> for no reason; <code class="code"># elsewhere</code>,
-    absent when empty, at most 5 notes of other banks and topics, recall's candidates, whose cached embedding has cosine
-    at least <code class="code">$SANDMAN_NEAR</code> (0.8) with a trace's or memory's, nearest first, a tie in reader
+  <p>A trace goes as its whole file, trailing whitespace trimmed. Memories go whole, by file, while their bytes fit <code>$SANDMAN_CONSOLIDATE_BYTES</code> (300 000); the rest
+    are listed (<code>- &lt;file&gt; · &lt;name&gt; · &lt;description&gt;</code>, the section absent when all fit, <code># memories</code> without any), and the contract says a listed memory may not be changed; <code># judged</code>, absent when
+    empty, lists each verdict a memory answers to, memories by file, <code>- &lt;file&gt; · wrong|stale · &lt;why one-lined to 400, else -&gt;</code>; <code># elsewhere</code>,
+    absent when empty, <code>- &lt;path&gt; · &lt;name&gt; · &lt;description, 160&gt;</code> for at most 5 notes of other banks and topics, recall's candidates (<code>pool</code>), whose cached embedding
+    (<code>embeddings.jsonl</code> by <code>hash(excerpt(note, label(bank)))</code>; nothing is embedded here) has cosine
+    at least <code>$SANDMAN_NEAR</code> (0.8) with a cached one of this bank's traces or memories, by their best cosine, nearest first, a tie in reader
     order, never written. The reply is
-    <code class="code">{"ops":[…]}</code>:</p>
+    <code>{"ops":[…]}</code>:</p>
   <div class="table-wrap">
   <table data-table>
     <thead>
       <tr><th>op</th><th>means</th><th>applied</th></tr>
     </thead>
     <tbody>
-      <tr><td><code class="code">{"op":"keep","trace","type","name","description","body"}</code></td><td>the trace becomes a memory</td><td><code class="code">memories/&lt;bank&gt;/&lt;type&gt;_&lt;slug&gt;.md</code>, encode's slug and clash; <code class="code">created</code>, <code class="code">about</code>, <code class="code">topic</code>, <code class="code">session</code>, <code class="code">archived</code> from the trace</td></tr>
-      <tr><td><code class="code">{"op":"merge","trace","memory","description","body"}</code></td><td>the trace revises or extends the memory</td><td>the memory rewritten in place: its other keys kept in order, <code class="code">description</code> and <code class="code">source</code> replaced, <code class="code">updated</code> set, the body replaced</td></tr>
-      <tr><td><code class="code">{"op":"merge","memories":[…],"type","name","description","body"}</code></td><td>two or more memories hold one fact</td><td>a <a class="link" href="#cycle-note">new note</a>, keep's slug: <code class="code">created</code> now, <code class="code">topic</code> a topic's, an id minted for a parent without; the parents leave the bank</td></tr>
-      <tr><td><code class="code">{"op":"revise","memory","description","body"}</code></td><td>a judged memory corrected</td><td>as a merge's write, without a trace; only a memory <code class="code"># judged</code> lists</td></tr>
-      <tr><td><code class="code">{"op":"retitle","memory","name","description"}</code></td><td>a better name</td><td>its keys and body kept, <code class="code">name</code> and <code class="code">description</code> replaced, under keep's slug for the new name</td></tr>
-      <tr><td><code class="code">{"op":"rehome","memory","bank"}</code></td><td>it belongs to another bank</td><td>unchanged but its <code class="code">topic</code>, under keep's slug in that bank: one of the same kind (a bank's, or a topic's <code class="code">@&lt;topic&gt;</code>) already on disk</td></tr>
-      <tr><td><code class="code">{"op":"graduate","memories":[…],"topic","type","name","description","body","reason"}</code></td><td>one or more memories are a topic's knowledge (rung 1)</td><td>a new trace under <code class="code">traces/@&lt;topic&gt;/</code>, as a merge of memories writes, <code class="code">type</code> <code class="code">knowledge</code> or <code class="code">playbook</code>; the memories leave the bank</td></tr>
-      <tr><td><code class="code">{"op":"prune","trace","reason"}</code></td><td>the trace does not hold</td><td>nothing enters the bank</td></tr>
-      <tr><td><code class="code">{"op":"prune","memory","reason"}</code></td><td>a trace shows the memory stale</td><td>the memory leaves the bank</td></tr>
+      <tr><td><code>{"op":"keep","trace","type","name","description","body"}</code></td><td>the trace becomes a memory</td><td><code>memories/&lt;bank&gt;/&lt;type&gt;_&lt;slug&gt;.md</code>, encode's slug and clash; <code>created</code>, <code>about</code>, <code>topic</code>, <code>session</code>, <code>archived</code> from the trace</td></tr>
+      <tr><td><code>{"op":"merge","trace","memory","description","body"}</code></td><td>the trace revises or extends the memory</td><td>the memory rewritten in place: its other keys kept in order, <code>description</code> and <code>source</code> replaced, <code>updated</code> set, the body replaced</td></tr>
+      <tr><td><code>{"op":"merge","memories":[…],"type","name","description","body"}</code></td><td>two or more memories hold one fact</td><td>a <a class="link" href="#cycle-note">new note</a>, keep's slug: <code>created</code> now, <code>topic</code> a topic's, an id minted for a parent without; the parents leave the bank</td></tr>
+      <tr><td><code>{"op":"revise","memory","description","body"}</code></td><td>a judged memory corrected</td><td>as a merge's write, without a trace; only a memory <code># judged</code> lists</td></tr>
+      <tr><td><code>{"op":"retitle","memory","name","description"}</code></td><td>a better name</td><td>its keys and body kept, <code>name</code> and <code>description</code> replaced, under keep's slug for the new name</td></tr>
+      <tr><td><code>{"op":"rehome","memory","bank"}</code></td><td>it belongs to another bank</td><td>unchanged but its <code>topic</code>, under keep's slug in that bank: one of the same kind (a bank's, or a topic's <code>@&lt;topic&gt;</code>) already on disk</td></tr>
+      <tr><td><code>{"op":"graduate","memories":[…],"topic","type","name","description","body","reason"}</code></td><td>one or more memories are a topic's knowledge (rung 1)</td><td>a new trace under <code>traces/@&lt;topic&gt;/</code>, as a merge of memories writes, <code>type</code> <code>knowledge</code> or <code>playbook</code>; the memories leave the bank</td></tr>
+      <tr><td><code>{"op":"prune","trace","reason"}</code></td><td>the trace does not hold</td><td>nothing enters the bank</td></tr>
+      <tr><td><code>{"op":"prune","memory","reason"}</code></td><td>a trace shows the memory stale</td><td>the memory leaves the bank</td></tr>
     </tbody>
   </table>
   </div>
   <ul class="stack claims" role="list">
     <li><strong>checked</strong> — every trace named by exactly one op, every file named present in the input, a
       memory (a merge's parents too) named at most once and never a listed one, a revise only on a judged one;
-      otherwise the whole reply is rejected and nothing changes.</li>
-    <li><strong>applied</strong> — every write staged beside its target first (a failure removes them and
-      fails); then every named trace, and every merged or pruned memory as it stood, renamed to
-      <code class="code">.pruned/&lt;yyyy&gt;/&lt;mm&gt;/&lt;dd&gt;/&lt;HHMMSS&gt;-&lt;bank&gt;-&lt;file&gt;</code> beside the reply,
-      <code class="code">…-&lt;bank&gt;-ops.json</code>, reasons included; then the writes renamed in. Nothing is deleted.</li>
-    <li><strong>stamped</strong> — a kept or merged memory's <code class="code">source</code> is
-      <code class="code">consolidate &lt;now&gt; · &lt;the trace's session, else -&gt; · model=&lt;model&gt;</code>; a merge or a
-      revise replaces the earlier one, which <code class="code">.pruned/</code> keeps, and a retitle keeps it. Its <code class="code">id</code> (minted when missing), <code class="code">from:</code> and
-      <code class="code">sessions:</code> are <a class="link" href="#cycle-note">the note</a> continuing. <code class="code">MEMORY.md</code> is never read or written.</li>
-    <li><strong>lines</strong> — once applied, one <a class="link" href="#cycle-rewrite">rewrite line</a> per op, each input
-      as it stood and where it went, then the consolidate line.</li>
+      otherwise the whole reply is rejected, <code>failed</code>, and nothing changes. Values are strings, and of <code>trace</code>, <code>memory</code> and
+      <code>memories</code> an op carries exactly those shown. <code>output: trace not named: &lt;file&gt;</code>; <code>output: not an op: &lt;it&gt;</code> when
+      <code>ops</code> is not an array, a file is not in the input, a listed memory is named, a trace or memory is named twice, or an op is none of the nine: a keep
+      or a merge of memories with a type its bank does not take, a prune naming both or neither, a revise of a memory not judged, a rehome to this bank, to one of
+      the other kind (a bank's from a topic's or back) or to one with no directory under <code>memories/</code> or <code>knowledge/</code>, a graduation's
+      <code>topic</code> not a slug; and the model run's errors.</li>
+    <li><strong>applied</strong> — every write staged as <code>.&lt;file&gt;.&lt;pid&gt;</code> beside its target first (a failure removes them all and
+      fails); then every named trace, and every named memory as it stood, renamed to
+      <code>.pruned/&lt;yyyy&gt;/&lt;mm&gt;/&lt;dd&gt;/&lt;HHMMSS&gt;-&lt;bank&gt;-&lt;file&gt;</code> (UTC; <code>&lt;HHMMSS&gt;-&lt;n&gt;-…</code> on a clash) beside the reply,
+      <code>…-&lt;bank&gt;-ops.json</code>, compact, reasons included; then the staged writes renamed in. Nothing is deleted.</li>
+    <li><strong>written</strong> — a keep: <code>id</code> (minted when the trace has none), <code>created</code>, <code>about</code>, <code>topic</code>,
+      <code>session</code>, <code>archived</code> from the trace and <code>name</code>, <code>description</code>, <code>type</code> from the op, in
+      <a class="link" href="#encode">encode</a>'s order. A merge of a trace, and a revise: the memory's frontmatter kept in order, its <code>id</code> first (minted when it has none),
+      <code>description</code> and <code>source</code> replaced, <code>updated: &lt;now&gt;</code> set (appended when absent), the op's body. A retitle: the same without the
+      stamp or <code>updated</code>. A rehome: the same with only <code>topic</code> set (a topic's, else dropped). On each, before <code>source:</code>:
+      <code>from:</code> the union of the inputs' <code>from:</code> ids, <code>origin:</code> the memory's, else the trace's, only when there is neither
+      <code>from:</code> nor <code>sessions:</code>, and <code>sessions:</code> the union of the inputs' <code>sessions</code> (chart's), each absent when empty.
+      A merge of memories, and a graduation (a trace under <code>traces/@&lt;topic&gt;/</code>, which that topic's consolidate keeps or merges like any trace): <code>id</code> minted,
+      <code>name</code>, <code>description</code>, <code>type</code>, <code>created: &lt;now&gt;</code>, <code>topic</code> (the topic's), <code>from:</code> the parents'
+      ids sorted, the stamp.</li>
+    <li><strong>stamped</strong> — a kept or merged memory's <code>source</code> is
+      <code>consolidate &lt;now&gt; · &lt;the trace's session, else -&gt; · model=&lt;model&gt;</code>; a merge or a
+      revise replaces the earlier one, which <code>.pruned/</code> keeps, and a retitle keeps it. Its <code>id</code> (minted when missing), <code>from:</code> and
+      <code>sessions:</code> are <a class="link" href="#cycle-note">the note</a> continuing. <code>MEMORY.md</code> is never read or written.</li>
+    <li><strong>lines</strong> — once applied, one <a class="link" href="#cycle-rewrite">rewrite line</a> per op, then the consolidate line. <code>from</code> is each input
+      as it stood, the trace, then the memory or the parents in order: <code>digest</code> the SHA-256 hex of its file, <code>id</code> (null without one),
+      <code>path</code> what <code>show</code> takes, <code>sessions</code> chart's; <code>to</code> the <code>{"id","path"}</code> of the note written, null for a prune;
+      <code>reason</code> the prune's or the graduation's, else null; <code>model</code> the consolidator's.</li>
     <li><strong>stop</strong> — as encode's: no line, the bank runs again after the next start.</li>
   </ul>
   <pre class="snippet">{"at":…,"bank":…,"error":"&lt;one line&gt;"?,"kind":"consolidate","kept":n,"machine":…,"merged":n,"order":{…}?,"outcome":"consolidated"|"reverted"|"failed","pruned":n,"token":…?}</pre>
-  <p><code class="code">merged</code> counts both merges; <code class="code">order</code>, on a consolidated or reverted line, is the
+  <p><code>merged</code> counts both merges; <code>order</code>, on a consolidated or reverted line, is the
     <a class="link" href="#cycle-rewrite">order measure</a>.</p>
 </section>
 
@@ -634,11 +718,12 @@ Why: "mocks hid a real ordering bug last year".</pre>
       and may rewrite recall's selection question. No step waits for a person; the contracts stay fixed in the binary.</p>
   </header>
   <p>At most once per
-    <code class="code">$SANDMAN_REFLECT_MS</code> (604 800 000, a week) after this machine's latest
-    <code class="code">reflect</code> line, and only when at least <code class="code">$SANDMAN_REFLECT_MIN</code> (5) encode
-    or consolidate model runs follow it: no evidence, no run and no line. The model run is encode's, with
-    <code class="code">$SANDMAN_REFLECTOR</code> and <code class="code">$SANDMAN_REFLECTOR_MS</code> (600 000), its guidance
-    <code class="code">&lt;root&gt;/prompts/reflect.md</code> else the default
+    <code>$SANDMAN_REFLECT_MS</code> (604 800 000, a week) after this machine's latest
+    <code>reflect</code> line, and only when at least <code>$SANDMAN_REFLECT_MIN</code> (5) encode
+    or consolidate model runs follow it (a line of this machine with <code>kind</code> <code>consolidate</code>, or <code>encode</code> with outcome
+    <code>encoded</code> or <code>failed</code>), in a tick with no rollback, no episode waiting and no quiet bank: no evidence, no run and no line. The model run is encode's, with
+    <code>$SANDMAN_REFLECTOR</code> and <code>$SANDMAN_REFLECTOR_MS</code> (600 000), its guidance
+    <code>&lt;root&gt;/prompts/reflect.md</code> else the default
     (<a class="link" href="https://github.com/jgeschwendt/sandman/blob/main/src/prompts/reflect.md">src/prompts/reflect.md</a>), then its contract
     (<a class="link" href="https://github.com/jgeschwendt/sandman/blob/main/src/prompts/reflect.contract.md">reflect.contract.md</a>), then:</p>
   <pre class="snippet">&lt;guidance job="encode"&gt;
@@ -679,51 +764,75 @@ Does the agent need this memory to carry out the request correctly?
 - 0a1b2c3d4e5f · -work/feedback_no_closing_summary.md · No closing summary — every reply: no closing summary · relearned in 3 sessions</pre>
   <ul class="stack claims" role="list">
     <li><strong>evidence</strong> — since the latest reflect line, a section each, absent when empty: every model run's
-      ledger line; each op of the <code class="code">.pruned/…-ops.json</code> written since, its body cut; memories merged
-      more than once; each <code class="code">remember</code> line with its trace's name and description, live or moved
+      ledger line; each op of the <code>.pruned/…-ops.json</code> written since, its body cut; memories merged
+      more than once; each <code>remember</code> line with its trace's name and description, live or moved
       aside; and <a class="link" href="recall.html#record">recall's</a> sends per memory against
-      <code class="code">show</code> lines of the same session, listing those sent three times or more and never read; the label-0 examples
-      since, <code class="code"># irrelevant</code>; the
-      ladder's <code class="code"># standing</code> and <code class="code"># relearned</code>. Cut
-      like encode's digest past <code class="code">$SANDMAN_REFLECT_BYTES</code> (300 000); the guidance and the question in force go whole.
-      <a class="link" href="#cycle-strength">Decay</a> runs first, so a decayed note is in no section.</li>
-    <li><strong>propose</strong> — <code class="code">null</code> leaves a job alone; another shape, or a guidance
-      over <code class="code">$SANDMAN_GUIDANCE_BYTES</code> (12 000), fails the review whole, so guidance cannot grow
-      without bound, and so does a <code class="code">propose</code> entry off its shape (<a class="link" href="#cycle-graduate">the ladder</a>).
+      <code>show</code> lines of the same session, listing those sent three times or more and never read; the label-0 examples
+      since, <code># irrelevant</code>; the
+      ladder's <code># standing</code> and <code># relearned</code>. Cut
+      like encode's digest past <code>$SANDMAN_REFLECT_BYTES</code> (300 000); the guidance and the question in force go whole.
+      <a class="link" href="#cycle-strength">Decay</a> runs first, so a decayed note is in no section. Each section is <code># &lt;title&gt;</code>,
+      <code>- &lt;item&gt;</code> lines and a blank line; the lines counted are this machine's:
+      <pre class="snippet"># runs                 each model run's line, compact
+# ops                  &lt;bank&gt;: &lt;op without body&gt;, per op of each .pruned/**/&lt;HHMMSS&gt;-&lt;bank&gt;-ops.json whose mtime is after the latest reflect line's at
+# merged again         &lt;bank&gt;/&lt;memory&gt; · merged &lt;n&gt; times, for a memory those ops merge more than once
+# remembered by hand   &lt;name&gt; — &lt;description&gt; (&lt;file&gt;), per remember line, the trace read at its file, else the .pruned/ file ending -&lt;bank&gt;-&lt;file&gt;
+# sent, never read     &lt;file&gt; · sent &lt;n&gt; times, never shown: sent by recall lines at least 3 times, none in a session with a show line of that file since
+# irrelevant           &lt;path&gt; · &lt;cue, 160&gt;, per label-0 example in eval/recall.jsonl since
+# standing|relearned   &lt;id&gt; · &lt;path&gt; · &lt;name&gt; — &lt;description, 160&gt; · used|relearned in &lt;n&gt; sessions, per memory or page with an id, by id</pre>
+      The data opens <code>&lt;guidance job="encode"&gt;\n&lt;in force, trimmed&gt;\n&lt;/guidance&gt;\n&lt;guidance job="consolidate"&gt;…&lt;/guidance&gt;\n&lt;question&gt;\n&lt;recall's in force, trimmed&gt;\n&lt;/question&gt;\n\n# since\n&lt;the latest reflect line's at, else the start&gt;\n\n</code>.</li>
+    <li><strong>propose</strong> — <code>null</code> leaves a job alone; another shape, or a guidance
+      over <code>$SANDMAN_GUIDANCE_BYTES</code> (12 000), fails the review whole, so guidance cannot grow
+      without bound, and so does a <code>propose</code> entry off its shape (<a class="link" href="#cycle-graduate">the ladder</a>).
       reflect never rewrites its own guidance or a contract.
-      <pre class="snippet">{"encode":str|null,"consolidate":str|null,"question"?:str|null,"reason":str,"propose"?:[…]}</pre></li>
-    <li><strong>replay</strong> — per proposal, the latest <code class="code">$SANDMAN_REFLECT_REPLAY</code> (3) inputs
-      run through the job's own model command under the guidance in force and under the new one, writing nothing; then
-      one judge run per input (<code class="code">$SANDMAN_REFLECTOR</code>,
+      <pre class="snippet">{"encode":str|null,"consolidate":str|null,"question"?:str|null,"reason":str,"propose"?:[…]}
+
+output: not a proposal: &lt;it&gt;
+output: &lt;job&gt; guidance over &lt;n&gt; bytes          question one of the jobs here
+output: not a verdict: &lt;it&gt;                    a judge's reply off its shape
+question: &lt;scorer&gt;: &lt;cause&gt;[; …]               no scorer answering an example</pre></li>
+    <li><strong>replay</strong> — per job with a string, <code>consolidate</code> then <code>encode</code>, the latest <code>$SANDMAN_REFLECT_REPLAY</code> (3) inputs
+      run through the job's own model command under the guidance in force and under the new one, writing nothing but <code>run/&lt;job&gt;.*</code>; then
+      one judge run per input (<code>$SANDMAN_REFLECTOR</code>,
       <a class="link" href="https://github.com/jgeschwendt/sandman/blob/main/src/prompts/judge.md">judge.md</a>, <a class="link" href="https://github.com/jgeschwendt/sandman/blob/main/src/prompts/judge.contract.md">judge.contract.md</a>)
-      sees the input and the two replies as <code class="code"># a</code> and <code class="code"># b</code> in a random
-      order and answers <code class="code">{"better":"a"|"b"|"same","reason"}</code>. Adopted only when an input was
-      replayed and the old won none. Encode's inputs are the latest encoded episodes whose archive still exists, the
-      digest rebuilt. Consolidate's are the latest <code class="code">.pruned/</code> replies, each bank rebuilt: the
-      traces it consumed and the memories it merged or pruned as they stood, beside the bank's other memories now, less
-      those whose <code class="code">created</code> and <code class="code">session</code> match a consumed trace (its
+      (<code>$SANDMAN_REFLECTOR_MS</code>) sees <code># job\n&lt;job&gt;\n\n# input\n&lt;input&gt;\n# a\n&lt;reply&gt;\n\n# b\n&lt;reply&gt;\n</code>, the two replies' order from
+      <code>/dev/urandom</code>, and answers <code>{"better":"a"|"b"|"same","reason"}</code>, of which <code>better</code> alone is read. Adopted only when an input was
+      replayed and the old won none. Encode's inputs: per <code>encode</code> line of this machine with outcome <code>encoded</code>, newest first, whose session's
+      latest end has a file at <code>archived</code>, the
+      digest of that end rebuilt. Consolidate's: per <code>.pruned/**/&lt;HHMMSS&gt;-&lt;bank&gt;-ops.json</code>, newest path first, the bank's input rebuilt
+      (memories within <code>$SANDMAN_CONSOLIDATE_BYTES</code>): the
+      traces its ops name and the memories they name by <code>memory</code> as they stood, read beside it as <code>&lt;HHMMSS&gt;-&lt;bank&gt;-&lt;file&gt;</code> (a merge's
+      parents are not rebuilt), then the bank's or topic's other memories now, by file, less
+      those whose <code>created</code> and <code>session</code> equal a consumed trace's (its
       keeps). A later run's changes to those others show through: close, not exact.</li>
     <li><strong>question</strong> — a proposed selection question is scored with the one in force over the latest
-      <code class="code">$SANDMAN_EVAL_CAP</code> (50) examples whose note is a candidate: one question per example to
-      the decision models, recall's order, state the example's repository and cue, right when the noul is .5 or more for
-      label 1 and under for label 0. Adopted when it scores no worse, as guidance is, to
-      <code class="code">prompts/question.md</code>, which recall reads; no scorer answering fails the review.</li>
+      <code>$SANDMAN_EVAL_CAP</code> (50) examples whose note is a candidate: one question per example to
+      the decision models, recall's order (one <a class="link" href="recall.html#tool"><code>decide</code></a>, <code>$SANDMAN_RECALL_MS</code> each, of
+      <code>{"0":{"instructions":"Memory (&lt;label&gt;): &lt;name&gt; — &lt;description, 160&gt;. &lt;question&gt;","type":"noul"}}</code>), state
+      <code>repository: &lt;about&gt;\n&lt;cue&gt;</code>, else the cue, right when the noul is .5 or more for
+      label 1 and under for label 0, the share to 3 places: <code>replay.question</code>'s <code>{"new","old"}</code>, null without an example. Adopted when both
+      scored and the new is no lower, as guidance is, to
+      <code>prompts/question.md</code>, which recall reads; no scorer answering an example fails the review.</li>
     <li><strong>adopt</strong> — the guidance in force, the built-in default included, copied to
-      <code class="code">prompts/.history/&lt;yyyy&gt;/&lt;mm&gt;/&lt;dd&gt;/&lt;HHMMSS&gt;-&lt;job&gt;.md</code>, then the new
-      one written to <code class="code">prompts/&lt;job&gt;.md</code> by temp file and rename; the job's next run reads it.</li>
+      <code>prompts/.history/&lt;yyyy&gt;/&lt;mm&gt;/&lt;dd&gt;/&lt;HHMMSS&gt;-&lt;job&gt;.md</code>, then the new
+      one written to <code>prompts/&lt;job&gt;.md</code>, both by temp file and rename; the job's next run reads it. reflect never writes
+      <code>prompts/reflect.md</code>, <code>prompts/judge.md</code> or a contract.</li>
     <li><strong>roll back</strong> — when the latest reflect line adopted a job and that job's first two model runs
       since both failed, the next tick, before any other job, restores the version the line kept, the failing one kept
-      under <code class="code">.history/</code> in turn: outcome <code class="code">reverted</code>. Any later reflect line
+      under <code>.history/</code> in turn, put in force as an adoption is: outcome <code>reverted</code>, <code>reason</code>
+      <code>its next two runs failed</code>. Any later reflect line
       ends the watch.</li>
     <li><strong>stop</strong> — as encode's: the group killed, no line, the review again after the next start. Every
-      other outcome, <code class="code">failed</code> too, waits out the week.</li>
+      other outcome, <code>failed</code> too, waits out the week.</li>
   </ul>
   <pre class="snippet">{"at":…,"error":"&lt;one line&gt;"?,"history":{"&lt;job&gt;":"prompts/.history/…"},"kind":"reflect","machine":…,"order"?:{…},"outcome":"adopted"|"kept"|"failed"|"reverted",
  "proposed"?:n,"pruned"?:n,"reason":"&lt;one line&gt;"?,"replay":{"&lt;job&gt;":{"new":n,"old":n,"same":n},"question"?:{"new","old"}}?,"reverted"?:true,"token":…?}</pre>
-  <p><code class="code">order</code> is the store's before decay and after the pass, <code class="code">pruned</code>
-    decay's retirements that stand, both on a failed review too; <code class="code">proposed</code> the intentions written;
-    <code class="code">reverted</code> true when a decay retirement was put back.
-    <code class="code">kept</code> means no guidance was proposed, the old won a replay, or there was nothing to replay
+  <p>One line through <code>mark</code>'s writer, logged to <code>serve.log</code> as <code>event</code> <code>reflect</code>. <code>history</code> maps each job
+    put in force to the root-relative copy of the version it replaced; <code>outcome</code> is <code>adopted</code> when any was; <code>replay</code> is per proposed job.
+    <code>order</code> is the store's before decay and after the pass, <code>merges</code> 0, <code>pruned</code>
+    decay's retirements that stand, both on a failed review too; <code>proposed</code> the intentions written;
+    <code>reverted</code> true when a decay retirement was put back.
+    <code>kept</code> means no guidance was proposed, the old won a replay, or there was nothing to replay
     (all three counts 0). One review costs one model run plus three per input replayed: at most 19 with the defaults.</p>
 </section>
 
@@ -735,7 +844,7 @@ Does the agent need this memory to carry out the request correctly?
   </header>
   <figure class="figure">
     <div class="chart-frame life" id="cycle-loop">
-      <svg width="800" height="410" viewBox="0 0 800 410" role="img" aria-label="the memory cycle: session, archive, trace, memory or knowledge, recall, rethink, strength, then decay, reconsolidate or graduate; reconsolidate returns to the store, decay leads to release, and release deletes the archived transcript">
+      <svg width="800" height="410" viewBox="0 0 800 410" aria-label="The memory cycle, from a session to release.">
         <defs>
           <marker id="cycle-head" viewBox="0 0 8 8" refX="8" refY="4" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L8,4L0,8Z" /></marker>
         </defs>
@@ -774,8 +883,8 @@ Does the agent need this memory to carry out the request correctly?
 
   <h3 class="h3" id="cycle-note">The note</h3>
   <p>Every memory, knowledge page and trace is a memory file whose frontmatter carries its identity and provenance, and
-    never a <code class="code">strength:</code>, <a class="link" href="#cycle-strength">counted</a> from the ledger; writers put <code class="code">id</code> first, <code class="code">from</code>
-    and <code class="code">origin</code> just before <code class="code">sessions</code>:</p>
+    never a <code>strength:</code>, <a class="link" href="#cycle-strength">counted</a> from the ledger; writers put <code>id</code> first, <code>from</code>
+    and <code>origin</code> just before <code>sessions</code>:</p>
   <pre class="snippet">---
 id: 3f9a0c1d2b4e                 12 lowercase hex from /dev/urandom, minted once, never changed
 name … archived                  the note's fields (encode)
@@ -786,27 +895,27 @@ source: &lt;stamp&gt;                  the writer's stamp
 updated: &lt;now&gt;                   once revised
 ---</pre>
   <ul class="stack claims" role="list">
-    <li><strong>source</strong> — no writer produces a note without one: <code class="code">sessions</code> (chart's, from
-      <code class="code">sessions:</code>, <code class="code">session:</code> and the stamp), <code class="code">from:</code>, or
-      <code class="code">origin:</code>; never <code class="code">-</code> or an empty value. <code class="code">remember</code>
-      without <code class="code">--session</code> writes <code class="code">origin: hand</code>.</li>
+    <li><strong>source</strong> — no writer produces a note without one: <code>sessions</code> (chart's, from
+      <code>sessions:</code>, <code>session:</code> and the stamp), <code>from:</code>, or
+      <code>origin:</code>; never <code>-</code> or an empty value. <code>remember</code>
+      without <code>--session</code> writes <code>origin: hand</code>.</li>
     <li><strong>continuing</strong> — a keep (the trace's id), a trace merged in, a revise, a retitle and a rehome are the
-      same note: the id stays, <code class="code">sessions:</code> and <code class="code">from:</code> gain what it absorbed
+      same note: the id stays, <code>sessions:</code> and <code>from:</code> gain what it absorbed
       (the unions, so the sessions it descends from outlive the stamp a merge replaces).</li>
-    <li><strong>new</strong> — a merge of two or more notes, and a rung-1 graduation, write a new id, <code class="code">from:</code>
-      the parents, and no <code class="code">sessions:</code>, <code class="code">session:</code> or <code class="code">archived:</code>:
+    <li><strong>new</strong> — a merge of two or more notes, and a rung-1 graduation, write a new id, <code>from:</code>
+      the parents, and no <code>sessions:</code>, <code>session:</code> or <code>archived:</code>:
       it starts clean. The parents end; their sessions stay on the rewrite line that ended them.</li>
     <li><strong>end</strong> — merged into a new note, graduated, or pruned (by consolidate, or by decay); nothing else ends a
-      note. <code class="code">forget</code> is no end: it erases.</li>
+      note. <code>forget</code> is no end: it erases.</li>
   </ul>
 
   <h3 class="h3" id="cycle-rewrite">The rewrite line and lineage</h3>
-  <p>One ledger line per note rewritten, through <code class="code">mark</code>'s writer, never edited; recall's
-    <code class="code">sent</code> entries and the <code class="code">show</code> and <code class="code">remember</code> lines
-    carry the note's <code class="code">id</code>, an encoded line its traces' <code class="code">ids</code>, and a path in an
+  <p>One ledger line per note rewritten, through <code>mark</code>'s writer, never edited; recall's
+    <code>sent</code> entries and the <code>show</code> and <code>remember</code> lines
+    carry the note's <code>id</code>, an encoded line its traces' <code>ids</code>, and a path in an
     older line resolves through these lines' paths. <a class="link" href="#consolidate">Consolidate</a>'s land in one write.
     A write that fails puts the pass back (its notes removed, its inputs renamed back) and fails it; a kill between the
-    moves and the write leaves copies no line ends, which the sweep keeps and <code class="code">check</code> names (4)
+    moves and the write leaves copies no line ends, which the sweep keeps and <code>check</code> names (4)
     for a person to restore or end:</p>
   <pre class="snippet">{"at","from":[{"digest":"&lt;SHA-256 of the file as it stood&gt;","id","path","sessions":[…]}],"kind":"rewrite","machine",
  "model":"&lt;model&gt;"|null,"op":"keep"|"merge"|"revise"|"retitle"|"rehome"|"graduate"|"prune"|"release"|"revert",
@@ -815,21 +924,21 @@ updated: &lt;now&gt;                   once revised
   <table data-table>
     <thead><tr><th>op</th><th>from → to</th><th>written by</th></tr></thead>
     <tbody>
-      <tr><td><code class="code">graduate</code></td><td>memories → a new <code class="code">traces/@&lt;topic&gt;/</code> trace (rung 1); a note → <code class="code">{"artifact"}</code> (rungs 2, 3)</td><td>consolidate; <code class="code">done</code> on the owner's approval</td></tr>
-      <tr><td><code class="code">keep</code></td><td>a trace → the same id under <code class="code">memories/</code> or <code class="code">knowledge/</code></td><td>consolidate</td></tr>
-      <tr><td><code class="code">merge</code></td><td>a trace and a note → the note; two or more notes → a new id</td><td>consolidate</td></tr>
-      <tr><td><code class="code">prune</code></td><td>a note → null</td><td>consolidate; the weekly review (decay)</td></tr>
-      <tr><td><code class="code">rehome</code></td><td>a note → the same id in another bank or topic</td><td>consolidate</td></tr>
-      <tr><td><code class="code">release</code></td><td>per archived file <code class="code">{"bytes","digest","id":null,"path","sessions":[&lt;session&gt;]}</code> → null</td><td>the tick's release job</td></tr>
-      <tr><td><code class="code">retitle</code></td><td>a note → the same id under another name and file</td><td>consolidate</td></tr>
-      <tr><td><code class="code">revert</code></td><td>a note an order op wrote → null; <code class="code">[]</code> → each note it ended, put back</td><td>a pass that fails its measure</td></tr>
-      <tr><td><code class="code">revise</code></td><td>a note → the same id, body rewritten after a <code class="code">wrong</code> or <code class="code">stale</code> verdict</td><td>consolidate</td></tr>
+      <tr><td><code>graduate</code></td><td>memories → a new <code>traces/@&lt;topic&gt;/</code> trace (rung 1); a note → <code>{"artifact"}</code> (rungs 2, 3)</td><td>consolidate; <code>done</code> on the owner's approval</td></tr>
+      <tr><td><code>keep</code></td><td>a trace → the same id under <code>memories/</code> or <code>knowledge/</code></td><td>consolidate</td></tr>
+      <tr><td><code>merge</code></td><td>a trace and a note → the note; two or more notes → a new id</td><td>consolidate</td></tr>
+      <tr><td><code>prune</code></td><td>a note → null</td><td>consolidate; the weekly review (decay)</td></tr>
+      <tr><td><code>rehome</code></td><td>a note → the same id in another bank or topic</td><td>consolidate</td></tr>
+      <tr><td><code>release</code></td><td>per archived file <code>{"bytes","digest","id":null,"path","sessions":[&lt;session&gt;]}</code> → null</td><td>the tick's release job</td></tr>
+      <tr><td><code>retitle</code></td><td>a note → the same id under another name and file</td><td>consolidate</td></tr>
+      <tr><td><code>revert</code></td><td>a note an order op wrote → null; <code>[]</code> → each note it ended, put back</td><td>a pass that fails its measure</td></tr>
+      <tr><td><code>revise</code></td><td>a note → the same id, body rewritten after a <code>wrong</code> or <code>stale</code> verdict</td><td>consolidate</td></tr>
     </tbody>
   </table>
   </div>
   <figure class="figure">
     <div class="chart-frame life" id="cycle-lineage">
-      <svg width="736" height="300" viewBox="0 0 736 300" role="img" aria-label="lineage at depth 1: an active note n merged from parents p1 and p2, whose bodies stay in .pruned; p1 was merged from a1 and a2, which survive only as rewrite lines holding their sessions">
+      <svg width="736" height="300" viewBox="0 0 736 300" aria-label="Lineage at depth 1: a note, its parents and their parents.">
         <defs>
           <marker id="lineage-head" viewBox="0 0 8 8" refX="8" refY="4" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L8,4L0,8Z" /></marker>
         </defs>
@@ -854,30 +963,36 @@ updated: &lt;now&gt;                   once revised
     </div>
     <figcaption>Lineage at depth 1. The sessions live on the generation that read them; a note born of a merge names its
       parents instead, and the ledger keeps every generation's ids, digests and sessions: the rewrite lines, chart's
-      <code class="code">lineage</code>; the oldest generation's bodies are deleted by release's depth-1 sweep.</figcaption>
+      <code>lineage</code>; the oldest generation's bodies are deleted by release's depth-1 sweep.</figcaption>
   </figure>
   <ul class="stack claims" role="list">
-    <li><strong>depth 1</strong> — <code class="code">.pruned/</code> keeps the newest copy of each active note's direct parents and of its own
+    <li><strong>depth 1</strong> — <code>.pruned/</code> keeps the newest copy of each active note's direct parents and of its own
       previous version, what a rollback needs. A pruned or graduated
-      note's body stays <code class="code">$SANDMAN_RELEASE_DAYS</code> after its line. A file the next weekly review reads (written after the latest
-      reflect line, or among the latest <code class="code">$SANDMAN_REFLECT_REPLAY</code> replies and the copies they name)
-      stays until it is not. A copy without an id is outside the lineage and stays, and so does one whose id no line
-      ends and no note holds. Only <code class="code">.pruned/&lt;yyyy&gt;/&lt;mm&gt;/&lt;dd&gt;/</code> is swept, no symlink
+      note's body stays <code>$SANDMAN_RELEASE_DAYS</code> after its line. A file the next weekly review reads (written after the latest
+      reflect line, or among the latest <code>$SANDMAN_REFLECT_REPLAY</code> replies and the copies they name)
+      stays until it is not (the latest reflect line of any machine; with none, every file stays). Of the <code>.md</code> and <code>-ops.json</code> files past those,
+      an ops reply is deleted, and a copy with a valid id that is active or ended is deleted unless it is the newest copy of its id and that id is active, a
+      <code>from:</code> of an active note, or ended with no <code>to</code> id (pruned or graduated) within the grace; logged <code>{"event":"sweep","swept":n}</code>.
+      A copy without an id is outside the lineage and stays, and so does one whose id no line
+      ends and no note holds. Only <code>.pruned/&lt;yyyy&gt;/&lt;mm&gt;/&lt;dd&gt;/</code> is swept, no symlink
       followed: a tree made by hand stays.</li>
     <li><strong>order</strong> — each consolidated and weekly
-      review line carries <code class="code">"order":{"after":{"chars","eval"?,"notes"},"before":{…},"merges":n}</code>
+      review line carries <code>"order":{"after":{"chars","eval"?,"notes"},"before":{…},"merges":n}</code>
       over the bank's or the topic's active notes, its traces among them, or the store's: their count, their files'
-      characters, and the pass's merges of notes; <code class="code">eval</code>, with an example, is the store's recall
-      evaluation: the share of <code class="code">eval/recall.jsonl</code>'s examples recall's lexical rank gets right
+      characters, and the pass's merges of notes; <code>eval</code>, with an example, is the store's recall
+      evaluation: the share of <code>eval/recall.jsonl</code>'s examples recall's lexical rank gets right
       now, a label-1 example's note (by id, followed through the rewrite lines to the note it went into, else by path)
-      among the top 5 scoring above 0, a label-0 one's not, to 3 places. A pass with an order op (a merge of notes, a
+      among the top 5 scoring above 0, a label-0 one's not, to 3 places; the note must be among recall's candidates (<code>pool</code>), the rank recall's BM25
+      (<code>bm25</code>) of every candidate for the cue alone, <code>about</code> the example's. A pass with an order op (a merge of notes, a
       graduation, a memory pruned, a decay) that lowers neither notes nor characters nor raises the score, or that
-      lowers the score, has its order ops reverted: each one's written note removed (a <code class="code">revert</code>
-      line ending it), its copies back from <code class="code">.pruned/</code> (a <code class="code">revert</code> line
-      each whose <code class="code">to</code> is the note, which no earlier end then counts), outcome
-      <code class="code">reverted</code> (<a class="link" href="#cycle-strength">decay</a>'s retirements are judged one at a time instead).
+      lowers the score, has its order ops reverted: each one's written note removed (a <code>revert</code>
+      line ending it), its copies back from <code>.pruned/</code> (a <code>revert</code> line
+      each whose <code>to</code> is the note, which no earlier end then counts), outcome
+      <code>reverted</code> (<a class="link" href="#cycle-strength">decay</a>'s retirements are judged one at a time instead).
       A trace's intake and a verdict's revise are never reverted for order. Each order op ends more notes than it
-      writes, so only the score fails a pass.</li>
+      writes, so only the score fails a pass.
+      <pre class="snippet">{"from":[&lt;the written note's entry&gt;],"kind":"rewrite","model":null,"op":"revert","reason":"order: eval &lt;before&gt; → &lt;after&gt;","to":null}
+{"from":[],…,"op":"revert",…,"to":{"id","path"}}                                  per input with an id, renamed back from its copy</pre></li>
   </ul>
 
   <h3 class="h3" id="cycle-rethink">rethink</h3>
@@ -885,25 +1000,28 @@ updated: &lt;now&gt;                   once revised
 rethink {"path":string, "verdict":string, "why"?:string, "session"?:string}       # the MCP tool, passed as --&lt;verdict&gt;</pre>
   <ul class="stack claims" role="list">
     <li><strong>at encode</strong> — the default, a cleanup on encode's one read of the transcript: the digest gains
-      <code class="code"># recalled</code>, <code class="code">- &lt;path&gt; · &lt;name&gt; — &lt;description&gt; · shown|not shown</code>
-      per note on disk (by path, else id) the session's recall lines sent and no verdict of the session judged; the reply gains
-      <code class="code">"verdicts":[{"file","verdict","why"}]</code>, one per listed note at most, optional; a file not listed, one judged twice or a
-      verdict outside the four fails the episode (<code class="code">output: not a verdict: …</code>), nothing written. Each
-      is a rethink line, <code class="code">by</code> <code class="code">encode</code>.</li>
+      <code># recalled</code>, <code>- &lt;path&gt; · &lt;name&gt; — &lt;description, 160&gt; · shown|not shown</code>
+      per note on disk, in reader order, that the session's recall lines sent (by <code>file</code>, else <code>id</code>) and no rethink line of the session names the same way,
+      <code>shown</code> when a <code>show</code> line of the session does; the reply gains
+      <code>"verdicts":[{"file","verdict","why"}]</code>, one per listed note at most, optional; a file not listed, one judged twice or a
+      verdict outside the four fails the episode (<code>output: not a verdict: …</code>), nothing written. Each
+      is a rethink line, <code>by</code> <code>encode</code>, <code>session</code> the episode's.</li>
     <li><strong>in session</strong> — optional, and it outranks encode's verdict for the same session and note. The path as
-      <code class="code">show</code> takes it; stdout <code class="code">rethink: &lt;verdict&gt; &lt;path&gt;</code>; no verdict or two,
-      exit 2; no note there, exit 1. <code class="code">cue</code> is the session's latest send of the note, by path,
-      else by id. The seed's instructions name it in one sentence.</li>
-    <li><strong>eval</strong> — each verdict on a sent note also appends an example to <code class="code">eval/recall.jsonl</code>
-      through <code class="code">mark</code>'s writer, <code class="code">irrelevant</code> label 0, the rest 1,
-      <code class="code">about</code> and <code class="code">cue</code> the send's, <code class="code">digest</code> the SHA-256 of the
-      note as judged:</li>
+      <a class="link" href="recall.html#tool"><code>show</code></a> takes it; stdout <code>rethink: &lt;verdict&gt; &lt;path&gt;</code>. Not exactly one verdict flag:
+      <code>sandman rethink: takes &lt;path&gt; first and one of --irrelevant, --used, --wrong, --stale</code>, exit 2; no note there: <code>show</code>'s line under
+      <code>sandman rethink:</code>, exit 1; nothing written either way. A failed write: <code>sandman rethink: &lt;error&gt;</code>, exit 1.
+      <code>cue</code> is that of the latest recall line of the same <code>session</code> (null matching null) whose <code>sent</code> holds the note, by <code>file</code>,
+      else by <code>id</code>. The seed's instructions name it in one sentence.</li>
+    <li><strong>eval</strong> — each verdict on a note with such a send also appends an example to <code>eval/recall.jsonl</code>
+      through <code>mark</code>'s writer (<code>eval/</code> created), <code>irrelevant</code> label 0, the rest 1,
+      <code>about</code> and <code>cue</code> the send's, <code>digest</code> the SHA-256 hex of the
+      note's file as judged:</li>
   </ul>
-  <pre class="snippet">{"at","by":"agent"|"encode","cue":&lt;the send's&gt;|null,"file","id","kind":"rethink","machine","session","verdict","why":str|null}
+  <pre class="snippet">{"at","by":"agent"|"encode","cue":&lt;the send's&gt;|null,"file":"&lt;path&gt;","id":&lt;the note's&gt;|null,"kind":"rethink","machine","session":&lt;uuid&gt;|null,"verdict","why":str|null}
 {"about","at","cue","digest","id","label":0|1,"path","session","verdict"}                  eval/recall.jsonl</pre>
   <figure class="figure">
     <div class="chart-frame life" id="cycle-verdicts">
-      <svg width="736" height="346" viewBox="0 0 736 346" role="img" aria-label="verdict paths: a send judged irrelevant counts against the recall classifier as a label-0 example and leaves the note alone; wrong or stale counts against the note; used raises the note">
+      <svg width="736" height="346" viewBox="0 0 736 346" aria-label="The verdict paths from a send to what each counts against.">
         <defs>
           <marker id="verdict-head" viewBox="0 0 8 8" refX="8" refY="4" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L8,4L0,8Z" /></marker>
         </defs>
@@ -937,31 +1055,32 @@ rethink {"path":string, "verdict":string, "why"?:string, "session"?:string}     
   <h3 class="h3" id="cycle-strength">Strength and decay</h3>
   <pre class="snippet">strength = (1 + 3·used + 1·shown − 4·judged) × 2^(−idle ÷ 14)</pre>
   <ul class="stack claims" role="list">
-    <li><strong>terms</strong> — over the ledger's lines naming the note (by path, else id): <code class="code">used</code> its <code class="code">used</code> verdicts,
-      <code class="code">shown</code> its show lines, <code class="code">judged</code> its <code class="code">wrong</code> and
-      <code class="code">stale</code> verdicts since its body last changed (a revise or a merge clears them),
-      <code class="code">idle</code> the days since the latest of its <code class="code">created</code>,
-      <code class="code">updated</code>, used verdicts and shows. <code class="code">$SANDMAN_USED_WEIGHT</code> (3),
-      <code class="code">$SANDMAN_SHOWN_WEIGHT</code> (1), <code class="code">$SANDMAN_JUDGED_WEIGHT</code> (4),
-      <code class="code">$SANDMAN_HALF_LIFE_DAYS</code> (14). <code class="code">idle</code> counts whole days to the local
-      today (<code class="code">$SANDMAN_TODAY</code>, as <a class="link" href="intentions.html">intentions</a> date), 0 for a note
+    <li><strong>terms</strong> — over the ledger lines whose <code>file</code> is the note's path or whose <code>id</code> is its id: <code>used</code> its <code>rethink</code> lines with verdict <code>used</code>,
+      <code>shown</code> its show lines, <code>judged</code> its <code>wrong</code> and
+      <code>stale</code> verdicts with <code>at</code> after its <code>updated</code>, else <code>created</code> (all of them without either): since its body last changed, so a revise or a merge clears them;
+      <code>idle</code> the days since the latest of its <code>created</code>,
+      <code>updated</code>, used verdicts and shows. <code>$SANDMAN_USED_WEIGHT</code> (3),
+      <code>$SANDMAN_SHOWN_WEIGHT</code> (1), <code>$SANDMAN_JUDGED_WEIGHT</code> (4),
+      <code>$SANDMAN_HALF_LIFE_DAYS</code> (14). <code>idle</code> counts whole days to the local
+      today (<code>$SANDMAN_TODAY</code>, as <a class="link" href="intentions.html">intentions</a> date), 0 for a note
       with none of those dates; chart rounds to 3 places, and a judged note can go below 0.</li>
-    <li><strong>floor</strong> — <code class="code">$SANDMAN_DECAY_FLOOR</code> (0.1): a note never used reaches it after 47
+    <li><strong>floor</strong> — <code>$SANDMAN_DECAY_FLOOR</code> (0.1): a note never used reaches it after 47
       days idle (14 · log₂ 10), shown once 61, used once 75, used five times 103.</li>
     <li><strong>decay</strong> — the weekly review first prunes, with no model run, each active note under the floor but a
-      <code class="code">type: user</code> note, a <code class="code">recall: pin</code> or <code class="code">mute</code> one,
+      <code>type: user</code> note, a <code>recall: pin</code> or <code>mute</code> one,
       one with a judged verdict outstanding (consolidate's to revise or prune), and a trace (consolidate's): moved to
-      <code class="code">.pruned/</code> as consolidate's prune, its rewrite line <code class="code">model</code> null and
-      <code class="code">reason</code> <code class="code">decay: strength &lt;s&gt; under &lt;floor&gt;</code>. Each retirement is
-      judged on its own, in order, against the store's measure after the one before: one that fails the measure as
+      <code>.pruned/</code> as consolidate's prune, its rewrite line <code>model</code> null and
+      <code>reason</code> <code>decay: strength &lt;s&gt; under &lt;floor&gt;</code>, <code>to</code> null (a failed line moves it back and fails the review). Each retirement is
+      judged on its own, in order, against the store's measure after the one before (the first against the measure before decay): one that fails the measure as
       consolidate's pass does (<a class="link" href="#cycle-rewrite">order</a>) is put back at once, a
-      <code class="code">revert</code> line ending it, and the rest stand.</li>
+      <code>revert</code> line, <code>reason</code> <code>order: eval &lt;before&gt; → &lt;after&gt;</code>, <code>to</code> the note, and the rest stand; the reflect line
+      gains <code>"reverted":true</code>.</li>
   </ul>
 
   <h3 class="h3" id="cycle-graduate">Graduation</h3>
   <figure class="figure">
     <div class="chart-frame life" id="cycle-ladder">
-      <svg width="736" height="316" viewBox="0 0 736 316" role="img" aria-label="the graduation ladder: rung 1, memories merge into a knowledge page or playbook, automatic; rung 2, a note used across many sessions becomes standing guidance, owner approved; rung 3, a lesson relearned becomes a mechanism, owner approved; each rung costs more to keep true">
+      <svg width="736" height="316" viewBox="0 0 736 316" aria-label="The graduation ladder's three rungs.">
         <defs>
           <marker id="ladder-head" viewBox="0 0 8 8" refX="8" refY="4" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L8,4L0,8Z" /></marker>
         </defs>
@@ -979,55 +1098,58 @@ rethink {"path":string, "verdict":string, "why"?:string, "session"?:string}     
       reread by a model, a line is read by every session in its scope, a mechanism runs without being read.</figcaption>
   </figure>
   <ul class="stack claims" role="list">
-    <li><strong>rung 1</strong> — consolidate's <code class="code">graduate</code> op
-      writes a trace under <code class="code">traces/@&lt;topic&gt;/</code>, a <a class="link" href="#cycle-note">new note</a>; the topic's consolidate keeps it as a page or merges it into one, the page continuing with its
-      <code class="code">from:</code> extended. <code class="code"># elsewhere</code> (<a class="link" href="#consolidate">consolidate</a>)
+    <li><strong>rung 1</strong> — consolidate's <code>graduate</code> op
+      writes a trace under <code>traces/@&lt;topic&gt;/</code>, a <a class="link" href="#cycle-note">new note</a>; the topic's consolidate keeps it as a page or merges it into one, the page continuing with its
+      <code>from:</code> extended. <code># elsewhere</code> (<a class="link" href="#consolidate">consolidate</a>)
       shows a subject converging across banks.</li>
-    <li><strong>rung 2</strong> — the weekly review's evidence gains <code class="code"># standing</code>: a note with an id,
-      <code class="code">used</code> verdicts in <code class="code">$SANDMAN_GUIDE_SESSIONS</code> (5) distinct sessions and no
-      <code class="code">wrong</code> or <code class="code">stale</code> ever. Its reply gains <code class="code">propose</code>
-      (below), the artifact the most
-      specific one (a repository's <code class="code">AGENTS.md</code>, a rules file, a skill, <code class="code">CLAUDE.md</code>); a
-      rung-2 proposal with no <code class="code">replaces</code> justifies its characters in <code class="code">why</code> or is
+    <li><strong>rung 2</strong> — the weekly review's evidence gains <code># standing</code>: a note with an id,
+      <code>used</code> verdicts in <code>$SANDMAN_GUIDE_SESSIONS</code> (5) distinct sessions and no
+      <code>wrong</code> or <code>stale</code> ever (rethink lines by <code>file</code>, else <code>id</code>). Its reply gains <code>propose</code>
+      (below), each <code>note</code> one listed under <code>standing</code> (rung 2) or <code>relearned</code> (rung 3), at most once, the artifact the most
+      specific one (a repository's <code>AGENTS.md</code>, a rules file, a skill, <code>CLAUDE.md</code>); a
+      rung-2 proposal with no <code>replaces</code> justifies its characters in <code>why</code> or is
       dropped.</li>
-    <li><strong>rung 3</strong> — <code class="code"># relearned</code>: an active note that traces of
-      <code class="code">$SANDMAN_MECHANISM_SESSIONS</code> (3) distinct sessions merged into since its <code class="code">created</code>
+    <li><strong>rung 3</strong> — <code># relearned</code>: an active note that traces of
+      <code>$SANDMAN_MECHANISM_SESSIONS</code> (3) distinct sessions merged into since its <code>created</code>
       (the merge rewrite lines' trace entries): the same failure needed the lesson again. Proposed as a hook, lint, test,
       gate or tool default. A graduated line is outside the store, so nothing counts its relearning.</li>
-    <li><strong>approval</strong> — each proposal becomes an <a class="link" href="intentions.html">intention</a>, due today,
-      <code class="code">about</code> the artifact's directory, <code class="code">graduate: &lt;note id&gt;</code>,
-      <code class="code">artifact: &lt;path&gt;</code> (a leading <code class="code">~/</code> written as the home) and <code class="code">line: &lt;line&gt;</code>, its text <code class="code">Done once &lt;artifact&gt; holds the line: &lt;line&gt;[, replacing: …] — graduates &lt;name&gt; (rung &lt;n&gt;)[: &lt;why&gt;]</code>,
-      which the seed's due block surfaces. The owner has it applied; <code class="code">done</code> on it first reads the
+    <li><strong>approval</strong> — each proposal becomes an <a class="link" href="intentions.html#store">intention</a>, <code>intentions/&lt;8 hex&gt;.md</code> by temp + rename,
+      <code>state: open</code>, <code>created</code> now, with a ledger line <code>{"at","due","graduate","id","kind":"defer","machine","session":null}</code>, due the local today,
+      <code>about</code> the artifact's directory, <code>graduate: &lt;note id&gt;</code>,
+      <code>artifact: &lt;path&gt;</code> (a leading <code>~/</code> written as the home) and <code>line: &lt;line&gt;</code>, its text <code>Done once &lt;artifact&gt; holds the line: &lt;line&gt;[, replacing: …] — graduates &lt;name&gt; (rung &lt;n&gt;)[: &lt;why&gt;]</code>,
+      which the seed's due block surfaces, the part <code>done</code> checks first so the block's cut keeps it. The owner has it applied; <code>done</code> on it first reads the
       artifact and refuses, the note untouched, unless it holds the line (whitespace collapsed), then ends the note
-      (moved to <code class="code">.pruned/</code>, a <code class="code">graduate</code> line to <code class="code">{"artifact"}</code>,
-      stdout's second line <code class="code">graduated: &lt;path&gt; → &lt;artifact&gt;</code>); <code class="code">drop</code>
-      declines, and the note is not listed again until its body changes (its <code class="code">updated</code> after the
-      drop's <code class="code">closed</code>). A note with an open proposal is not listed either.</li>
+      (moved to <code>.pruned/</code>, a <code>graduate</code> line to <code>{"artifact"}</code>,
+      stdout's second line <code>graduated: &lt;path&gt; → &lt;artifact&gt;</code>); <code>drop</code>
+      declines, and the note is not listed again until its body changes (its <code>updated</code> after the
+      drop's <code>closed</code>, else its <code>created</code>). A note with an open or done proposal is not listed either.</li>
   </ul>
   <pre class="snippet">"propose":[{"artifact","line","note","replaces":str|null,"rung":2|3,"why"}]</pre>
 
   <h3 class="h3" id="cycle-release">Release</h3>
   <ul class="stack claims" role="list">
-    <li><strong>transcript</strong> — a file <code class="code">.archive/claude/&lt;yyyy&gt;/&lt;mm&gt;/&lt;dd&gt;/&lt;HHMMSS&gt;-…-&lt;uuid&gt;.jsonl</code>,
-      no symlink on its way; anything else under <code class="code">.archive/</code> (a tree made by hand) is neither
+    <li><strong>transcript</strong> — a file <code>.archive/claude/&lt;yyyy&gt;/&lt;mm&gt;/&lt;dd&gt;/&lt;HHMMSS&gt;-…-&lt;uuid&gt;.jsonl</code>,
+      no symlink on its way; anything else under <code>.archive/</code> (a tree made by hand) is neither
       released nor checked.</li>
-    <li><strong>held</strong> — a transcript while its session runs (a start later than its end), is held by a job, or
-      waits for encode (taken, and no encode line since says <code class="code">encoded</code>,
-      <code class="code">skipped</code> or <code class="code">gone</code>: a failed encode holds it); with no ledger story,
-      while its <code class="code">.recent</code> pointer has no <code class="code">dreamed</code>; or
-      while an active note or a trace names it (chart's <code class="code">sessions</code>), a note without an id anywhere
-      in its text. Unheld since the latest of its takes, its encode line and the rewrite line that last named it.</li>
-    <li><strong>lineage</strong> — release follows a note's <code class="code">sessions</code>, never its
-      <code class="code">from:</code>: the transcripts of a merged note's parents go once the grace passes.</li>
-    <li><strong>released</strong> — a tick job after settle, at most <code class="code">$SANDMAN_RELEASE_TICK</code> (20) a tick,
-      oldest first, the stop flag checked before each: unheld for <code class="code">$SANDMAN_RELEASE_DAYS</code> (7), its archived files, <code class="code">-dir</code> and
-      <code class="code">.recent</code> pointer are deleted, then one <code class="code">release</code> line written; the id stays in
-      the ledger and on ended notes' lines. The same job sweeps <code class="code">.pruned/</code> to depth 1, as many
-      copies a tick. It runs only while <code class="code">sandman check</code> passes, so a broken link never frees a
-      transcript; invariant 6, the sweep's own backlog, is the one it does not wait on (it would wait forever). Held back,
-      it says so in <code class="code">serve.log</code> once a UTC day.</li>
+    <li><strong>held</strong> — a transcript while its session runs (its latest start later than its latest end), its latest end is <code>held</code>, or
+      it is <code>taken</code> and its latest encode line is older or not <code>encoded</code>,
+      <code>skipped</code> or <code>gone</code> (a failed encode holds it until the episode is encoded); with no start, end or encode line,
+      while its <code>.recent</code> pointer parses as an object without <code>dreamed</code> (the earlier sandman's dream pending); and
+      while a memory, page or trace names it (chart's <code>sessions</code>), or a note without a valid id holds its id anywhere
+      in its text. Unheld since the latest of its archived files' take times, its encode line and the latest non-release rewrite line whose <code>from</code> entries name it.</li>
+    <li><strong>lineage</strong> — release follows a note's <code>sessions</code>, never its
+      <code>from:</code>: the transcripts of a merged note's parents go once the grace passes.</li>
+    <li><strong>released</strong> — a tick job after settle, at most <code>$SANDMAN_RELEASE_TICK</code> (20) a tick,
+      oldest first, the stop flag checked before each: unheld for <code>$SANDMAN_RELEASE_DAYS</code> (7), each archived file, its <code>-dir</code> and
+      its emptied day dir are removed, then the <code>.recent</code> pointer, then one <code>release</code> line written
+      (<code>model</code>, <code>reason</code> and <code>to</code> null), logged as <code>event</code> <code>release</code> with <code>session</code>; a kill between the deletion
+      and the line loses the line, never a held transcript. The id stays in
+      the ledger and on ended notes' lines. The same job sweeps <code>.pruned/</code> to <a class="link" href="#cycle-rewrite">depth 1</a>, as many
+      copies a tick. It runs the plan <code>check --release</code> prints, only while <code>sandman check</code> reports no violation but 6s (a tick reads its plan, then its check), so a broken link never frees a
+      transcript; invariant 6, the sweep's own backlog, is the one it does not wait on (it would wait forever). Held back, nothing is deleted and
+      it logs <code>{"event":"release","reason":"check: &lt;n&gt; violations, nothing released"}</code> in <code>serve.log</code> once a UTC day (a restart says it again).</li>
     <li><strong>known</strong> — the grace is read against the wall clock, so a clock set forward releases early and
-      one set back holds late; and <code class="code">check</code> compares each rewrite line with every later end,
+      one set back holds late; and <code>check</code> compares each rewrite line with every later end,
       quadratic in the ledger's rewrite lines.</li>
   </ul>
 
@@ -1038,57 +1160,53 @@ sandman check --release  # what the release job would delete now, with its bytes
                          #   &lt;path&gt;: release · &lt;session&gt; · &lt;n&gt; bytes | &lt;path&gt;: sweep · &lt;n&gt; bytes, then
                          #   release: &lt;t&gt; transcripts, &lt;c&gt; copies, &lt;n&gt; bytes[; held back: &lt;v&gt; violations]</pre>
   <ol class="stack" role="list">
-    <li>every note's frontmatter reads (LF fences, no CR) and has <code class="code">id:</code>, 12 lowercase hex, unique across memories, knowledge and traces;</li>
-    <li>every note has a <a class="link" href="#cycle-note">source</a>, an <code class="code">origin</code> one of <code class="code">import|routine|hand</code>;</li>
-    <li><code class="code">sessions:</code> holds uuids, <code class="code">from:</code> ids, each sorted and once; no note has <code class="code">strength:</code>;</li>
-    <li>every <code class="code">from:</code> id was ended by a rewrite line, no active note's id was, and every id'd <code class="code">.pruned/</code> copy's id is active or ended;</li>
-    <li>every rewrite line has the shape above, an id ends at most once, and every <code class="code">to</code> id is active or ended by a later line;</li>
-    <li><code class="code">.pruned/</code> holds no body past depth 1 and its grace;</li>
+    <li>every note's frontmatter reads (LF fences, no CR) and has <code>id:</code>, 12 lowercase hex, unique across memories, knowledge and traces;</li>
+    <li>every note has a <a class="link" href="#cycle-note">source</a>, an <code>origin</code> one of <code>import|routine|hand</code>;</li>
+    <li><code>sessions:</code> holds uuids, <code>from:</code> ids, each sorted and once; no note has <code>strength:</code>;</li>
+    <li>every <code>from:</code> id was ended by a rewrite line, no active note's id was, and every id'd <code>.pruned/</code> copy's id is active or ended;</li>
+    <li>every rewrite line has the shape above, an id ends at most once, and every <code>to</code> id is active or ended by a later line;</li>
+    <li><code>.pruned/</code> holds no body past depth 1 and its grace;</li>
     <li>no released transcript is on disk, and none an active note names is released (since its latest take).</li>
   </ol>
-  <p>A violation is one stdout line, <code class="code">&lt;path&gt;: &lt;invariant n&gt;: &lt;detail&gt;</code>, the path as
-    <code class="code">show</code> takes it, in reader order, and exit 1; the first note in reader order keeps a shared id.
-    <code class="code">--fix</code>, each note by temp + rename, drops an empty or <code class="code">-</code> list and an
-    origin outside the three, sorts and dedupes the two lists, mints an id for a note without a valid one of its own,
-    gives a sourceless note <code class="code">origin</code> by its stamp's first word (<code class="code">remember</code> →
-    <code class="code">hand</code>; <code class="code">consolidate</code>, <code class="code">dream</code>,
-    <code class="code">reconsolidate</code>, <code class="code">reflect</code> → <code class="code">routine</code>; else
-    <code class="code">import</code>), prints <code class="code">check: fixed &lt;n&gt;</code>, writes
-    <code class="code">{"at","fixed":n,"kind":"check","machine"}</code>, then checks. A frontmatter it cannot read
-    (CRLF, a fence never closed), a bad word on a list, a <code class="code">strength:</code> and the ledger are left for
-    a person. A rewrite line's violation reads <code class="code">ledger &lt;its at&gt;: 5: …</code>, after every note's,
-    then an orphaned copy's <code class="code">&lt;its .pruned/ path&gt;: 4: id &lt;id&gt; is neither active nor ended: restore it or end it</code>.
-    A rewrite line <a class="link" href="#forget">forget</a> keeps into a note it
-    erases loses its <code class="code">to</code> and that note's entries, so 4–5 hold through it. A 6 or a 7 reads
-    <code class="code">&lt;its .pruned/ or .archive/ path&gt;: 6: past depth 1 and its grace</code>,
-    <code class="code">… 7: released &lt;at&gt;, still on disk</code>, after the ledger's; a note's 7 is
-    <code class="code">names released &lt;session&gt;</code>. <code class="code">--release</code> prints every violation but 6s
-    first, exit 1 while any holds the job back.</p>
-</section>
-
-<section class="docs-section" id="gate-spans" data-component="gate-spans">
-  <header>
-    <h2 class="h2">Gate spans</h2>
-    <p class="docs-note">Every run of <code class="code">mise run check</code> is one OpenTelemetry trace through
-      <code class="code">floodgate span</code>: a <code class="code">check</code> span with each step nested under it
-      (<code class="code">fmt</code>, <code class="code">clippy</code>,
-      <code class="code">cover</code>, <code class="code">stele.check</code> and <code class="code">stele.emit</code>),
-      so floodgate's page shows which steps cost the time and CPU.</p>
-  </header>
-  <p class="docs-note">A step is wrapped in <code class="code">mise run span -- &lt;name&gt; [--attr k=v]… -- &lt;cmd…&gt;</code>
-    (<code class="code">.mise/tasks/span</code>): it execs <code class="code">floodgate span</code> when
-    <code class="code">floodgate</code> is on PATH, else the command after the second <code class="code">--</code>, so
-    a machine without floodgate, CI included, runs the same steps. The steps live in the
-    <code class="code">check:steps</code> task and <code class="code">check</code> wraps it; to add a step, put it in
-    <code class="code">check:steps</code> wrapped the same way; a step left bare is time no span explains.</p>
-  <p class="docs-note">The <code class="code">check:steps</code> and <code class="code">cover</code> tasks set
-    <code class="code">LLAMA_LIB_PROFILE=Release</code> (llama-cpp-sys-2's own hook), so llama.cpp builds without debug
-    info, which would embed the build directory's absolute path in every object and keep mbx from sharing them between
-    checkouts. What remains uncached is
-    mbx's: the ggml-cpu and ggml-metal compilations carry <code class="code">-F&lt;SDK&gt;/System/Library/Frameworks</code>,
-    a flag its C adapter does not model, and the build script is keyed by its per-checkout <code class="code">OUT_DIR</code>.
-    <code class="code">GGML_ACCELERATE=OFF</code> would drop the flag from ggml-cpu but hangs the
-    <code class="code">sandman-infer</code> <code class="code">ops</code> test, so it stays on ⁅unverified 2026-12-08 · needs a llama.cpp rebuild to probe⁆.</p>
+  <p><code>sandman check [--fix] [--release]</code> reads every note the <code>notes</code> reader accepts (memories, knowledge pages, traces, in reader order), then
+    every rewrite line in the ledger, then release's <code>.pruned/</code> copies and archived transcripts. A violation is one stdout line,
+    <code>&lt;path&gt;: &lt;n&gt;: &lt;detail&gt;</code>, in that order, then exit 1; <code>&lt;path&gt;</code> is what <code>show</code> takes,
+    <code>ledger &lt;the line's at&gt;</code>, or the root-relative <code>.pruned/…</code> or <code>.archive/…</code> path. None:
+    <code>check: &lt;n&gt; notes, &lt;h&gt; held, &lt;r&gt; released: clean</code> (<code>h</code> the archived sessions release holds, <code>r</code> those released
+    since their latest take), exit 0. Plain <code>check</code> and <code>--release</code> write no ledger line and mint no machine id. The details:</p>
+  <pre class="snippet">1  frontmatter unreadable (a CR, or no closing ---): fix it by hand    it opens --- but has no ---\n…\n--- pair, or a CR inside it
+   no id
+   id &lt;id&gt; is not 12 lowercase hex
+   id &lt;id&gt; is also &lt;path&gt;'s                                            the first in reader order keeps it
+2  from|origin|sessions is "" | is "-"
+   origin &lt;value&gt; is not hand, import or routine
+   no source                                                           chart's sessions empty, no from: id and no valid origin
+3  from: &lt;word&gt; is not an id
+   sessions: &lt;word&gt; is not a session id
+   &lt;key&gt; is not sorted once
+   strength is counted, never stored
+4  from &lt;id&gt; was never ended                                           no rewrite line ends it, chart's ended
+   id &lt;id&gt; was ended
+   id &lt;id&gt; is neither active nor ended: restore it or end it           per .pruned/ copy with a valid id no line ends and no note holds, after the ledger's
+5  not a rewrite line                                                  per rewrite line: a from array, empty allowed, of {"digest":str,"id":str|null,"path":str,"sessions":[str]},
+                                                                       an op of the nine, model and reason string or null, to null, {"id","path"} or {"artifact"}
+   id &lt;id&gt; ended again
+   to &lt;id&gt; is neither active nor ended later
+6  past depth 1 and its grace                                          per .pruned/ copy the release job's sweep would delete
+7  released &lt;at&gt;, still on disk                                        per archived transcript whose session's latest release line is at or after its take
+   names released &lt;session&gt;                                            per note, in 1–4's place, naming a session released since its latest take</pre>
+  <p><code>--release</code> prints every violation but the 6s, then what the release job would delete now (all of it, not one tick's):
+    <code>&lt;path&gt;: release · &lt;session&gt; · &lt;bytes&gt; bytes</code> per transcript (its sidecar's bytes in), <code>&lt;path&gt;: sweep · &lt;bytes&gt; bytes</code> per
+    copy, then <code>release: &lt;t&gt; transcripts, &lt;c&gt; copies, &lt;bytes&gt; bytes</code>, with <code>; held back: &lt;v&gt; violations</code> appended and exit 1
+    while any violation is printed.</p>
+  <p><code>--fix</code> first rewrites, by temp + rename, each note it changes, but one whose frontmatter is unreadable (CRLF, a fence never closed), left whole for a
+    person: an empty or <code>-</code> <code>from:</code> or <code>sessions:</code> dropped, else its words (<code>-</code> dropped) sorted and once; an
+    <code>origin:</code> outside the three dropped; a minted id first (12 hex from <code>/dev/urandom</code>, the old line dropped) when it has none valid of its
+    own or an earlier note holds it; then, with no source left, <code>origin:</code> before <code>sessions:</code> or <code>source:</code> (else last) by its stamp's
+    first word: <code>remember</code> → <code>hand</code>; <code>consolidate</code>, <code>dream</code>, <code>reconsolidate</code>, <code>reflect</code> →
+    <code>routine</code>; else <code>import</code>. A file without frontmatter gains it. Stdout <code>check: fixed &lt;n&gt;</code>, then
+    <code>{"at","fixed":n,"kind":"check","machine"}</code> through <code>mark</code>'s writer, then the check over what is left; a failed write is
+    <code>sandman check: &lt;error&gt;</code>, exit 1. A bad word on a list, a <code>strength:</code> and the ledger are left for a person.</p>
 </section>
 
 <section class="docs-section" id="next" data-component="next">
@@ -1097,9 +1215,9 @@ sandman check --release  # what the release job would delete now, with its bytes
     <p class="docs-note">Not built.</p>
   </header>
   <ul class="stack" role="list">
-    <li><code class="code">intentions</code>: matching an event-based one to a session, on <a class="link" href="intentions.html#next">its own page</a>.</li>
-    <li><code class="code">knowledge</code>: rehoming the existing memories, on <a class="link" href="knowledge.html#next">its own page</a>.</li>
-    <li><code class="code">mark</code>: the ledger becomes every mod event, a <code class="code">call</code> line per tool call and a <code class="code">prompt</code> line per typed prompt, in place of the mod's own tool log. Readers that need only sessions skip those kinds; encoding, consolidation and the end-of-day judge read a session's calls and prompts from it.</li>
+    <li><code>intentions</code>: matching an event-based one to a session, on <a class="link" href="intentions.html#next">its own page</a>.</li>
+    <li><code>knowledge</code>: rehoming the existing memories, on <a class="link" href="knowledge.html#next">its own page</a>.</li>
+    <li><code>mark</code>: the ledger becomes every mod event, a <code>call</code> line per tool call and a <code>prompt</code> line per typed prompt, in place of the mod's own tool log. Readers that need only sessions skip those kinds; encoding, consolidation and the end-of-day judge read a session's calls and prompts from it.</li>
   </ul>
 </section>
 
@@ -1108,27 +1226,5 @@ sandman check --release  # what the release job would delete now, with its bytes
 </nav>
 
 </main>
-<script>
-/* The theme contract of jgeschwendt/ui theme.js — same localStorage key, so a
-   theme chosen on the ui pages is the theme this one opens in. */
-const THEME_KEY = "ui-theme";
-function applyTheme(mode) {
-  const root = document.documentElement;
-  if (mode === "auto") {
-    root.removeAttribute("data-theme");
-    localStorage.removeItem(THEME_KEY);
-  } else {
-    root.dataset.theme = mode;
-    localStorage.setItem(THEME_KEY, mode);
-  }
-  for (const b of document.querySelectorAll("[data-theme-set]")) {
-    b.setAttribute("aria-pressed", String(b.dataset.themeSet === mode));
-  }
-}
-for (const b of document.querySelectorAll("[data-theme-set]")) {
-  b.addEventListener("click", () => applyTheme(b.dataset.themeSet));
-}
-applyTheme(localStorage.getItem(THEME_KEY) || "auto");
-</script>
 </body>
 </html>
