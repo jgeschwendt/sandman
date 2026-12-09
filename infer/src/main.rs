@@ -16,6 +16,7 @@ mod utc;
 #[cfg(test)]
 use socket2 as _;
 
+use llama_cpp_2::context::LlamaContext;
 use llama_cpp_2::context::params::{LlamaContextParams, LlamaPoolingType};
 use llama_cpp_2::llama_backend::LlamaBackend;
 use llama_cpp_2::llama_batch::LlamaBatch;
@@ -63,6 +64,26 @@ static DONE: OnceLock<()> = OnceLock::new();
 
 /// A model op: a request in, its reply or its refusal out.
 type Op<'model> = Box<dyn FnMut(&Value) -> Result<Value, Value> + 'model>;
+
+/// The op's context once it has decoded `batch`, its cache cleared first; a decode that fails runs
+/// once more on a `fresh` context: a failed command buffer (Metal out of memory, with the GPU
+/// contended) leaves llama.cpp's backend refusing every later decode on the old one. A failed
+/// context goes before the next is built, so the two never share that memory, and none is held past
+/// a refusal: the next request then builds its own.
+fn decoded<'held, 'model>(
+    held: &'held mut Option<LlamaContext<'model>>,
+    fresh: &dyn Fn() -> Result<LlamaContext<'model>, Value>,
+    batch: &mut LlamaBatch<'_>,
+) -> Result<&'held mut LlamaContext<'model>, Value> {
+    let mut context = held.take().map_or_else(fresh, Ok)?;
+    context.clear_kv_cache();
+    if context.decode(batch).is_err() {
+        drop(context);
+        context = fresh()?;
+        context.decode(batch).map_err(failed)?;
+    }
+    Ok(held.insert(context))
+}
 
 /// llama.cpp's error mid-op or at a load as its refusal, `failed`: a fn, so the map from an error
 /// that never comes is no closure llvm-cov counts unrun.
@@ -312,10 +333,13 @@ fn main() -> ExitCode {
                 // aborts the process on a prompt over n_ubatch. So the context caps the compute
                 // buffer, 4,144 MiB at 4,096 tokens where 8,192 took 8,288, on a GPU shared with
                 // other models; recall's prompts ran to 4,038 (1,073 of them, measured 2026-12-11)
-                let window = u32::try_from(CONTEXT).unwrap_or(u32::MAX);
-                let mut context = model
-                    .new_context(backend.as_ref().map_err(Clone::clone)?, params(window, window, 1))
-                    .map_err(failed)?;
+                let fresh = || {
+                    let window = u32::try_from(CONTEXT).unwrap_or(u32::MAX);
+                    model
+                        .new_context(backend.as_ref().map_err(Clone::clone)?, params(window, window, 1))
+                        .map_err(failed)
+                };
+                let mut held = Some(fresh()?);
                 let field = |key: &str| &meta[format!("pplx_decider.{key}")];
                 let (vocab, marker) = (model.vocab(), field("marker").as_str().unwrap_or_default());
                 let codes = field("codes")
@@ -436,16 +460,13 @@ fn main() -> ExitCode {
                         drop(middle.drain(from..from.saturating_add(trimmed)));
                         tokens = [before, middle, after].concat();
                     }
-                    context.clear_kv_cache();
                     let mut batch = LlamaBatch::new(tokens.len(), 1);
                     for (position, &token) in (0i32..).zip(&tokens) {
                         batch
                             .add(token, position, &[0i32], token == marker_id)
                             .map_err(failed)?;
                     }
-                    context
-                        .decode(&mut batch)
-                        .map_err(failed)?;
+                    let context = decoded(&mut held, &fresh, &mut batch)?;
                     let answers: Map<String, Value> = questions
                         .keys()
                         .zip((0i32..).zip(&tokens).filter(|&(_, &token)| token == marker_id))
@@ -463,19 +484,22 @@ fn main() -> ExitCode {
         );
             logged("decide", begun, decide.as_ref().err());
             begun = Instant::now();
-            // a ubatch of one text's 1,024 tokens, so no sequence is split: 610 MiB of compute
-            // buffers where 16,384 took 9,768, the embeddings bit for bit (measured 2026-12-11)
-            let settings = params(16 * 1024, 1024, 16)
-                .with_embeddings(true)
-                .with_pooling_type(LlamaPoolingType::Last);
             embedder = load("qwen3-embedding-0.6b-q8_0.gguf");
             #[expect(clippy::float_arithmetic, reason = "the norm is float math")]
             let mut embed = embedder.as_ref().map_err(Clone::clone).and_then(
                 |loaded| -> Result<Op<'_>, Value> {
-                    let mut context = loaded
-                        .0
-                        .new_context(backend.as_ref().map_err(Clone::clone)?, settings)
-                        .map_err(failed)?;
+                    // a ubatch of one text's 1,024 tokens, so no sequence is split: 610 MiB of compute
+                    // buffers where 16,384 took 9,768, the embeddings bit for bit (measured 2026-12-11)
+                    let fresh = || {
+                        let settings = params(16 * 1024, 1024, 16)
+                            .with_embeddings(true)
+                            .with_pooling_type(LlamaPoolingType::Last);
+                        loaded
+                            .0
+                            .new_context(backend.as_ref().map_err(Clone::clone)?, settings)
+                            .map_err(failed)
+                    };
+                    let mut held = Some(fresh()?);
                     let vocab = loaded.0.vocab();
                     Ok(Box::new(move |request: &Value| -> Result<Value, Value> {
                         let texts = request["texts"]
@@ -498,7 +522,6 @@ fn main() -> ExitCode {
                                     ids
                                 })
                                 .collect();
-                            context.clear_kv_cache();
                             let mut batch = LlamaBatch::new(tokens.iter().map(Vec::len).sum(), 16);
                             for (sequence, ids) in (0i32..).zip(&tokens) {
                                 let last = ids.len().saturating_sub(1);
@@ -508,7 +531,7 @@ fn main() -> ExitCode {
                                         .map_err(failed)?;
                                 }
                             }
-                            context.decode(&mut batch).map_err(failed)?;
+                            let context = decoded(&mut held, &fresh, &mut batch)?;
                             for (sequence, _) in (0i32..).zip(&tokens) {
                                 let vector =
                                     context.embeddings_seq_ith(sequence).map_err(failed)?;
@@ -644,4 +667,100 @@ fn main() -> ExitCode {
     write(json!({"event": "exit", "reason": reason}));
     // a stop asked for is a clean exit; the worker's death or an accept error is not
     ExitCode::from(u8::from(STOP.get().is_none()))
+}
+
+/// `decoded`'s second pass: no request through the socket makes llama.cpp fail a decode, so here
+/// a context too narrow for the batch does, by llama.cpp's own refusal.
+#[cfg(test)]
+mod tests {
+    use super::{Value, decoded, failed, json};
+    use llama_cpp_2::context::LlamaContext;
+    use llama_cpp_2::context::params::{LlamaContextParams, LlamaPoolingType};
+    use llama_cpp_2::llama_backend::LlamaBackend;
+    use llama_cpp_2::llama_batch::LlamaBatch;
+    use llama_cpp_2::model::LlamaModel;
+    use llama_cpp_2::model::params::LlamaModelParams;
+    use llama_cpp_2::token::LlamaToken;
+    use llama_cpp_2::{LogOptions, send_logs_to_tracing};
+    use std::cell::Cell;
+    use std::env;
+    use std::fs::OpenOptions;
+    use std::path::Path;
+
+    /// A context of so many sequences.
+    type Build<'run, 'model> = &'run dyn Fn(u32) -> Result<LlamaContext<'model>, Value>;
+
+    /// `check` over a builder of contexts of the tiny embedding model, a batch in sequence 1 (one
+    /// of 2 sequences decodes it, one of 1 never does) and its embedding by a context that never
+    /// failed. Under the end-to-end suite's boot lock (`tests/infer.rs`, `BOOT`): this process
+    /// races for Metal's shader cache as a daemon does, and llama.cpp's backend is one a process.
+    fn bench(check: impl FnOnce(Build<'_, '_>, &mut LlamaBatch<'_>, &[f32])) {
+        let lock = OpenOptions::new()
+            .append(true)
+            .create(true)
+            .open(env::temp_dir().join("sandman-infer.boot.lock"))
+            .unwrap();
+        lock.lock().unwrap();
+        send_logs_to_tracing(LogOptions::default().with_logs_enabled(false));
+        let backend = LlamaBackend::init().unwrap();
+        let model = LlamaModel::load_from_file(
+            &backend,
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/embed.gguf"),
+            &LlamaModelParams::default().with_n_gpu_layers(999),
+        )
+        .unwrap();
+        let mut batch = LlamaBatch::new(1, 1);
+        batch.add(LlamaToken(5), 0, &[1i32], true).unwrap();
+        let build = |sequences| {
+            let params = LlamaContextParams::default()
+                .with_embeddings(true)
+                .with_n_seq_max(sequences)
+                .with_pooling_type(LlamaPoolingType::Last);
+            model.new_context(&backend, params).map_err(failed)
+        };
+        let mut healthy = build(2).unwrap();
+        healthy.decode(&mut batch).unwrap();
+        check(&build, &mut batch, healthy.embeddings_seq_ith(1).unwrap());
+    }
+
+    /// A decode that fails runs again on one fresh context, whose answer is a healthy context's;
+    /// that context is the op's from then on.
+    #[test]
+    fn retried() {
+        bench(|build, batch, want| {
+            let (mut held, built) = (Some(build(1).unwrap()), Cell::new(0u8));
+            let fresh = || {
+                built.set(built.get() + 1);
+                build(2)
+            };
+            for _ in 0u8..2 {
+                let context = decoded(&mut held, &fresh, batch).unwrap();
+                assert_eq!(context.embeddings_seq_ith(1).unwrap(), want);
+                assert_eq!(built.get(), 1);
+            }
+        });
+    }
+
+    /// A second failure is the refusal `failed`, one context built and no more; the request after
+    /// it builds its own and is answered.
+    #[test]
+    fn refused_then_served() {
+        bench(|build, batch, want| {
+            let (mut held, built) = (Some(build(1).unwrap()), Cell::new(0u8));
+            let narrow = || {
+                built.set(built.get() + 1);
+                build(1)
+            };
+            // the reason is llama-cpp-2's word for any -1, here `invalid seq_id`
+            assert_eq!(
+                decoded(&mut held, &narrow, batch).err(),
+                Some(
+                    json!({"code": "failed", "ok": false, "reason": "Decode Error -1: n_tokens == 0"})
+                )
+            );
+            assert_eq!(built.get(), 1);
+            let next = decoded(&mut held, &|| build(2), batch).unwrap();
+            assert_eq!(next.embeddings_seq_ith(1).unwrap(), want);
+        });
+    }
 }
