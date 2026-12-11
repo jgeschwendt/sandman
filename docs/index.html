@@ -430,21 +430,21 @@ anything else     → {"code":"bad_request"|"unknown_op","ok":false}</pre>
       <code>current</code> and owns the upgrade agent, <code>dev.gigantic.sandman.upgrade</code>
       (<code>sandman upgrade</code> every 900 s), which setup never writes, loads or boots out. The daemon's plist runs
       that link, never the executable that ran setup, so a checkout's setup wires the installed release: <code>ProgramArguments</code> the link and
-      <code>serve</code>, <code>EnvironmentVariables</code> the root it ran with and the caller's <code>PATH</code> (launchd's
-      finds no <code>claude</code>), <code>KeepAlive</code>, <code>RunAtLoad</code>, <code>ThrottleInterval</code> 10,
+      <code>serve</code>, <code>EnvironmentVariables</code> the root it ran with and no <code>PATH</code> (the daemon searches launchd's own,
+      the machine's <code>launchctl config user path</code>, which must reach <code>claude</code>; a copied one named tool versions an upgrade removes), <code>KeepAlive</code>, <code>RunAtLoad</code>, <code>ThrottleInterval</code> 10,
       <code>ExitTimeOut</code> 2, <code>StandardErrorPath</code> <code>&lt;root&gt;/serve.err</code> beside <code>run/</code> for failures before the log;
       <code>--print</code> prints it and writes nothing. <code>setup</code> creates
       <code>&lt;root&gt;/models</code> and, while a model is missing there, prints one line naming both files and their
-      sources (it fetches nothing), then writes <code>~/Library/LaunchAgents/dev.gigantic.sandman.plist</code> by temp + rename, then kickstarts it when that plist was already
-      loaded and loads it afresh otherwise. After a bootout it polls <code>launchctl print</code> until the job is gone
+      sources (it fetches nothing), then writes <code>~/Library/LaunchAgents/dev.gigantic.sandman.plist</code> by temp + rename, then boots a loaded one out
+      and loads it afresh. After a bootout it polls <code>launchctl print</code> until the job is gone
       (at most <code>$SANDMAN_BOOTOUT_MS</code>, 30 s): a bootstrap before then fails. Without <code>launchctl</code> (Linux) it stops
       before writing anything; <code>--remove</code> has hotswap forget the upgrade agent, the layout and its record,
       then boots the daemon out and removes its plist and the link, leaving the root alone. Idempotent.
       <code>launchctl</code> is resolved from <code>PATH</code>, the domain <code>gui/&lt;id -u&gt;</code>, and each call that changes something is printed as
       <code>launchctl &lt;args&gt;</code>; the retired agents (2026-11-14) are booted out only when loaded, and none is ever written. hotswap's calls are
       <code>ensure("sandman", manifest)</code> and, for <code>--remove</code>, <code>forget</code>, refused while a swap runs. <code>serve.err</code> sits outside
-      <code>run/</code>, which launchd would otherwise create 0744. Nothing is fetched because an upgrade runs setup. When the same plist is already loaded the swap is
-      <code>kickstart -k</code>; else a loaded one is booted out, then <code>bootstrap</code>. The bootout poll is every 100 ms, its bound past a default
+      <code>run/</code>, which launchd would otherwise create 0744. Nothing is fetched because an upgrade runs setup. A loaded daemon is booted out, then <code>bootstrap</code>, never
+      <code>kickstart -k</code>, which keeps a login-loaded job's launch constraint. The bootout poll is every 100 ms, its bound past a default
       <code>ExitTimeOut</code> of 20 s.
       <pre class="snippet">removed &lt;path&gt;                         each retired plist; --remove's plist and link
 linked &lt;link&gt; → &lt;its target&gt;           ~/.local/bin/sandman through hotswap's current
