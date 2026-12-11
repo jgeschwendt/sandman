@@ -193,7 +193,7 @@
   <pre class="snippet">---
 id: 5e1f0a2b9c3d
 name: Swap a launchd daemon
-description: launchd: swap a running daemon after an install with kickstart -k, never bootout then bootstrap
+description: launchd: swap a running daemon after an install by bootout, then bootstrap once print fails, never kickstart -k
 type: playbook
 created: 2026-10-02T09:12:00Z
 topic: launchd
@@ -206,11 +206,13 @@ When: sample: a new build of a daemon under launchd is installed and the running
 
 Steps:
 1. Install the binary in place.
-2. `launchctl kickstart -k gui/$(id -u)/&lt;label&gt;`.
-3. `&lt;daemon&gt; status`: the version matches the build.
+2. `launchctl bootout gui/$(id -u)/&lt;label&gt;`.
+3. `launchctl print gui/$(id -u)/&lt;label&gt;` until it fails: the job is gone.
+4. `launchctl bootstrap gui/$(id -u) &lt;plist&gt;`.
+5. `&lt;daemon&gt; status`: the version matches the build.
 
-Watch for: sample: bootout then bootstrap raced KeepAlive's respawn and left two instances (2026-11-11);
-kickstart -k is one atomic restart.</pre>
+Watch for: sample: kickstart -k kept a login-loaded job's launch constraint and stranded it in spawn failed,
+exit 78 (2026-11-11); a bootstrap before print fails is refused.</pre>
 </section>
 
 <section class="docs-section" id="recall">
