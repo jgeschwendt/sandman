@@ -259,11 +259,14 @@ fn main() -> ExitCode {
                 }
                 Ok(meta.into())
             };
-            let params = |tokens: u32, sequences: u32| {
+            // one decode takes the whole context (n_batch); llama.cpp reserves its compute buffers,
+            // wired on Metal, by `ubatch`, about 1 MiB a token for decide and 0.6 for embed (measured
+            // 2026-12-11)
+            let params = |tokens: u32, ubatch: u32, sequences: u32| {
                 LlamaContextParams::default()
                     .with_n_ctx(NonZeroU32::new(tokens))
                     .with_n_batch(tokens)
-                    .with_n_ubatch(tokens)
+                    .with_n_ubatch(ubatch)
                     .with_n_seq_max(sequences)
             };
             // a model and its metadata; its op builds the context that borrows it
@@ -294,8 +297,10 @@ fn main() -> ExitCode {
             |loaded| -> Result<Op<'_>, Value> {
                 // the metadata dropped once read: the op keeps only what it extracts
                 let (meta, model) = (loaded.1.take(), &loaded.0);
+                // the whole prompt one ubatch: the model's attention is not causal, and llama.cpp
+                // aborts the process on a prompt over n_ubatch
                 let mut context = model
-                    .new_context(backend.as_ref().map_err(Clone::clone)?, params(8192, 1))
+                    .new_context(backend.as_ref().map_err(Clone::clone)?, params(8192, 8192, 1))
                     .map_err(failed)?;
                 let field = |key: &str| &meta[format!("pplx_decider.{key}")];
                 let (vocab, marker) = (model.vocab(), field("marker").as_str().unwrap_or_default());
@@ -423,7 +428,9 @@ fn main() -> ExitCode {
         );
             logged("decide", begun, decide.as_ref().err());
             begun = Instant::now();
-            let settings = params(16 * 1024, 16)
+            // a ubatch of one text's 1,024 tokens, so no sequence is split: 610 MiB of compute
+            // buffers where 16,384 took 9,768, the embeddings bit for bit (measured 2026-12-11)
+            let settings = params(16 * 1024, 1024, 16)
                 .with_embeddings(true)
                 .with_pooling_type(LlamaPoolingType::Last);
             embedder = load("qwen3-embedding-0.6b-q8_0.gguf");

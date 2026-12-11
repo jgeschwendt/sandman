@@ -816,8 +816,11 @@ anything else  → {"code","ok":false,"reason"?}</pre>
       prints numbers to six places), keeping the <code>pplx_decider.*</code> keys alone and dropping them once the op
       has its values (every other value is walked past unkept; an array of arrays fails the load as
       <code>invalid data</code>), loads the model with every layer offloaded and builds its context:
-      <code>decide</code> 8,192 tokens, one sequence, one batch; <code>embed</code> 16 × 1,024, 16 sequences, last-token
-      pooling. A model missing or failing disables its op alone. llama.cpp's own logging is off before its backend
+      <code>decide</code> 8,192 tokens, one sequence, one batch computed whole (its attention is not causal, and
+      llama.cpp aborts on a prompt over its micro-batch); <code>embed</code> 16 × 1,024, 16 sequences, last-token
+      pooling, one batch computed 1,024 tokens at a time, so no text is split. llama.cpp reserves its compute buffers
+      by that micro-batch, and Metal wires them: 8,288 MiB for <code>decide</code>, 610 MiB for <code>embed</code>
+      (9,768 MiB at 16,384, the embeddings bit for bit the same; measured 2026-12-11, M4 Max). A model missing or failing disables its op alone. llama.cpp's own logging is off before its backend
       starts (its init already logs; <code>void_logs</code> comes too late).</li>
     <li><strong>request</strong> — <code>questions</code> is a non-empty object of non-empty ids, each
       <code>{"type":"noul"}</code> with an optional string <code>instructions</code> (absent or

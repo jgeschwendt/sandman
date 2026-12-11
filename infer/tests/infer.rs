@@ -323,7 +323,8 @@ mod tests {
         )?;
         let embed = |texts: &Value| call(&root, &json!({"op": "embed", "texts": texts}));
         let long = "y".repeat(1023);
-        // 17 texts, two decodes: the first again last, a text cut at 1,023 tokens beside that cut
+        // 17 texts, two decodes: the first again last (its decode several ubatches of 1,024, the
+        // last's one), a text cut at 1,023 tokens beside that cut
         let texts: Vec<String> = [
             "alpha",
             "alpha",
