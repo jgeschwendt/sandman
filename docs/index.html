@@ -459,13 +459,13 @@ sandman setup: launchctl &lt;args&gt;: &lt;its stderr&gt;                       
     <li><strong>upgrade</strong> — <code>sandman upgrade [--check | --back | --retry]</code> is hotswap's swap under
       sandman's manifest, its exit code hotswap's (0 green or settled, 1 red, 2 unable to try). A release is newer when
       <code>releases/latest</code> names a newer tag; packslip installs it beside the running version,
-      <code>current</code> moves, then <code>sandman setup</code>, one <code>kickstart -k</code> of
-      <code>dev.gigantic.sandman</code> (when launchd shows it loaded at login with a managed launch constraint
-      (<code>managed LWCR</code> in its <code>launchctl print</code>) and not disabled, hotswap instead boots it out, waits for the job to go and bootstraps it from its plist, since a
-      kickstart keeps the constraint a swapped binary trips) and the smoke: <code>sandman version</code>, then
+      <code>current</code> moves, then <code>sandman setup</code>, hotswap's reload of
+      <code>dev.gigantic.sandman</code> (unless disabled, it boots the daemon out, waits for the job to go and
+      bootstraps it from its plist, never <code>kickstart -k</code>, which keeps the managed launch constraint a
+      swapped binary trips) and the smoke: <code>sandman version</code>, then
       <code>sandman status</code> once a second until the restarted daemon answers with that same version, 30 s at most.
       A failed step rolls back to the previous version and holds the red one off until a newer release. No drain step: the
-      kickstart's SIGTERM is the daemon's own 2 s drain, and a separate stop would race KeepAlive's respawn.
+      bootout's SIGTERM is the daemon's own 2 s drain, and a separate stop would race KeepAlive's respawn.
       Releases come from <code>.github/workflows/release.yaml</code>, one per merge to main,
       <code>YYYY.M.N</code>, for <code>aarch64-apple-darwin</code> and
       <code>x86_64-unknown-linux-gnu</code>, signed by packslip: <code>SANDMAN_VERSION</code> is what <code>build.rs</code> stamps, the Mac archive holds

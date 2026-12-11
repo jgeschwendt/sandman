@@ -11,7 +11,7 @@ version.workspace = true
 
 [dependencies]
 # `setup` and `upgrade`: packslip installs, hotswap keeps the versions and swaps (gigantic.dev/hotswap/).
-hotswap = { git = "https://github.com/jgeschwendt/hotswap", rev = "7d2703921f38ca5d4133420555ff879eaa66b184" }
+hotswap = { git = "https://github.com/jgeschwendt/hotswap", rev = "a647a44b10a0d709219bb1a5acf7ac500228ff22" }
 # float_roundtrip: a cached embedding parses to the exact f64 the reference wrote.
 serde_json = { features = ["float_roundtrip"], version = "1" }
 # SIGTERM, SIGINT, SIGHUP into a thread: std has no signal handling and `unsafe_code` is forbidden.

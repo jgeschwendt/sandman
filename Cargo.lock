@@ -155,7 +155,7 @@ checksum = "e4eba85ea1d0a966a983acd07deee566e67395d2d96b6fb39e62b5a833f1eb0b"
 [[package]]
 name = "hotswap"
 version = "0.1.0"
-source = "git+https://github.com/jgeschwendt/hotswap?rev=7d2703921f38ca5d4133420555ff879eaa66b184#7d2703921f38ca5d4133420555ff879eaa66b184"
+source = "git+https://github.com/jgeschwendt/hotswap?rev=a647a44b10a0d709219bb1a5acf7ac500228ff22#a647a44b10a0d709219bb1a5acf7ac500228ff22"
 dependencies = [
  "serde",
  "serde_json",
