@@ -7682,7 +7682,8 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
     /// its jobs, a bootout letting go one `print` later) over a HOME hotswap already laid out,
     /// boots out the old sandman's agents and removes their plists, has hotswap link
     /// `~/.local/bin/sandman` and load the upgrade agent, writes the plist and bootstraps it,
-    /// kickstarts the same plist loaded, reloads a changed one, fails on a failed bootstrap or a job
+    /// its `EnvironmentVariables` the root alone (no `PATH`: launchd's own is searched), boots a
+    /// loaded one out first, never a kickstart, fails on a failed bootstrap or a job
     /// still loaded past `$SANDMAN_BOOTOUT_MS`, and without a `launchctl` fails before writing
     /// anything; `upgrade` swaps under the manifest, green once the restarted daemon answers with
     /// the new version; `--remove` has hotswap forget the layout and the upgrade agent, then boots
@@ -7695,14 +7696,13 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
             format!("{home}/Library/LaunchAgents"),
             format!("{home}/.local/bin/sandman"),
         );
-        let plist = |searched: &str| {
-            format!(
-                r#"<?xml version="1.0" encoding="UTF-8"?>
+        let plist = format!(
+            r#"<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
   <key>EnvironmentVariables</key>
-  <dict><key>PATH</key><string>{searched}</string><key>SANDMAN_ROOT</key><string>{root}</string></dict>
+  <dict><key>SANDMAN_ROOT</key><string>{root}</string></dict>
   <key>ExitTimeOut</key>
   <integer>2</integer>
   <key>KeepAlive</key>
@@ -7720,15 +7720,14 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
 </dict>
 </plist>
 "#
-            )
-        };
+        );
         same(
             &sandman(
                 &[("HOME", &home), ("PATH", &path), ("SANDMAN_ROOT", &root)],
                 &["setup", "--print"],
                 "",
             )?,
-            &format!("0\n{}", plist(&path)),
+            &format!("0\n{plist}"),
         )?;
         same(&fs::read_dir(&root)?.count().to_string(), "0")?;
         // without launchctl (Linux), nothing is written
@@ -7783,7 +7782,7 @@ esac
         }
         // hotswap's layout, its version 1 this build
         let layout = format!("{home}/.local/share/hotswap/sandman");
-        let stubbed = format!("{bin}:{path}");
+        let (stubbed, moved) = (format!("{bin}:{path}"), format!("{bin}:/moved:{path}"));
         let gui = format!(
             "gui/{}",
             String::from_utf8(Command::new("id").arg("-u").output()?.stdout)?.trim()
@@ -7856,7 +7855,7 @@ bootstrap {gui} {file}
         same(
             &format!(
                 "{kept:?}{}{}",
-                fs::read_to_string(&file)? == plist(&stubbed),
+                fs::read_to_string(&file)? == plist,
                 fs::read_link(&link)?.display()
             ),
             &format!(
@@ -7871,18 +7870,19 @@ bootstrap {gui} {file}
                 ("models/qwen3-embedding-0.6b-q8_0.gguf", ""),
             ],
         )?;
-        // the same plist loaded: one kickstart; a changed one (another PATH) reloaded
+        // the same plist loaded (whatever PATH setup ran with): booted out and loaded afresh
         let retired = format!(
             "print {gui}/dev.gigantic.sandman.breathe\nprint {gui}/dev.gigantic.sandman.breathe\nprint {gui}/dev.gigantic.sandman.reflect\nprint {gui}/dev.gigantic.sandman.reflect\nprint {gui}/dev.gigantic.sandman.report\nprint {gui}/dev.gigantic.sandman.report\n"
         );
         same(
-            &format!("{}{}", setup(&stubbed, "0", &[])?, calls()?),
+            &format!("{}{}", setup(&moved, "30000", &[])?, calls()?),
             &format!(
-                "0\n{linked}wrote {file}\nlaunchctl kickstart -k {label}\n{retired}{swapped}print {label}\nkickstart -k {label}\n"
+                "0\n{linked}wrote {file}\nlaunchctl bootout {label}\nlaunchctl bootstrap {gui} {file}\n{retired}{swapped}print {label}\nbootout {label}\nprint {label}\nprint {label}\nbootstrap {gui} {file}\n"
             ),
         )?;
-        // the swap: setup (hotswap's PATH leads with ~/.local/bin, so the plist changed and is
-        // reloaded), the daemon's kickstart, then the smoke against the daemon it restarted
+        same(&fs::read_to_string(&file)?, &plist)?;
+        // the swap: setup (reloading the daemon), the daemon's kickstart, then the smoke against
+        // the daemon it restarted
         let (_daemon, _) = serve(&root, &[])?;
         same(
             &format!("{}{}", run(&stubbed, "30000", &["upgrade"])?, calls()?),
@@ -7911,13 +7911,6 @@ bootstrap {gui} {file}
         same(
             &run(&stubbed, "0", &["upgrade", "--x"])?,
             "2\nusage: sandman upgrade [--check | --back | --retry]\n",
-        )?;
-        let moved = format!("{bin}:/moved:{path}");
-        same(
-            &setup(&moved, "30000", &[])?,
-            &format!(
-                "0\n{linked}wrote {file}\nlaunchctl bootout {label}\nlaunchctl bootstrap {gui} {file}\n"
-            ),
         )?;
         fs::write(format!("{root}/stuck"), "")?;
         same(

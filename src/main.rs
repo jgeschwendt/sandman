@@ -6261,7 +6261,7 @@ fn main() -> ExitCode {
 <plist version="1.0">
 <dict>
   <key>EnvironmentVariables</key>
-  <dict><key>PATH</key><string>{}</string><key>SANDMAN_ROOT</key><string>{}</string></dict>
+  <dict><key>SANDMAN_ROOT</key><string>{}</string></dict>
   <key>ExitTimeOut</key>
   <integer>2</integer>
   <key>KeepAlive</key>
@@ -6279,8 +6279,8 @@ fn main() -> ExitCode {
 </dict>
 </plist>
 "#,
-                // launchd's own PATH holds no `claude`: the encoder finds it on the caller's
-                env::var("PATH").unwrap_or_default(),
+                // no PATH: the daemon searches launchd's own (`launchctl config user path`), which
+                // no tool upgrade can stale
                 root.display(),
                 exe.display(),
                 // beside run/, not in it: launchd creates the parent of this path 0744, which serve refuses
@@ -6381,13 +6381,10 @@ fn main() -> ExitCode {
                     );
                 }
                 let path = agents.join(format!("{label}.plist"));
-                let same = fs::read_to_string(&path).is_ok_and(|held| held == plist);
                 put(&path, &plist)?;
                 println!("wrote {}", path.display());
-                // the same plist loaded: a swap is one kickstart; else it is loaded afresh
-                if same && loaded(label)? {
-                    return must(&["kickstart", "-k", &format!("{gui}/{label}")]);
-                }
+                // loaded afresh, never kickstarted: a kickstart keeps a login-loaded job's launch
+                // constraint, which a swapped binary trips
                 unload(label)?;
                 must(&["bootstrap", &gui, &path.to_string_lossy()])
             };
