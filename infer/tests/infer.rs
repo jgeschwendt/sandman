@@ -17,7 +17,7 @@ mod tests {
     use serde_json::{Value, json};
     use socket2::SockRef;
     use std::error::Error;
-    use std::fs::{self, File, OpenOptions, Permissions};
+    use std::fs::{self, File, OpenOptions, Permissions, TryLockError};
     use std::io::{self, BufRead as _, BufReader, Read as _, Write as _};
     use std::num::NonZeroU32;
     use std::os::unix::fs::{FileTypeExt as _, MetadataExt as _, PermissionsExt as _, symlink};
@@ -28,6 +28,8 @@ mod tests {
     use std::time::{Duration, Instant};
     use std::{env, iter, thread};
 
+    /// The boot lock's file under the temp dir, one for every suite this user runs.
+    const BOOT: &str = "sandman-infer.boot.lock";
     /// The decision model's file under the models dir.
     const DECIDER: &str = "decider-flash-v1.2-q8_0.gguf";
     /// The embedding model's file under the models dir.
@@ -39,8 +41,11 @@ mod tests {
     type Outcome = Result<(), Box<dyn Error>>;
 
     /// A running `sandman-infer` and its stdin, held apart from the child (whose `wait` would close
-    /// it, racing a signal's stop) as `serve` holds it; killed and reaped when it drops.
-    struct Daemon(Child, Option<ChildStdin>);
+    /// it, racing a signal's stop) as `serve` holds it; killed and reaped when it drops. The file
+    /// is the boot lock, held until the daemon has settled or is gone: Metal's shader cache on
+    /// disk is shared, and of daemons booting at once one truncates a file another has mapped,
+    /// which dies of SIGBUS.
+    struct Daemon(Child, Option<ChildStdin>, Option<File>);
 
     impl Drop for Daemon {
         fn drop(&mut self) {
@@ -111,8 +116,13 @@ mod tests {
     }
 
     /// `sandman-infer` over `root` with `envs`, stdin a pipe the guard holds, and the health line it
-    /// prints once listening.
+    /// prints once listening; started once no other daemon of this user's suites is booting.
     fn start(root: &str, envs: &[(&str, &str)]) -> Result<(Daemon, Value), Box<dyn Error>> {
+        let lock = OpenOptions::new()
+            .append(true)
+            .create(true)
+            .open(env::temp_dir().join(BOOT))?;
+        lock.lock()?;
         let mut child = Command::new(env!("CARGO_BIN_EXE_sandman-infer"))
             // not env_clear: llvm-cov reaches the child through LLVM_PROFILE_FILE
             .env("SANDMAN_ROOT", root)
@@ -123,7 +133,7 @@ mod tests {
             .stdout(Stdio::piped())
             .spawn()?;
         let stdin = child.stdin.take();
-        let mut daemon = Daemon(child, stdin);
+        let mut daemon = Daemon(child, stdin, Some(lock));
         let mut ready = String::new();
         let _: usize =
             BufReader::new(daemon.0.stdout.take().ok_or("stdout")?).read_line(&mut ready)?;
@@ -131,7 +141,7 @@ mod tests {
     }
 
     /// `check`, polled every 10 ms for up to `seconds`.
-    fn until<F: Fn() -> bool>(seconds: u16, check: F) -> Outcome {
+    fn until<F: FnMut() -> bool>(seconds: u16, mut check: F) -> Outcome {
         let polled = (0..seconds.saturating_mul(100)).any(|_| {
             check() || {
                 thread::sleep(Duration::from_millis(10));
@@ -141,12 +151,17 @@ mod tests {
         Ok(polled.then_some(()).ok_or("timed out")?)
     }
 
-    /// The daemon's health once its load is done.
-    fn settled(root: &str, seconds: u16) -> Result<Value, Box<dyn Error>> {
+    /// The daemon's health once its load is done, its boot lock released; a daemon that dies
+    /// booting fails the wait at once, by its exit status, never at the deadline.
+    fn settled(daemon: &mut Daemon, root: &str, seconds: u16) -> Result<Value, Box<dyn Error>> {
         let health = || call(root, &json!({"op": "health"}));
+        let mut died = None;
         until(seconds, || {
-            health().is_ok_and(|reply| reply["state"] != "booting")
+            died = daemon.0.try_wait().ok().flatten();
+            died.is_some() || health().is_ok_and(|reply| reply["state"] != "booting")
         })?;
+        died.map_or(Ok(()), |status| Err(format!("died booting: {status}")))?;
+        daemon.2 = None;
         health()
     }
 
@@ -168,7 +183,7 @@ mod tests {
             "life",
             &[(DECIDER, "decider.gguf"), (EMBEDDER, "embed.gguf")],
         )?;
-        let (daemon, ready) = start(&root, &[("SANDMAN_LOG_CAP", "1")])?;
+        let (mut daemon, ready) = start(&root, &[("SANDMAN_LOG_CAP", "1")])?;
         let pid = daemon.0.id();
         same(
             &format!(
@@ -181,7 +196,7 @@ mod tests {
             ),
             &format!(r#"{{"decide":false,"embed":false}} {pid} "booting" "{VERSION}" 20"#),
         )?;
-        let health = settled(&root, 60)?;
+        let health = settled(&mut daemon, &root, 60)?;
         same(
             &format!("{} {}", health["models"], health["state"]),
             r#"{"decide":true,"embed":true} "ready""#,
@@ -250,9 +265,9 @@ mod tests {
             "ops",
             &[(DECIDER, "decider.gguf"), (EMBEDDER, "embed.gguf")],
         )?;
-        let (daemon, _) = start(&root, &[])?;
+        let (mut daemon, _) = start(&root, &[])?;
         let pid = daemon.0.id();
-        drop(settled(&root, 60)?);
+        drop(settled(&mut daemon, &root, 60)?);
         let decide = |state: &str, questions: &Value| {
             call(
                 &root,
@@ -471,8 +486,8 @@ mod tests {
             if let Some(bytes) = embed {
                 fs::write(format!("{dir}/models/{EMBEDDER}"), bytes)?;
             }
-            let (daemon, _) = start(&dir, &[])?;
-            let health = settled(&dir, 60)?;
+            let (mut daemon, _) = start(&dir, &[])?;
+            let health = settled(&mut daemon, &dir, 60)?;
             let models = format!("{dir}/models");
             let reply = |op: &str| -> Result<String, Box<dyn Error>> {
                 let answer = call(
@@ -528,7 +543,7 @@ mod tests {
             &format!("{:?}", Command::new("mkfifo").arg(&fifo).status()?.code()),
             "Some(0)",
         )?;
-        let (daemon, ready) = start(&dir, &[])?;
+        let (mut daemon, ready) = start(&dir, &[])?;
         let booting = call(&dir, &json!({"op": "health"}))?;
         same(
             &format!(
@@ -544,7 +559,7 @@ mod tests {
             .write(true)
             .open(&fifo)?
             .write_all(b"nope")?;
-        let health = settled(&dir, 60)?;
+        let health = settled(&mut daemon, &dir, 60)?;
         same(
             &format!("{} {}", health["state"], health["models"]),
             r#""degraded" {"decide":false,"embed":true}"#,
@@ -563,7 +578,7 @@ mod tests {
             &[(DECIDER, "decider.gguf"), (EMBEDDER, "embed.gguf")],
         )?;
         let (mut daemon, _) = start(&dir, &[])?;
-        drop(settled(&dir, 60)?);
+        drop(settled(&mut daemon, &dir, 60)?);
         let sock = format!("{dir}/run/infer.sock");
         let texts: Vec<String> = (0u16..3000).map(|index| format!("text {index}")).collect();
         // far past a socket's buffer: the worker blocks writing it until this end reads
@@ -667,8 +682,8 @@ mod tests {
     #[test]
     fn trickle() -> Outcome {
         let dir = root("trickle", &[])?;
-        let (daemon, _) = start(&dir, &[])?;
-        drop(settled(&dir, 60)?);
+        let (mut daemon, _) = start(&dir, &[])?;
+        drop(settled(&mut daemon, &dir, 60)?);
         let sock = format!("{dir}/run/infer.sock");
         let begun = Instant::now();
         let mut slow = UnixStream::connect(&sock)?;
@@ -714,17 +729,50 @@ mod tests {
         let (mut daemon, _) = start(&dir, &[])?;
         same(&kill("-KILL", &daemon)?.to_string(), "true")?;
         let _: ExitStatus = daemon.0.wait()?;
+        // its boot lock with it, as the kernel dropped the dead daemon's own locks
+        drop(daemon);
         let sock = format!("{dir}/run/infer.sock");
         same(
             &fs::metadata(&sock)?.file_type().is_socket().to_string(),
             "true",
         )?;
-        let (again, ready) = start(&dir, &[])?;
+        let (mut again, ready) = start(&dir, &[])?;
         same(
-            &format!("{} {}", ready["state"], settled(&dir, 60)?["state"]),
+            &format!(
+                "{} {}",
+                ready["state"],
+                settled(&mut again, &dir, 60)?["state"]
+            ),
             r#""booting" "degraded""#,
         )?;
         same(&stopped(again)?, "true Some(0)")
+    }
+
+    /// Metal's shader cache on disk (`$DARWIN_USER_CACHE_DIR/com.apple.metal`) is one for every
+    /// process of the user's, and daemons booting at once race for its files: one invalidates a
+    /// file another has mapped, which dies of SIGBUS mid-boot, its socket left behind (`ops`'s
+    /// boot wait polled that corpse to its deadline, 2026-12-11). So a daemon boots alone, the
+    /// boot lock held from its start until it has settled, and one that dies booting fails the
+    /// wait at once by its signal: here a decider that never loads (a FIFO) holds the boot.
+    #[test]
+    fn metal_cache_sigbus() -> Outcome {
+        let dir = root("metal-cache-sigbus", &[])?;
+        let fifo = format!("{dir}/models/{DECIDER}");
+        same(
+            &format!("{:?}", Command::new("mkfifo").arg(&fifo).status()?.code()),
+            "Some(0)",
+        )?;
+        let (mut daemon, _) = start(&dir, &[])?;
+        let other = File::open(env::temp_dir().join(BOOT))?;
+        let held = matches!(other.try_lock(), Err(TryLockError::WouldBlock));
+        same(&kill("-KILL", &daemon)?.to_string(), "true")?;
+        let died = settled(&mut daemon, &dir, 60)
+            .err()
+            .map(|error| error.to_string());
+        same(
+            &format!("{held} {died:?}"),
+            r#"true Some("died booting: signal: 9 (SIGKILL)")"#,
+        )
     }
 
     /// The start refuses a socket path over 103 bytes and a `run/` others can reach (the root
@@ -793,9 +841,11 @@ mod tests {
         let dir = root("parity", &[])?;
         symlink(decider, format!("{dir}/models/{DECIDER}"))?;
         symlink(embedder, format!("{dir}/models/{EMBEDDER}"))?;
-        let (daemon, _) = start(&dir, &[])?;
+        let (mut daemon, _) = start(&dir, &[])?;
         same(
-            settled(&dir, 300)?["state"].as_str().unwrap_or_default(),
+            settled(&mut daemon, &dir, 300)?["state"]
+                .as_str()
+                .unwrap_or_default(),
             "ready",
         )?;
         let golden: Value = serde_json::from_reader(File::open(
