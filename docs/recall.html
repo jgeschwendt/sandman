@@ -799,7 +799,7 @@ show     {"path":string, "session"?:string}</pre>
   → {"models":{"decide":bool,"embed":bool},"ok":true,"pid","since","state":"booting"|"ready"|"degraded"|"stopping","version":"&lt;release&gt;-&lt;build&gt;"}
 
 {"op":"decide","questions":{"&lt;id&gt;":{"instructions"?:str,"type":"noul"},…},"state":str}
-  → {"answers":{"&lt;id&gt;":{"noul":p,"type":"noul"},…},"ok":true,"usage":{"input_tokens":n},"version":"&lt;release&gt;-&lt;build&gt;"}
+  → {"answers":{"&lt;id&gt;":{"noul":p,"type":"noul"},…},"ok":true,"usage":{"input_tokens":n,"trimmed":n},"version":"&lt;release&gt;-&lt;build&gt;"}
 
 {"op":"embed","texts":[str,…]}
   → {"embeddings":[[f32,…],…],"ok":true}
@@ -816,10 +816,11 @@ anything else  → {"code","ok":false,"reason"?}</pre>
       prints numbers to six places), keeping the <code>pplx_decider.*</code> keys alone and dropping them once the op
       has its values (every other value is walked past unkept; an array of arrays fails the load as
       <code>invalid data</code>), loads the model with every layer offloaded and builds its context:
-      <code>decide</code> 8,192 tokens, one sequence, one batch computed whole (its attention is not causal, and
+      <code>decide</code> 4,096 tokens, one sequence, one batch computed whole (its attention is not causal, and
       llama.cpp aborts on a prompt over its micro-batch); <code>embed</code> 16 × 1,024, 16 sequences, last-token
       pooling, one batch computed 1,024 tokens at a time, so no text is split. llama.cpp reserves its compute buffers
-      by that micro-batch, and Metal wires them: 8,288 MiB for <code>decide</code>, 610 MiB for <code>embed</code>
+      by that micro-batch, and Metal wires them: 4,144 MiB for <code>decide</code> (8,288 MiB at 8,192; recall's
+      prompts ran to 4,038 tokens, median 1,425), 610 MiB for <code>embed</code>
       (9,768 MiB at 16,384, the embeddings bit for bit the same; measured 2026-12-11, M4 Max). A model missing or failing disables its op alone. llama.cpp's own logging is off before its backend
       starts (its init already logs; <code>void_logs</code> comes too late).</li>
     <li><strong>request</strong> — <code>questions</code> is a non-empty object of non-empty ids, each
@@ -827,10 +828,15 @@ anything else  → {"code","ok":false,"reason"?}</pre>
       empty is the default, <code>Choose the best matching option.</code>) and no other field, so no
       <code>criteria</code>, no <code>images</code>;
       <code>state</code> is a string. A noul is the model's probability that the answer is yes, one per id, and the
-      prompt holds at most 8,192 tokens, nothing cut or split.</li>
+      prompt holds at most 4,096 tokens.</li>
+    <li><strong>trim</strong> — a prompt over 4,096 tokens gives up the middle of its state, never a question (each
+      owes its noul) nor the system prompt: what leads the state, the state and what follows it are tokenised each by
+      itself, and the state keeps its first ⌈room ÷ 2⌉ tokens and its last ⌊room ÷ 2⌋, room being 4,096 less the
+      other two, so the repository line, how the ask opens and how it closes stay. <code>usage.trimmed</code> is the
+      state tokens dropped, 0 for a prompt that fits, which is tokenised whole and untouched.</li>
     <li><strong>refusals</strong> — <code>bad_request</code> (a malformed line, no <code>op</code>, or an op not
-      shaped as above, the reason naming the shape), <code>too_long</code> (over 8,192 tokens, the reason
-      <code>&lt;n&gt; tokens, over 8192</code>),
+      shaped as above, the reason naming the shape), <code>too_long</code> (the prompt over 4,096 tokens with no
+      state at all, the reason <code>&lt;n&gt; tokens without the state, over 4096</code>),
       <code>no_model</code> (the op's model failed to load, the reason its cause),
       <code>failed</code> (llama.cpp failed mid-op, the reason its error), <code>unknown_op</code>,
       <code>booting</code> (a model op before the load is done: retry later) and <code>stopping</code>.</li>

@@ -36,11 +36,13 @@ use std::path::{Path, PathBuf};
 use std::process::{ExitCode, id};
 use std::sync::{OnceLock, mpsc};
 use std::time::{Duration, Instant, SystemTime};
-use std::{env, iter, panic, thread};
+use std::{env, panic, thread};
 use utc::utc;
 
 /// A request line's cap in bytes: 16 texts of 1,500 characters, each escaped six bytes a character.
 const CAP: usize = 1 << 20;
+/// The decision model's context in tokens, a prompt's most: a longer one has its state trimmed.
+const CONTEXT: usize = 4096;
 /// The bytes of each GGUF value type by its number, 0 for an array (never an array's element).
 const SIZES: [usize; 13] = [1, 1, 2, 2, 4, 4, 4, 1, 8, 0, 8, 8, 8];
 /// The decision model's system prompt, the official encoder's (`pplx_decider/protocol.py`).
@@ -298,9 +300,12 @@ fn main() -> ExitCode {
                 // the metadata dropped once read: the op keeps only what it extracts
                 let (meta, model) = (loaded.1.take(), &loaded.0);
                 // the whole prompt one ubatch: the model's attention is not causal, and llama.cpp
-                // aborts the process on a prompt over n_ubatch
+                // aborts the process on a prompt over n_ubatch. So the context caps the compute
+                // buffer, 4,144 MiB at 4,096 tokens where 8,192 took 8,288, on a GPU shared with
+                // other models; recall's prompts ran to 4,038 (1,073 of them, measured 2026-12-11)
+                let window = u32::try_from(CONTEXT).unwrap_or(u32::MAX);
                 let mut context = model
-                    .new_context(backend.as_ref().map_err(Clone::clone)?, params(8192, 8192, 1))
+                    .new_context(backend.as_ref().map_err(Clone::clone)?, params(window, window, 1))
                     .map_err(failed)?;
                 let field = |key: &str| &meta[format!("pplx_decider.{key}")];
                 let (vocab, marker) = (model.vocab(), field("marker").as_str().unwrap_or_default());
@@ -380,26 +385,47 @@ fn main() -> ExitCode {
                             r#"decide takes {"questions":{"<id>":{"instructions"?:str,"type":"noul"}},"state":str}"#,
                         ));
                     };
-                    let parts = iter::once(format!("State:\n{}", escape(state))).chain(
-                        questions.values().zip(0u16..).map(|(question, index)| {
+                    let asks: Vec<String> = questions
+                        .values()
+                        .zip(0u16..)
+                        .map(|(question, index)| {
                             let instructions = question["instructions"]
                                 .as_str()
                                 .filter(|text| !text.is_empty())
                                 .unwrap_or("Choose the best matching option.");
-                            format!("Question {index}:\n{}{options}", escape(instructions))
-                        }),
-                    );
-                    let text = format!(
-                        "<|im_start|>system\n{SYSTEM}<|im_end|>\n<|im_start|>user\n{}<|im_end|>\n{}",
-                        parts.collect::<Vec<_>>().join("\n\n"),
-                        "<|im_start|>assistant\n<think>\n\n</think>\n\n"
-                    );
-                    let tokens = vocab.tokenize(text.as_bytes(), false, true);
-                    if tokens.len() > 8192 {
-                        return Err(refused(
-                            "too_long",
-                            format!("{} tokens, over 8192", tokens.len()),
-                        ));
+                            format!("\n\nQuestion {index}:\n{}{options}", escape(instructions))
+                        })
+                        .collect();
+                    // the prompt in three: what leads the state, the state, what follows it
+                    let pieces = [
+                        format!("<|im_start|>system\n{SYSTEM}<|im_end|>\n<|im_start|>user\nState:\n"),
+                        escape(state),
+                        format!(
+                            "{}<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+                            asks.concat()
+                        ),
+                    ];
+                    let mut tokens = vocab.tokenize(pieces.concat().as_bytes(), false, true);
+                    let mut trimmed = 0usize;
+                    // over the context: the state alone gives way, never a question (each owes its
+                    // answer) nor the system prompt. Each piece tokenised by itself, the state's
+                    // middle tokens dropped until the three fit: its head (the repository, how the
+                    // ask opens) and its tail (how it closes) stay, the first half of the space
+                    // left and the second
+                    if tokens.len() > CONTEXT {
+                        let [before, mut middle, after] =
+                            pieces.map(|piece| vocab.tokenize(piece.as_bytes(), false, true));
+                        let around = before.len().saturating_add(after.len());
+                        let space = CONTEXT.checked_sub(around).ok_or_else(|| {
+                            refused(
+                                "too_long",
+                                format!("{around} tokens without the state, over {CONTEXT}"),
+                            )
+                        })?;
+                        trimmed = middle.len().saturating_sub(space);
+                        let from = space.div_ceil(2).min(middle.len());
+                        drop(middle.drain(from..from.saturating_add(trimmed)));
+                        tokens = [before, middle, after].concat();
                     }
                     context.clear_kv_cache();
                     let mut batch = LlamaBatch::new(tokens.len(), 1);
@@ -422,7 +448,7 @@ fn main() -> ExitCode {
                             (id.clone(), json!({"noul": noul, "type": "noul"}))
                         })
                         .collect();
-                    Ok(json!({"answers": answers, "ok": true, "usage": {"input_tokens": tokens.len()}, "version": VERSION}))
+                    Ok(json!({"answers": answers, "ok": true, "usage": {"input_tokens": tokens.len(), "trimmed": trimmed},"version": VERSION}))
                 }))
             },
         );
