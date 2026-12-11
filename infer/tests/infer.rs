@@ -241,7 +241,8 @@ mod tests {
     /// Each op over the tiny models, and each of its typed errors: decide renders the official
     /// prompt (escapes and the default instructions seen in the token count), answers per question
     /// in key order, the same request the same nouls, the build's version beside them; a prompt
-    /// over 8,192 tokens is refused whole; embed cuts a text at 1,023 tokens, batches 16 a decode,
+    /// over 4,096 tokens has its state's middle trimmed, and is refused only when its questions
+    /// alone are over; embed cuts a text at 1,023 tokens, batches 16 a decode,
     /// and L2-normalises.
     #[test]
     fn ops() -> Outcome {
@@ -317,9 +318,37 @@ mod tests {
                 &json!({"code": "bad_request", "ok": false, "reason": shape}).to_string(),
             )?;
         }
+        // a prompt over the context: the state's middle dropped, token for token the answer over
+        // its first half of the space and its last (a byte a token here), not over its head alone
+        let space = usize::try_from(4097u64.saturating_sub(base))?;
+        let single = json!({"0": noul});
+        let cut = decide(
+            &format!("{}{}", "a".repeat(5000), "b".repeat(5000)),
+            &single,
+        )?;
+        let ends = format!(
+            "{}{}",
+            "a".repeat(space.div_ceil(2)),
+            "b".repeat(space.checked_div(2).unwrap_or_default())
+        );
+        let kept = decide(&ends, &single)?;
         same(
-            &decide(&"x".repeat(9000), &json!({"0": noul}))?.to_string(),
-            &json!({"code": "too_long", "ok": false, "reason": format!("{} tokens, over 8192", base.saturating_add(8999))}).to_string(),
+            &format!(
+                "{} {} {} {}",
+                cut["usage"],
+                kept["usage"],
+                cut["answers"] == kept["answers"],
+                cut["answers"] == decide(&"a".repeat(space), &single)?["answers"]
+            ),
+            &format!(
+                r#"{{"input_tokens":4096,"trimmed":{}}} {{"input_tokens":4096,"trimmed":0}} true false"#,
+                10000usize.saturating_sub(space)
+            ),
+        )?;
+        // the questions alone over it: refused, no question dropped
+        same(
+            &decide("x", &json!({"0": {"instructions": "x".repeat(5000), "type": "noul"}}))?.to_string(),
+            &json!({"code": "too_long", "ok": false, "reason": format!("{} tokens without the state, over 4096", base.saturating_add(4967))}).to_string(),
         )?;
         let embed = |texts: &Value| call(&root, &json!({"op": "embed", "texts": texts}));
         let long = "y".repeat(1023);
@@ -792,9 +821,9 @@ mod tests {
         let mut context = model.new_context(
             &backend,
             LlamaContextParams::default()
-                .with_n_ctx(NonZeroU32::new(8192))
-                .with_n_batch(8192)
-                .with_n_ubatch(8192)
+                .with_n_ctx(NonZeroU32::new(4096))
+                .with_n_batch(4096)
+                .with_n_ubatch(4096)
                 .with_n_seq_max(1),
         )?;
         let temperature = golden["temperature"].as_f64().ok_or("temperature")?;
