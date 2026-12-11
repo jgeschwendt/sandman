@@ -1538,8 +1538,8 @@ fn machine(root: &Path) -> String {
 }
 
 /// sandman's hotswap manifest (gigantic.dev/hotswap/): releases from jgeschwendt/sandman under its
-/// packslip signer, `sandman setup` after each swap and the daemon the one agent kickstarted. No
-/// drain step: the kickstart's SIGTERM is the daemon's own drain, inside its 2 s `ExitTimeOut`,
+/// packslip signer, `sandman setup` after each swap and the daemon the one agent reloaded. No
+/// drain step: the reload's bootout SIGTERMs the daemon into its own drain, inside its 2 s `ExitTimeOut`,
 /// and a separate stop would race `KeepAlive`'s respawn. The smoke is the new binary's `version`,
 /// then `status` until the restarted daemon answers with that same version, 30 s at most.
 fn manifest() -> hotswap::Manifest {
