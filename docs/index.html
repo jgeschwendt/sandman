@@ -115,7 +115,7 @@
 <section class="docs-section" id="mark" data-component="mark">
   <header>
     <h2 class="h2">mark</h2>
-    <p class="docs-note">Run by the subether mod inside its 1.5 s budget, so it does nothing slow: a start or end mark, or a guard per tool call the mod's guard denies. <a class="link" href="recall.html#tool">recall</a>'s seed writes the start mark and <a class="link" href="#take"><code>take</code></a> the end through the same writer.</p>
+    <p class="docs-note">Run by the subether mod inside its 1.5 s budget, so it does nothing slow: a start or end mark, or a guard per tool call the mod's guard denies and per seed the mod lost (<code>tool</code> <code>sandman recall</code>, the rationale its error). <a class="link" href="recall.html#tool">recall</a>'s seed writes the start mark and <a class="link" href="#take"><code>take</code></a> the end through the same writer.</p>
   </header>
   <p>One JSON object on stdin; <code>kind</code> and <code>session</code> are
     required, <code>session</code> 36 characters of hex and <code>-</code>; any other field missing is
