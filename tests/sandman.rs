@@ -6171,7 +6171,8 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
     /// request on fd 3, its argv and environment never holding the key; Jev out of credit, held down
     /// for 6 hours, 60 s past any other failure, skipped while it holds; no decision model, the
     /// hybrid cut; nothing at all, the lexical rank. `$SANDMAN_SCORERS` orders them, an unknown
-    /// name skipped, none the hybrid.
+    /// name skipped, none the hybrid. A bound spent before Jev's turn starts no curl and holds
+    /// nothing down.
     #[test]
     fn recall_fail() -> Outcome {
         let root = temp("recall-fail")?;
@@ -6377,6 +6378,30 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
                 .nth(1)
                 .unwrap_or_default(),
             "sandman recall: embed: timed out after 500 ms; pplx: timed out after 500 ms",
+        )?;
+        // the bound spent before Jev's turn: no curl started past it, so the pass ends at its
+        // bound, and Jev, never asked, is not held down (2026-12-16: four seeds at once queued on
+        // infer, each then spawned a curl it killed at once, and ran past the mod's 5 s)
+        fs::remove_file(format!("{root}/jev-down.json"))?;
+        let (before, spent) = (
+            read("jev.in").lines().count(),
+            envs(&[("SANDMAN_RECALL_MS", "500"), ("TYPESAFE_API_KEY", "k")]),
+        );
+        same(
+            pull(&spent, &clocked)?
+                .lines()
+                .rev()
+                .nth(1)
+                .unwrap_or_default(),
+            "sandman recall: embed: timed out after 500 ms; pplx: timed out after 500 ms; jev: timed out after 500 ms",
+        )?;
+        same(
+            &format!(
+                "{} {}",
+                read("jev.in").lines().count() == before,
+                PathBuf::from(format!("{root}/jev-down.json")).exists()
+            ),
+            "true false",
         )
     }
 

@@ -498,7 +498,8 @@ read one in full: &lt;me&gt; show &lt;path&gt;</pre>
       <code>infer: not running</code>; a spent bound before the connect, or a write or a read past it, as
       <code>timed out after &lt;ms&gt; ms</code>.</li>
     <li><strong>Jev</strong> — curl through <code>sh -c</code>, in its own process group, killed when the pass's bound
-      runs out; the request on the shell's stdin, the reply on stdout read beside the wait:
+      runs out, and never started once it is spent: that is <code>jev: timed out after &lt;ms&gt; ms</code> with no
+      process and nothing held down; the request on the shell's stdin, the reply on stdout read beside the wait:
       <pre class="snippet">{ printf 'header = "Authorization: Bearer %s"\n' "$SANDMAN_SYSTEMONE_KEY" | SANDMAN_SYSTEMONE_KEY= curl -q -K - -sS --fail-with-body --max-time &lt;bound&gt; -H 'Content-Type: application/json' --data-binary @/dev/fd/3 &lt;url&gt;; } 3&lt;&amp;0</pre>
       Its key, <code>$TYPESAFE_API_KEY</code> else <code>~/.config/typesafe/api_key</code> (trimmed), is given to
       <code>sh</code> as <code>SANDMAN_SYSTEMONE_KEY</code>: a builtin <code>printf</code> pipes the

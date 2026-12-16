@@ -1355,7 +1355,8 @@ fn lineage<'note, I: IntoIterator<Item = &'note Value>>(notes: I) -> BTreeSet<&'
 
 /// `questions` (keyed by rank, the keys sorting in rank order) and `state` to each of
 /// `$SANDMAN_SCORERS` until one answers a noul per key, `pplx` on `sandman-infer`'s socket, Jev by
-/// curl, skipped while `<root>/jev-down.json` holds it down: the scorer, its nouls in the keys'
+/// curl, skipped while `<root>/jev-down.json` holds it down and failed unstarted once `limit` past
+/// `begun` is spent: the scorer, its nouls in the keys'
 /// order, its input tokens and, for `pplx`, the reply's `version`; and each failure, `(scorer, cause)` (docs/recall.html#fallback).
 fn decide(
     root: &Path,
@@ -1406,6 +1407,12 @@ fn decide(
                     )),
                     String::new(),
                 ),
+                // the bound spent: no curl started past it, and Jev, never asked, not held down
+                "jev" if begun.elapsed() >= limit => {
+                    let late = format!("timed out after {} ms", limit.as_millis());
+                    errors.push((scorer.to_owned(), late));
+                    return None;
+                }
                 "jev" => post(
                     "https://api.typesafe.ai/v1/systemone",
                     &json!({"model": "jev-latest", "questions": questions, "state": state})
