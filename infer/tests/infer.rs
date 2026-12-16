@@ -627,6 +627,55 @@ mod tests {
         )
     }
 
+    /// No dead work in the line (2026-12-16: seeds that had timed out were still decided, one
+    /// after another, ahead of live requests): behind a reply its client reads slowly, with
+    /// `$SANDMAN_INFER_QUEUE` 1, an op whose caller waits 1 ms is queued and one more is refused
+    /// `busy` at once; the worker then answers the queued one `expired`, never started.
+    #[test]
+    fn abandoned() -> Outcome {
+        let dir = root(
+            "abandoned",
+            &[(DECIDER, "decider.gguf"), (EMBEDDER, "embed.gguf")],
+        )?;
+        let (mut daemon, _) = start(&dir, &[("SANDMAN_INFER_QUEUE", "1")])?;
+        drop(settled(&mut daemon, &dir, 60)?);
+        let sock = format!("{dir}/run/infer.sock");
+        let texts: Vec<String> = (0u16..3000).map(|index| format!("text {index}")).collect();
+        // far past a socket's buffer: the worker blocks writing it until this end reads
+        let mut slow = UnixStream::connect(&sock)?;
+        writeln!(slow, "{}", json!({"op": "embed", "texts": texts}))?;
+        let mut head = [0u8; 1];
+        slow.read_exact(&mut head)?;
+        // 4 KB every 50 ms: each read well inside the 1 s write timeout, the whole well past the rest
+        let reader = thread::spawn(move || -> io::Result<()> {
+            let mut chunk = [0u8; 4096];
+            while slow.read(&mut chunk)? > 0 {
+                thread::sleep(Duration::from_millis(50));
+            }
+            Ok(())
+        });
+        let decide = |within: Option<u8>| {
+            let mut request =
+                json!({"op": "decide", "questions": {"0": {"type": "noul"}}, "state": "x"});
+            if let Some(ms) = within {
+                request["within"] = ms.into();
+            }
+            request
+        };
+        let mut gone = UnixStream::connect(&sock)?;
+        writeln!(gone, "{}", decide(Some(1)))?;
+        // the accept loop is one thread: this answered, the decide before it is queued
+        let busy = call(&dir, &decide(None))?;
+        reader.join().map_err(|_panic| "reader panicked")??;
+        let mut expired = String::new();
+        let _: usize = gone.read_to_string(&mut expired)?;
+        same(
+            &format!("{busy} {expired}"),
+            "{\"code\":\"busy\",\"ok\":false} {\"code\":\"expired\",\"ok\":false}\n",
+        )?;
+        same(&stopped(daemon)?, "true Some(0)")
+    }
+
     /// EOF on stdin, `serve`'s pipe closed by its death, stops the daemon as a signal does: exit 0,
     /// its exit line `stdin closed`.
     #[test]

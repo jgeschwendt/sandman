@@ -1,6 +1,7 @@
 //! `sandman-infer`, sandman's models in process: the embeddings and the decision model run by
 //! llama.cpp, served on `<root>/run/infer.sock`, one JSON request and one reply a connection. The
-//! accept loop answers health itself and hands the model ops to one worker thread, which loads both
+//! accept loop answers health itself and hands the model ops, a bounded line of them, to one worker
+//! thread (it starts none whose caller has stopped waiting), which loads both
 //! models after the socket is up and owns them for the process's life; a stop signal, EOF on stdin
 //! (`serve`'s pipe) or the worker's death ends it.
 #![expect(
@@ -34,6 +35,7 @@ use std::os::unix::fs::{DirBuilderExt as _, MetadataExt as _};
 use std::os::unix::net::{UnixListener, UnixStream};
 use std::path::{Path, PathBuf};
 use std::process::{ExitCode, id};
+use std::sync::mpsc::TrySendError::{Disconnected, Full};
 use std::sync::{OnceLock, mpsc};
 use std::time::{Duration, Instant, SystemTime};
 use std::{env, panic, thread};
@@ -184,7 +186,14 @@ fn main() -> ExitCode {
     write(json!({"event": "start", "pid": id(), "version": VERSION}));
     // the ready line, `booting`: whoever spawned the daemon reads it, so nothing polls for the socket
     println!("{}", answer(false));
-    let (sender, queue) = mpsc::channel::<(UnixStream, Value)>();
+    // the worker's line, at most `$SANDMAN_INFER_QUEUE` (8) waiting: one more is refused `busy`
+    // at once; each with the instant its caller stops waiting, when it said one
+    let (sender, queue) = mpsc::sync_channel::<(UnixStream, Value, Option<Instant>)>(
+        env::var("SANDMAN_INFER_QUEUE")
+            .ok()
+            .and_then(|most| most.parse().ok())
+            .unwrap_or(8),
+    );
     let (scribe, knock) = (write.clone(), sock.clone());
     let worker = thread::spawn(move || {
         // a panic ends the worker too: the accept loop then ends the process, which serve respawns
@@ -523,10 +532,13 @@ fn main() -> ExitCode {
             LOADED
             .set(json!({"models": {"decide": decide.is_ok(), "embed": embed.is_ok()}, "state": readiness}))
             .unwrap_or_default();
-            for (mut conn, request) in queue {
+            for (mut conn, request, due) in queue {
                 // queued before the stop: never started
                 let reply = if STOP.get().is_some() {
                     Err(refused("stopping", ""))
+                } else if due.is_some_and(|by| by <= Instant::now()) {
+                    // its caller has stopped waiting: never started, so no one waits behind it
+                    Err(refused("expired", ""))
                 } else {
                     (if request["op"] == "decide" {
                         &mut decide
@@ -597,7 +609,15 @@ fn main() -> ExitCode {
             let op = request["op"].as_str().unwrap_or_default().to_owned();
             let model = matches!(op.as_str(), "decide" | "embed");
             if let (Some(open), Some(_), true) = (work.as_ref(), LOADED.get(), model) {
-                drop(open.send((conn, request)));
+                let due = request["within"]
+                    .as_u64()
+                    .and_then(|ms| accepted.checked_add(Duration::from_millis(ms)));
+                // the line full, or the worker gone as the next accept will find
+                if let Err(Full((mut turned, ..)) | Disconnected((mut turned, ..))) =
+                    open.try_send((conn, request, due))
+                {
+                    drop(writeln!(turned, "{}", refused("busy", "")));
+                }
                 continue;
             }
             let reply = if op == "health" {

@@ -492,7 +492,8 @@ read one in full: &lt;me&gt; show &lt;path&gt;</pre>
       A failure is <code>&lt;scorer&gt;: &lt;cause&gt;</code>.</li>
     <li><strong>the socket</strong> — <code>pplx</code> and the embeddings: <code>&lt;root&gt;/run/infer.sock</code>, one
       request line and one reply line, the socket's read and write timeouts what is left of the pass's bound (the
-      read's what the write left), never retried: every request is read-only. A reply's <code>"ok":false</code> fails
+      read's what the write left), which the request carries as its last key, <code>"within":&lt;ms&gt;</code>, so
+      <a class="link" href="#infer">the daemon</a> starts nothing this end has stopped waiting for, never retried: every request is read-only. A reply's <code>"ok":false</code> fails
       as its <code>code</code>, then <code>: &lt;reason&gt;</code> when it carries one (a booting child reads
       <code>embed: booting</code>, <code>pplx: booting</code>); no socket or a refused connect as
       <code>infer: not running</code>; a spent bound before the connect, or a write or a read past it, as
@@ -799,10 +800,10 @@ show     {"path":string, "session"?:string}</pre>
   <pre class="snippet">{"op":"health"}
   → {"models":{"decide":bool,"embed":bool},"ok":true,"pid","since","state":"booting"|"ready"|"degraded"|"stopping","version":"&lt;release&gt;-&lt;build&gt;"}
 
-{"op":"decide","questions":{"&lt;id&gt;":{"instructions"?:str,"type":"noul"},…},"state":str}
+{"op":"decide","questions":{"&lt;id&gt;":{"instructions"?:str,"type":"noul"},…},"state":str,"within"?:ms}
   → {"answers":{"&lt;id&gt;":{"noul":p,"type":"noul"},…},"ok":true,"usage":{"input_tokens":n,"trimmed":n},"version":"&lt;release&gt;-&lt;build&gt;"}
 
-{"op":"embed","texts":[str,…]}
+{"op":"embed","texts":[str,…],"within"?:ms}
   → {"embeddings":[[f32,…],…],"ok":true}
 
 anything else  → {"code","ok":false,"reason"?}</pre>
@@ -840,7 +841,8 @@ anything else  → {"code","ok":false,"reason"?}</pre>
       state at all, the reason <code>&lt;n&gt; tokens without the state, over 4096</code>),
       <code>no_model</code> (the op's model failed to load, the reason its cause),
       <code>failed</code> (llama.cpp failed mid-op, the reason its error), <code>unknown_op</code>,
-      <code>booting</code> (a model op before the load is done: retry later) and <code>stopping</code>.</li>
+      <code>booting</code> (a model op before the load is done: retry later), <code>busy</code> (the worker's line
+      is full), <code>expired</code> (its caller stopped waiting before its turn) and <code>stopping</code>.</li>
     <li><strong>readiness</strong> — <code>{"op":"health"}</code> answers at once, even while booting, with
       <code>"state"</code> <code>booting</code> until the load is done (both models
       <code>false</code>; about 13 s on the first start after an install while Metal compiles its shaders, measured
@@ -852,7 +854,11 @@ anything else  → {"code","ok":false,"reason"?}</pre>
     <li><strong>one at a time</strong> — the accept loop is one thread: it reads each connection in turn, answers
       <code>health</code> and the refusals itself and queues the model ops for the one worker, which runs them in the
       order they arrive, <code>decide</code> and <code>embed</code> alike, so a second request waits behind
-      the first; a stop answers the queued ones <code>stopping</code>.</li>
+      the first; a stop answers the queued ones <code>stopping</code>. The line is bounded and holds no dead work: at
+      most <code>$SANDMAN_INFER_QUEUE</code> (8) ops wait behind the one in hand and one more is refused
+      <code>busy</code> at once; <code>within</code> is how many milliseconds from its accept the caller still waits
+      (<code>sandman</code> sends what is left of its pass's bound), and an op whose turn comes later than that is
+      answered <code>expired</code>, never started. Without <code>within</code> an op waits its turn however long.</li>
     <li><strong>embed</strong> — each text tokenised raw (no special tokens added or parsed), cut to 1,023 tokens, the
       vocabulary's end token appended (<code>&lt;|endoftext|&gt;</code>, as the HF post-processor does), each a
       sequence of one decode, 16 a decode, the rest in successive decodes; the answer its last token's state,
