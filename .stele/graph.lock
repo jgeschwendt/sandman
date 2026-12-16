@@ -8,7 +8,7 @@
     },
     "machine-id": {
       "file": "src/main.rs",
-      "line": 1526,
+      "line": 1529,
       "node": "/"
     }
   },
@@ -25,7 +25,7 @@
           "text": "every ledger, log and embedding-cache append is one O_APPEND write under a shared flock, opened again when forget replaced the file while it waited — no line lands in an unlinked file",
           "verified": {
             "digest": "1034eac8c2915badd53d22887ae3e9a580a2db542a4158cf14f75fd753d8da35",
-            "sha": "54de47f28850d2f887ddeafddf0063834b353963"
+            "sha": "10b1d018f0ea6f213536f884f1d69a895787e73c"
           }
         },
         {
@@ -33,11 +33,11 @@
           "enforced_by": null,
           "id": "machine-id",
           "kind": "invariant",
-          "resolved": "src/main.rs:1526",
+          "resolved": "src/main.rs:1529",
           "text": "the machine id is minted by a hard link from a temp file, so racing first runs agree on one id",
           "verified": {
             "digest": "25c95b302722a8fa37d5432d6f911d4701c54929605383df0b78ef1dec6800b9",
-            "sha": "54de47f28850d2f887ddeafddf0063834b353963"
+            "sha": "10b1d018f0ea6f213536f884f1d69a895787e73c"
           }
         }
       ],

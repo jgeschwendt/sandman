@@ -984,7 +984,7 @@ fn excerpt(memory: &Value, label: &str) -> String {
 }
 
 /// `request` to the daemon on `<root>/run/<daemon>.sock`, one line each way, inside what is left
-/// of `limit` past `begun` and never retried (every request is read-only): the reply; else
+/// of `limit` past `begun`, sent as its `within` in milliseconds, and never retried (every request is read-only): the reply; else
 /// `<daemon>: not running` without a listener, `timed out after <limit> ms` (the write's, or the
 /// read's in what the write left), `output: <parse error>`, or a reply's `"ok":false` as its
 /// `code`, then `: <reason>` when it gives one.
@@ -1013,7 +1013,10 @@ fn exchange(
     let mut stream = UnixStream::connect(root.join(format!("run/{daemon}.sock")))
         .map_err(|_refused| io::Error::other(format!("{daemon}: not running")))?;
     stream.set_write_timeout(Some(write))?;
-    writeln!(stream, "{request}").map_err(timeout)?;
+    // how long this end still waits: the daemon starts no request past it
+    let mut sent = request.clone();
+    sent["within"] = u64::try_from(write.as_millis()).unwrap_or(u64::MAX).into();
+    writeln!(stream, "{sent}").map_err(timeout)?;
     stream.set_read_timeout(Some(left()?))?;
     let mut line = String::new();
     let _: usize = BufReader::new(stream)

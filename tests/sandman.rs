@@ -313,6 +313,7 @@ exec cat {root}/answers
         let script = format!(
             r#"case $body in '{{"op":"embed"'*) n=embed;; *) n=pplx;; esac
 printf '%s\n' "$body" >> {root}/$n.in
+printf '%s\n' "$within" >> {root}/within.in
 [ -f {root}/$n.fail ] && . {root}/$n.fail
 [ $n = embed ] || exec cat {root}/answers
 printf '%s\n' "$body" | awk '{{ s = $0; sub(/^\{{"op":"embed","texts":\["/, "", s); sub(/"\]\}}$/, "", s); n = split(s, t, /","/); printf "{{\"embeddings\":["; for (i = 1; i <= n; i++) printf "%s[%d,%d,%d,1]", (i > 1 ? "," : ""), (index(t[i], "clock") > 0), (index(t[i], "deploy") > 0), (index(t[i], "beta") > 0); print "],\"ok\":true}}" }}'
@@ -324,9 +325,15 @@ printf '%s\n' "$body" | awk '{{ s = $0; sub(/^\{{"op":"embed","texts":\["/, "", 
                 drop(thread::spawn(move || -> io::Result<()> {
                     let mut body = String::new();
                     let _: usize = BufReader::new(&conn).read_line(&mut body)?;
+                    // the request's last key, how long its sender waits, logged apart: `within.in`
+                    let (asked, within) = body
+                        .trim_end()
+                        .rsplit_once(r#","within":"#)
+                        .ok_or_else(|| io::Error::other("a request without `within`"))?;
                     let out = Command::new("sh")
                         .args(["-c", &answer])
-                        .env("body", body.trim_end())
+                        .env("body", format!("{asked}}}"))
+                        .env("within", within.trim_end_matches('}'))
                         .output()?;
                     (&conn).write_all(&out.stdout)
                 }));
@@ -6227,6 +6234,17 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
             "0\nrecall \u{b7} add a clock to the alpha tests \u{b7} 6 of 6 \u{b7} pplx: embed failed\n1.00 Pass a clock in (feedback \u{b7} -work-alpha/feedback_clock.md) \u{2014} Tests take time from an injected clock, never a mocked one: a mock hides the drift a real clock shows within a day, and every fixture pins its dates \u{2014} na\u{ef}ve caf\n.98 The grammar lives in one file (reference \u{b7} -work-alpha/reference_grammar.md) \u{2014} src/grammar.pest\n.97 Alpha deploys need the vpn (project \u{b7} -work-alpha/project_vpn.md) \u{2014} the deploy host is private\n.96 Beta ties break by date (feedback \u{b7} -work-beta/feedback_tie.md) \u{2014} newer first\n.94 Beta pins its node version (project \u{b7} -work-beta/project_node.md) \u{2014} node 22 from mise\n.92 ~Beta retries back off twice (feedback \u{b7} traces/-work-beta/feedback_retry.md) \u{2014} a failed beta deploy retries twice, then stops\nread one in full: sandman show <path>\nsandman recall: embed: no_model: not loaded\nrecall: scorer=\"pplx\" embedded=false ask=true about=null",
         )?;
         mend("embed")?;
+        // each request says how long its sender still waits, inside the pass's bound
+        same(
+            &format!(
+                "{} {}",
+                read("within.in").lines().count(),
+                read("within.in").lines().all(|ms| ms
+                    .parse::<u16>()
+                    .is_ok_and(|left| (1..=2000).contains(&left)))
+            ),
+            "2 true",
+        )?;
         // pplx booting: Jev, the same request but its model, the key never in an argv or the
         // environment curl sees
         fail("pplx", "echo '{\"code\":\"booting\",\"ok\":false}'; exit\n")?;
