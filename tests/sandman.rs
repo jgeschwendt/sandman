@@ -3239,6 +3239,8 @@ printf '{"ops":[],"under":"%s"}\n' $u
             ("SANDMAN_REFLECT_REPLAY", "1"),
             ("SANDMAN_REFLECTOR", reflector.as_str()),
             ("SANDMAN_TICK_MS", "10"),
+            // the ledger's day: by the clock, decay pruned the 11/02 keep from 12/19 on
+            ("SANDMAN_TODAY", "2026-11-09"),
         ];
         let read = |path: &str| fs::read_to_string(format!("{root}/{path}")).unwrap_or_default();
         let today = format!("ledger/{}.jsonl", date(&["+%Y/%m/%d"])?);
@@ -3364,7 +3366,12 @@ printf '{"ops":[],"under":"%s"}\n' $u
             ),
         )?;
         // the last consolidate replay, under the new guidance: the 11/02 run's traces and the
-        // memory it merged as it stood, beside the bank's other memory; its keep left out
+        // memory it merged as it stood, beside the bank's other memory; its keep, still on the
+        // shelf, left out
+        same(
+            &read("memories/-sample/project_sample_kept.md"),
+            &files[11].1.replace('@', ID),
+        )?;
         same(
             &read("consolidator.sh.in"),
             &format!(
