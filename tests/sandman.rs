@@ -89,6 +89,11 @@ mod tests {
             "---\nname: Writes terse commits\ndescription: one line, present tense\ntype: user\ncreated: 2026-11-06T00:00:00Z\nsource: remember 2026-11-06T00:00:00Z \u{b7} -\n---\n\nTerse.\n",
         ),
     ];
+    /// Recall's bound in ms wherever a test names none, a seed's and a pull's: an hour, so no pass
+    /// races it. A pass forks a process per model request, and on a starved Mac those alone
+    /// outran a 2 s bound (2026-12-24): what a stage answers is a test's subject, how fast never
+    /// is. A test of the bound names its own, under a fake that never answers inside it.
+    const HOUR: &str = "3600000";
     /// Session ids for the fixture: `5a000000-0000-4000-8000-00000000000<letter>`.
     const ID: &str = "5a000000-0000-4000-8000-00000000000";
     /// The binary's release (a checkout's: the crate version) and build, as `version` prints it.
@@ -125,7 +130,7 @@ mod tests {
 
     /// `sandman args` with `envs` in place of `HOME` and the `SANDMAN_*` vars; no `sandman-infer`
     /// child, and no socket answers unless a test fakes one (`stub`); Jev is curl, and the
-    /// first on `PATH` refuses (exit 7) unless a test names its own (`stub`).
+    /// first on `PATH` refuses (exit 7) unless a test names its own (`stub`); recall's bound `HOUR`.
     fn command(envs: &[(&str, &str)], args: &[&str]) -> Command {
         static REFUSE: OnceLock<String> = OnceLock::new();
         let bin = REFUSE.get_or_init(|| {
@@ -154,6 +159,8 @@ mod tests {
             .env_remove("TYPESAFE_API_KEY")
             .env("PATH", bin)
             .env("SANDMAN_INFER", "")
+            .env("SANDMAN_RECALL_MS", HOUR)
+            .env("SANDMAN_SEED_MS", HOUR)
             .envs(envs.iter().copied());
         command
     }
@@ -6202,7 +6209,6 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
                 ("PATH", path.clone()),
                 ("SANDMAN_GROVE", "common".to_owned()),
                 ("SANDMAN_MACHINE", "studio".to_owned()),
-                ("SANDMAN_RECALL_MS", "2000".to_owned()),
                 ("SANDMAN_ROOT", root.clone()),
             ];
             all.extend(more.iter().map(|pair| (pair.0, pair.1.to_owned())));
@@ -6247,8 +6253,8 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
                 "{} {}",
                 read("within.in").lines().count(),
                 read("within.in").lines().all(|ms| ms
-                    .parse::<u16>()
-                    .is_ok_and(|left| (1..=2000).contains(&left)))
+                    .parse::<u32>()
+                    .is_ok_and(|left| (1..=3_600_000).contains(&left)))
             ),
             "2 true",
         )?;
@@ -6289,22 +6295,19 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
         }
         same(
             &read("jev.argv"),
-            "-q\n-K\n-\n-sS\n--fail-with-body\n--max-time\n2\n-H\nContent-Type: application/json\n--data-binary\n@/dev/fd/3\nhttps://api.typesafe.ai/v1/systemone\n",
+            "-q\n-K\n-\n-sS\n--fail-with-body\n--max-time\n3600\n-H\nContent-Type: application/json\n--data-binary\n@/dev/fd/3\nhttps://api.typesafe.ai/v1/systemone\n",
         )?;
         let now = || {
             SystemTime::now()
                 .duration_since(UNIX_EPOCH)
                 .map_or(0, |since| since.as_millis())
         };
-        let downed = |want: u128, error: &str| {
+        // down for `want` ms from an instant inside the pass, begun at `since`, however long it ran
+        let downed = |since: u128, want: u128, error: &str| {
             let down: Value = serde_json::from_str(&read("jev-down.json"))?;
-            let left = u128::from(down["until"].as_u64().ok_or("until")?).saturating_sub(now());
+            let from = u128::from(down["until"].as_u64().ok_or("until")?).saturating_sub(want);
             same(
-                &format!(
-                    "{} {}",
-                    down["error"],
-                    left > want.saturating_sub(5000) && left <= want
-                ),
+                &format!("{} {}", down["error"], (since..=now()).contains(&from)),
                 &format!("{error} true"),
             )
         };
@@ -6313,11 +6316,13 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
             "jev",
             "echo '{\"error\":{\"type\":\"billing_error\"}}'; echo 'curl: (22) The requested URL returned error: 402' >&2; exit 22\n",
         )?;
+        let refused = now();
         same(
             &pull(&envs(&[]), &clocked)?,
             "0\nrecall \u{b7} add a clock to the alpha tests \u{b7} 6 of 6 \u{b7} hybrid, no decision model: pplx and jev failed\n1.00 Pass a clock in (feedback \u{b7} -work-alpha/feedback_clock.md) \u{2014} Tests take time from an injected clock, never a mocked one: a mock hides the drift a real clock shows within a day, and every fixture pins its dates \u{2014} na\u{ef}ve caf\n.98 Alpha deploys need the vpn (project \u{b7} -work-alpha/project_vpn.md) \u{2014} the deploy host is private\n.98 The grammar lives in one file (reference \u{b7} -work-alpha/reference_grammar.md) \u{2014} src/grammar.pest\n.95 Beta ties break by date (feedback \u{b7} -work-beta/feedback_tie.md) \u{2014} newer first\n.94 Beta pins its node version (project \u{b7} -work-beta/project_node.md) \u{2014} node 22 from mise\n.92 ~Beta retries back off twice (feedback \u{b7} traces/-work-beta/feedback_retry.md) \u{2014} a failed beta deploy retries twice, then stops\nread one in full: sandman show <path>\nsandman recall: pplx: booting; jev: exit status: 22: curl: (22) The requested URL returned error: 402\nrecall: scorer=null embedded=true ask=true about=null",
         )?;
         downed(
+            refused,
             21_600_000,
             "\"exit status: 22: curl: (22) The requested URL returned error: 402\"",
         )?;
@@ -6333,8 +6338,9 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
         // any other failure: down for 60 s
         fs::remove_file(format!("{root}/jev-down.json"))?;
         fail("jev", "exit 7\n")?;
+        let broken = now();
         drop(pull(&envs(&[]), &clocked)?);
-        downed(60_000, "\"exit status: 7:\"")?;
+        downed(broken, 60_000, "\"exit status: 7:\"")?;
         fs::remove_file(format!("{root}/jev-down.json"))?;
         fs::remove_file(format!("{root}/.config/typesafe/api_key"))?;
         // nothing answers: the lexical rank, its top five
