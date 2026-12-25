@@ -3878,9 +3878,9 @@ fn main() -> ExitCode {
             let ask = toks(&cue)
                 .iter()
                 .any(|word| !STEER.split(' ').any(|steer| steer == word));
-            // the pass, the reference's (docs/recall.html#proposed): BM25 and cosine ranks fused,
-            // the fused top 15 to one decision model, the two orders fused again and cut; each
-            // line `(its score, its candidate)`, at most so many, the path taken, the scorer, the
+            // the pass (docs/recall.html#proposed): BM25 and cosine ranks fused, the fused top 15
+            // to one decision model, its nouls the order and the cut; each line
+            // `(its score, its candidate)`, at most so many, the path taken, the scorer, the
             // embeddings' part, the tokens spent and what failed
             #[expect(
                 clippy::float_arithmetic,
@@ -4032,8 +4032,8 @@ fn main() -> ExitCode {
                 errors.extend(failures);
                 let embedded = fused.is_some();
                 // the ledger's entry for a shortlisted candidate: its rank from 1 in each order,
-                // the scorer's value and what the pass ruled out: `floor` under the path's keep
-                // rule, else `low` under `$SANDMAN_FLOOR`
+                // the scorer's value and what the pass ruled out: `low` under `$SANDMAN_FLOOR`,
+                // `floor` under the hybrid cut's
                 let spot = |among: &[usize], index: usize| {
                     among
                         .iter()
@@ -4049,42 +4049,27 @@ fn main() -> ExitCode {
                     })
                 };
                 let (lines, short, max, route, scorer, tokens) = match (decided, fused) {
-                    // the decision's order and the first order fused within the 15, a tie
-                    // newer first, then the decision's order; kept at 2/66 or more, at most
-                    // `$SANDMAN_RECALL_CAP` (6); a kept row whose noul is under `$SANDMAN_FLOOR`
-                    // (0.05) holds its place and is not sent
+                    // the decision's nouls, a tie newer first, then the first order; kept at
+                    // `$SANDMAN_FLOOR` (0.3) or more, at most `$SANDMAN_RECALL_CAP` (6)
                     (Some((scorer, (nouls, tokens, engine))), _) => {
-                        let positions = order(&nouls, (0..nouls.len()).collect());
-                        let mut place = vec![0usize; nouls.len()];
-                        for (rank, &at) in positions.iter().enumerate() {
-                            place[at] = rank;
-                        }
-                        let finals: Vec<f64> = (0..nouls.len())
-                            .map(|at| reciprocal(place[at]) + reciprocal(at))
-                            .collect();
-                        let mut dated = positions;
+                        let floor = setting("SANDMAN_FLOOR", 0.3f64);
+                        let mut dated: Vec<usize> = (0..nouls.len()).collect();
                         dated.sort_by(|left, right| {
                             when(&candidates[shortlist[*right]])
                                 .cmp(&when(&candidates[shortlist[*left]]))
                         });
-                        let (kept, sorted) = (
-                            |at: usize| finals[at] >= 2.0f64 / 66.0f64,
-                            order(&finals, dated),
-                        );
-                        let floor = setting("SANDMAN_FLOOR", 0.05f64);
-                        let short: Vec<Value> = sorted
+                        let sorted = order(&nouls, dated);
+                        let short = sorted
                             .iter()
                             .map(|&at| {
-                                let out = (!kept(at))
-                                    .then_some("floor")
-                                    .or_else(|| (nouls[at] < floor).then_some("low"));
+                                let out = (nouls[at] < floor).then_some("low");
                                 entry(shortlist[at], Some(nouls[at]), out)
                             })
                             .collect();
                         let lines = sorted
                             .into_iter()
-                            .filter(|&at| kept(at))
-                            .map(|at| (finals[at] * 61.0f64 / 2.0f64, shortlist[at]))
+                            .filter(|&at| nouls[at] >= floor)
+                            .map(|at| (nouls[at], shortlist[at]))
                             .collect();
                         (
                             lines,
@@ -4263,16 +4248,6 @@ fn main() -> ExitCode {
                     .filter(|row| !before.contains(path(row.1).as_str()))
                     .chain(pinned.iter().map(|memory| (None, memory)))
                 {
-                    // a ranked row under the judge's floor holds its place in the at-most, unsent
-                    // and free, so nothing below it is promoted
-                    if score.is_some()
-                        && short
-                            .iter()
-                            .any(|entry| entry["out"] == "low" && entry["file"] == path(memory))
-                    {
-                        outs.push((path(memory), "low"));
-                        continue;
-                    }
                     let row = format!(
                         "{} {}{} ({} \u{b7} {}) \u{2014} {}\n",
                         score
@@ -4294,7 +4269,6 @@ fn main() -> ExitCode {
                         usize::from(score.is_some()),
                         used.saturating_add(row.chars().count()),
                     );
-                    // until the ranked block shuts, `outs` holds only the floor's rows
                     let inside = sent.len().saturating_add(outs.len()) < max;
                     shut[block] |= next > budget || (score.is_some() && !inside);
                     if shut[block] {
