@@ -3077,7 +3077,7 @@ esac
         let path = stub(&root)?;
         fs::write(
             format!("{root}/answers"),
-            r#"{"answers":{"0":{"noul":0.9},"1":{"noul":0.8},"2":{"noul":0.2},"3":{"noul":0.1}},"usage":{"input_tokens":1}}"#,
+            r#"{"answers":{"0":{"noul":0.9},"1":{"noul":0.8},"2":{"noul":0.7},"3":{"noul":0.6}},"usage":{"input_tokens":1}}"#,
         )?;
         let recalled = sandman(
             &[&envs[..], &[("PATH", path.as_str())]].concat(),
@@ -3094,7 +3094,7 @@ esac
             recalled
                 .split_once("recall: scorer")
                 .map_or("", |pair| pair.0),
-            "0\nrecall \u{b7} swap the launchd daemon \u{b7} 4 of 4 \u{b7} pplx\n1.00 Swap a launchd daemon (playbook \u{b7} knowledge/launchd/playbook_swap_a_launchd_daemon.md) \u{2014} launchd: swap a running daemon with kickstart -k\n.98 Launchd ExitTimeOut (knowledge \u{b7} knowledge/launchd/knowledge_launchd_exittimeout.md) \u{2014} launchd: a job past ExitTimeOut is killed\n.97 ~Drain a daemon (playbook \u{b7} traces/@launchd/playbook_drain_a_daemon.md) \u{2014} sample: drain on SIGTERM\n.95 ~sample: bootout before bootstrap (knowledge \u{b7} traces/@launchd/knowledge_sample_bootout_before_bootstrap.md) \u{2014} sample: bootout before bootstrap\nread one in full: sandman show <path>\n",
+            "0\nrecall \u{b7} swap the launchd daemon \u{b7} 4 of 4 \u{b7} pplx\n.90 Swap a launchd daemon (playbook \u{b7} knowledge/launchd/playbook_swap_a_launchd_daemon.md) \u{2014} launchd: swap a running daemon with kickstart -k\n.80 Launchd ExitTimeOut (knowledge \u{b7} knowledge/launchd/knowledge_launchd_exittimeout.md) \u{2014} launchd: a job past ExitTimeOut is killed\n.70 ~Drain a daemon (playbook \u{b7} traces/@launchd/playbook_drain_a_daemon.md) \u{2014} sample: drain on SIGTERM\n.60 ~sample: bootout before bootstrap (knowledge \u{b7} traces/@launchd/knowledge_sample_bootout_before_bootstrap.md) \u{2014} sample: bootout before bootstrap\nread one in full: sandman show <path>\n",
         )?;
         same(
             &read(&format!("{root}/pplx.in"))
@@ -5504,10 +5504,10 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
     /// with matches is `docs/data/recall-seed.txt`, its start mark the first ledger line, its recall
     /// line the always-set; the query embedded alone, then every candidate missing from the cache
     /// in lexical order, their lines appended (the key the reference's SHA-256); the fused top 15
-    /// to pplx in one request, keyed in fused order; the decision's order and the fused one fused
-    /// again, a tie newer first, then the decision's order, the header naming the engine that
-    /// answered and the ledger line its version; a later pull of the session repeats
-    /// nothing sent, embeds only its query; a pull's stdout under a budget is
+    /// to pplx in one request, keyed in fused order; sent by noul, a tie newer first, none
+    /// under `$SANDMAN_FLOOR`, the header naming the engine that answered and the ledger line its
+    /// version; a later pull of the session repeats nothing sent, embeds only its query; a pull's
+    /// stdout under a budget is
     /// `docs/data/recall-digest.txt`, and `$SANDMAN_RECALL_CAP` caps its lines. A seed ranks on
     /// stdin's `cue` when one is named (its line says `cued`), on the prompt when it is blank.
     #[test]
@@ -5517,7 +5517,7 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
         let path = stub(&root)?;
         fs::write(
             format!("{root}/answers"),
-            r#"{"answers":{"0":{"noul":0.8},"1":{"noul":0.9},"2":{"noul":0.2},"3":{"noul":0.7},"4":{"noul":0.7},"5":{"noul":0.1}},"usage":{"input_tokens":300},"version":"2026.11.4-1a2b3c4"}"#,
+            r#"{"answers":{"0":{"noul":0.8},"1":{"noul":0.9},"2":{"noul":0.7},"3":{"noul":0.7},"4":{"noul":0.2},"5":{"noul":0.1}},"usage":{"input_tokens":300},"version":"2026.11.4-1a2b3c4"}"#,
         )?;
         let session = format!("{ID}a");
         let run = |args: &[&str], stdin: &str, envs: &[(&str, &str)]| {
@@ -5560,7 +5560,7 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
             &format!(
                 "0\n{}{}",
                 include_str!("../docs/data/recall-seed.txt"),
-                stats(6, 0)
+                stats(4, 0)
             ),
         )?;
         let query = |cue: &str| {
@@ -5624,8 +5624,8 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
                 &[],
             )?,
             &format!(
-                "0\nrecall \u{b7} then the beta release \u{b7} 0 of 6 \u{b7} pplx (infer 2026.11.4-1a2b3c4)\nnothing recalled\n{}",
-                stats(0, 0)
+                "0\nrecall \u{b7} then the beta release \u{b7} 2 of 6 \u{b7} pplx (infer 2026.11.4-1a2b3c4)\n.90 ~Beta retries back off twice (feedback \u{b7} traces/-work-beta/feedback_retry.md) \u{2014} a failed beta deploy retries twice, then stops\n.70 Beta pins its node version (project \u{b7} -work-beta/project_node.md) \u{2014} node 22 from mise\nread one in full: sandman show <path>\n{}",
+                stats(2, 0)
             ),
         )?;
         same(
@@ -5633,7 +5633,7 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
             &format!(
                 "0\n{}{}",
                 include_str!("../docs/data/recall-digest.txt"),
-                stats(3, 3)
+                stats(3, 1)
             ),
         )?;
         same(
@@ -5643,8 +5643,8 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
                 &[("SANDMAN_RECALL_CAP", "1")],
             )?,
             &format!(
-                "0\nrecall \u{b7} {clocked} \u{b7} 1 of 6 \u{b7} pplx (infer 2026.11.4-1a2b3c4)\n.99 Alpha deploys need the vpn (project \u{b7} -work-alpha/project_vpn.md) \u{2014} the deploy host is private\nread one in full: sandman show <path>\n{}",
-                stats(1, 5)
+                "0\nrecall \u{b7} {clocked} \u{b7} 1 of 6 \u{b7} pplx (infer 2026.11.4-1a2b3c4)\n.90 Alpha deploys need the vpn (project \u{b7} -work-alpha/project_vpn.md) \u{2014} the deploy host is private\nread one in full: sandman show <path>\n{}",
+                stats(1, 3)
             ),
         )?;
         // the cache read: every later pass embeds its query alone
@@ -5660,12 +5660,13 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
             ]
             .join("\n"),
         )?;
-        // the judge's floor: the clock's noul under 0.05 holds its place in the at-most of 3 and
-        // is not sent, nothing promoted; `$SANDMAN_FLOOR` over every noul sends nothing, the seed
-        // its header and footer alone
+        // the judge's floor: the clock, first in the fused order, sorts last on its noul; of the
+        // four at the floor of 0.3 or more the at-most of 3 cuts the one at it, the one just under
+        // no candidate for the cap; `$SANDMAN_FLOOR` over every noul sends nothing, the seed its
+        // header and footer alone
         fs::write(
             format!("{root}/answers"),
-            r#"{"answers":{"0":{"noul":0.01},"1":{"noul":0.9},"2":{"noul":0.2},"3":{"noul":0.7},"4":{"noul":0.7},"5":{"noul":0.1}},"usage":{"input_tokens":300},"version":"2026.11.4-1a2b3c4"}"#,
+            r#"{"answers":{"0":{"noul":0.01},"1":{"noul":0.9},"2":{"noul":0.7},"3":{"noul":0.7},"4":{"noul":0.3},"5":{"noul":0.29}},"usage":{"input_tokens":300},"version":"2026.11.4-1a2b3c4"}"#,
         )?;
         same(
             &run(
@@ -5674,8 +5675,8 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
                 &[("SANDMAN_RECALL_CAP", "3")],
             )?,
             &format!(
-                "0\nrecall \u{b7} {clocked} \u{b7} 2 of 6 \u{b7} pplx (infer 2026.11.4-1a2b3c4)\n.99 Alpha deploys need the vpn (project \u{b7} -work-alpha/project_vpn.md) \u{2014} the deploy host is private\n.97 Beta ties break by date (feedback \u{b7} -work-beta/feedback_tie.md) \u{2014} newer first\nread one in full: sandman show <path>\n{}",
-                stats(2, 3)
+                "0\nrecall \u{b7} {clocked} \u{b7} 3 of 6 \u{b7} pplx (infer 2026.11.4-1a2b3c4)\n.90 Alpha deploys need the vpn (project \u{b7} -work-alpha/project_vpn.md) \u{2014} the deploy host is private\n.70 Beta ties break by date (feedback \u{b7} -work-beta/feedback_tie.md) \u{2014} newer first\n.70 The grammar lives in one file (reference \u{b7} -work-alpha/reference_grammar.md) \u{2014} src/grammar.pest\nread one in full: sandman show <path>\n{}",
+                stats(3, 1)
             ),
         )?;
         let header = format!(
@@ -5736,12 +5737,12 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
                 .iter()
                 .map(|file| {
                     let score = [
-                        ("-work-alpha/project_vpn.md", "0.99"),
-                        ("-work-alpha/feedback_clock.md", "0.99"),
-                        ("-work-beta/feedback_tie.md", "0.96"),
-                        ("-work-alpha/reference_grammar.md", "0.95"),
-                        ("-work-beta/project_node.md", "0.95"),
-                        ("traces/-work-beta/feedback_retry.md", "0.92"),
+                        ("-work-alpha/project_vpn.md", "0.9"),
+                        ("-work-alpha/feedback_clock.md", "0.8"),
+                        ("-work-beta/feedback_tie.md", "0.7"),
+                        ("-work-alpha/reference_grammar.md", "0.7"),
+                        ("-work-beta/project_node.md", "0.7"),
+                        ("traces/-work-beta/feedback_retry.md", "0.9"),
                     ]
                     .iter()
                     .find(|pair| pair.0 == *file)
@@ -5783,24 +5784,23 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
                     (2, 3, vpn, 2, "0.9"),
                     (1, 1, clock_file, 1, "0.8"),
                     (4, 4, tie, 4, "0.7"),
-                    (3, 2, grammar, 3, "0.2"),
-                    (5, 5, node, 5, "0.7"),
+                    (3, 2, grammar, 3, "0.7"),
+                    (5, 5, node, 5, "0.2"),
                     (6, 6, retry, 6, "0.1"),
                 ],
                 outs,
             )
         };
         let (budget, cap, low, seen) = (r#""budget""#, r#""cap""#, r#""low""#, r#""seen""#);
-        // the clock's noul under the floor moves it to third
         let floored = |outs: &[&str]| {
             short(
                 &[
                     (2, 3, vpn, 2, "0.9"),
                     (4, 4, tie, 4, "0.7"),
+                    (3, 2, grammar, 3, "0.7"),
+                    (5, 5, node, 5, "0.3"),
+                    (6, 6, retry, 6, "0.29"),
                     (1, 1, clock_file, 1, "0.01"),
-                    (3, 2, grammar, 3, "0.2"),
-                    (5, 5, node, 5, "0.7"),
-                    (6, 6, retry, 6, "0.1"),
                 ],
                 outs,
             )
@@ -5819,48 +5819,47 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
                 ),
                 format!(
                     r#"{{"always":["common/project_pinned.md","common/user_short.md","traces/common/user_terse.md"],"ask":true,"at":"A","considered":6,"cue":"{clocked}","cut":0,"embedded":true,"engine":"2026.11.4-1a2b3c4","kind":"recall","machine":"studio","ms":0,"scorer":"pplx","seed":true,"sent":[{}],"session":"{session}","shortlist":[{}],"tokens":300}}"#,
-                    sent(&[vpn, clock_file, tie, grammar, node, retry]),
-                    asks(&["null"; 6])
+                    sent(&[vpn, clock_file, tie, grammar]),
+                    asks(&["null", "null", "null", "null", low, low])
                 ),
                 line(
                     "then the beta release",
                     0,
-                    &[],
+                    &[retry, node],
                     &format!("\"{session}\""),
                     &short(
                         &[
                             (1, 3, retry, 2, "0.9"),
                             (2, 1, tie, 1, "0.8"),
                             (4, 5, clock_file, 4, "0.7"),
-                            (3, 2, node, 3, "0.2"),
-                            (6, 4, grammar, 5, "0.7"),
+                            (3, 2, node, 3, "0.7"),
+                            (6, 4, grammar, 5, "0.2"),
                             (5, 6, vpn, 6, "0.1"),
                         ],
-                        &[seen; 6],
+                        &["null", seen, seen, "null", low, low],
                     ),
                 ),
                 line(
                     clocked,
-                    3,
+                    1,
                     &[vpn, clock_file, tie],
                     "null",
-                    &asks(&["null", "null", "null", budget, budget, budget]),
-                ),
-                line(
-                    clocked,
-                    5,
-                    &[vpn],
-                    "null",
-                    &asks(&["null", cap, cap, cap, cap, cap]),
+                    &asks(&["null", "null", "null", budget, low, low]),
                 ),
                 line(
                     clocked,
                     3,
-                    &[vpn, tie],
+                    &[vpn],
                     "null",
-                    &floored(&["null", "null", low, cap, cap, cap]),
-                )
-                .replace("\"score\":0.96", "\"score\":0.97"),
+                    &asks(&["null", cap, cap, cap, low, low]),
+                ),
+                line(
+                    clocked,
+                    1,
+                    &[vpn, tie, grammar],
+                    "null",
+                    &floored(&["null", "null", "null", cap, low, low]),
+                ),
                 line(clocked, 0, &[], "null", &floored(&[low; 6])),
                 format!(
                     r#"{{"always":["common/project_pinned.md","common/user_short.md","traces/common/user_terse.md"],"ask":true,"at":"A","considered":6,"cue":"{clocked}","cut":0,"embedded":true,"engine":"2026.11.4-1a2b3c4","kind":"recall","machine":"studio","ms":0,"scorer":"pplx","seed":true,"sent":[],"session":"{ID}b","shortlist":[{}],"tokens":300}}"#,
@@ -6244,7 +6243,7 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
         )?;
         same(
             &pull(&envs(&[]), &clocked)?,
-            "0\nrecall \u{b7} add a clock to the alpha tests \u{b7} 6 of 6 \u{b7} pplx: embed failed\n1.00 Pass a clock in (feedback \u{b7} -work-alpha/feedback_clock.md) \u{2014} Tests take time from an injected clock, never a mocked one: a mock hides the drift a real clock shows within a day, and every fixture pins its dates \u{2014} na\u{ef}ve caf\n.98 The grammar lives in one file (reference \u{b7} -work-alpha/reference_grammar.md) \u{2014} src/grammar.pest\n.97 Alpha deploys need the vpn (project \u{b7} -work-alpha/project_vpn.md) \u{2014} the deploy host is private\n.96 Beta ties break by date (feedback \u{b7} -work-beta/feedback_tie.md) \u{2014} newer first\n.94 Beta pins its node version (project \u{b7} -work-beta/project_node.md) \u{2014} node 22 from mise\n.92 ~Beta retries back off twice (feedback \u{b7} traces/-work-beta/feedback_retry.md) \u{2014} a failed beta deploy retries twice, then stops\nread one in full: sandman show <path>\nsandman recall: embed: no_model: not loaded\nrecall: scorer=\"pplx\" embedded=false ask=true about=null",
+            "0\nrecall \u{b7} add a clock to the alpha tests \u{b7} 4 of 6 \u{b7} pplx: embed failed\n.90 Pass a clock in (feedback \u{b7} -work-alpha/feedback_clock.md) \u{2014} Tests take time from an injected clock, never a mocked one: a mock hides the drift a real clock shows within a day, and every fixture pins its dates \u{2014} na\u{ef}ve caf\n.80 The grammar lives in one file (reference \u{b7} -work-alpha/reference_grammar.md) \u{2014} src/grammar.pest\n.45 Beta ties break by date (feedback \u{b7} -work-beta/feedback_tie.md) \u{2014} newer first\n.30 Alpha deploys need the vpn (project \u{b7} -work-alpha/project_vpn.md) \u{2014} the deploy host is private\nread one in full: sandman show <path>\nsandman recall: embed: no_model: not loaded\nrecall: scorer=\"pplx\" embedded=false ask=true about=null",
         )?;
         mend("embed")?;
         // each request says how long its sender still waits, inside the pass's bound
@@ -6264,7 +6263,7 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
         plant(&root, &[(".config/typesafe/api_key", "file-key\n")])?;
         same(
             &head(&pull(&envs(&[]), &clocked)?),
-            "recall \u{b7} add a clock to the alpha tests \u{b7} 6 of 6 \u{b7} jev: pplx failed",
+            "recall \u{b7} add a clock to the alpha tests \u{b7} 4 of 6 \u{b7} jev: pplx failed",
         )?;
         same(
             read("jev.in").lines().last().unwrap_or_default(),
@@ -6282,7 +6281,7 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
             );
             same(
                 &head(&pull(&keyed, &clocked)?),
-                "recall \u{b7} add a clock to the alpha tests \u{b7} 6 of 6 \u{b7} jev: pplx failed",
+                "recall \u{b7} add a clock to the alpha tests \u{b7} 4 of 6 \u{b7} jev: pplx failed",
             )?;
             same(
                 &read("jev.config"),
@@ -6623,7 +6622,7 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
                 &["recall", "--cue", "quokka"],
                 String::new(),
                 format!(
-                    "\"quokka\" 0\nrecall \u{b7} quokka \u{b7} 6 of 14 \u{b7} pplx: embed failed\n1.00 {}",
+                    "\"quokka\" 0\nrecall \u{b7} quokka \u{b7} 6 of 14 \u{b7} pplx: embed failed\n.50 {}",
                     row(&app, "user_quokka", "user")
                 ),
             ),
@@ -6647,14 +6646,25 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
             format!("{home}/answers"),
             format!(
                 r#"{{"answers":{{{}}}}}"#,
-                (0u8..15)
-                    .rev()
-                    .map(|id| format!(r#""{id:02}":{{"noul":0.{}}}"#, 50u8.saturating_sub(id)))
+                (20u8..35)
+                    .enumerate()
+                    .map(|(id, noul)| format!(r#""{id:02}":{{"noul":0.{noul}}}"#))
                     .collect::<Vec<_>>()
                     .join(",")
             ),
         )?;
-        let (_, fifteen) = run(&["recall", "--cue", "fix", "--about", &about], "")?;
+        let (shown, fifteen) = run(&["recall", "--cue", "fix", "--about", &about], "")?;
+        // sent by the noul alone: the fused order's last first, down to the one at the floor of
+        // .3; the one at .29 is not
+        same(
+            &shown
+                .lines()
+                .filter(|said| said.starts_with('.'))
+                .filter_map(|said| Some(said.split_once(" (")?.0))
+                .collect::<Vec<_>>()
+                .join(" "),
+            ".34 m7 .33 m6 .32 m4 .31 m5 .30 feedback_c2",
+        )?;
         same(
             &fifteen
                 .iter()
@@ -6683,23 +6693,23 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
                 .map(|pair| format!("{}:{}", pair.0, pair.1))
                 .collect::<Vec<_>>()
                 .join(" "),
-            "1:0.5 2:0.49 3:0.48 4:0.47 5:0.46 6:0.45 7:0.44 8:0.43 9:0.42 10:0.41 11:0.4 12:0.39 13:0.38 14:0.37 15:0.36",
+            "1:0.2 2:0.21 3:0.22 4:0.23 5:0.24 6:0.25 7:0.26 8:0.27 9:0.28 10:0.29 11:0.3 12:0.31 13:0.32 14:0.33 15:0.34",
         )?;
         let recalls: Vec<String> = ledger(&home)?
             .lines()
             .filter_map(|text| {
                 let line: Value = serde_json::from_str(text).ok()?;
                 (line["kind"] == "recall").then(|| {
-                    // the shortlisted under the cut's floor: every noul ties, so all past the
-                    // sixth (the first pass has nine candidates, the last fifteen of sixteen)
-                    let floored = line["shortlist"]
+                    // the shortlisted past the cap: every noul ties, so all past the sixth, but
+                    // for the last pass, whose ten unsent are under the floor
+                    let capped = line["shortlist"]
                         .as_array()
                         .into_iter()
                         .flatten()
-                        .filter(|entry| entry["out"] == "floor")
+                        .filter(|entry| entry["out"] == "cap")
                         .count();
                     format!(
-                        "{} {} {} {floored}",
+                        "{} {} {} {capped}",
                         line["about"],
                         line["ask"],
                         line["sent"].as_array().map_or(0, Vec::len)
@@ -6709,7 +6719,7 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
             .collect();
         same(
             &recalls.join("|"),
-            "\"own/app\" true 6 3|\"own/app\" true 6 7|\"own/app\" true 6 7|null false 0 0|\"own/app\" false 0 0|\"own/app\" true 6 7|null true 6 7|null false 0 0|null true 6 8|\"own/app\" true 6 9",
+            "\"own/app\" true 6 3|\"own/app\" true 6 7|\"own/app\" true 6 7|null false 0 0|\"own/app\" false 0 0|\"own/app\" true 6 7|null true 6 7|null false 0 0|null true 6 8|\"own/app\" true 5 0",
         )
     }
 
@@ -6771,7 +6781,7 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
                 .map(|line| line.split(" ms=").next().unwrap_or_default())
                 .collect::<Vec<_>>()
                 .join("\n"),
-            "recall \u{b7} add a clock to the alpha tests \u{b7} 6 of 6 \u{b7} pplx: embed failed\nsandman recall: embed: booting\nrecall: scorer=\"pplx\" embedded=true ask=true about=null",
+            "recall \u{b7} add a clock to the alpha tests \u{b7} 4 of 6 \u{b7} pplx: embed failed\nsandman recall: embed: booting\nrecall: scorer=\"pplx\" embedded=true ask=true about=null",
         )?;
         fs::remove_file(&fail)?;
         // a stale line per byte of the live ones, an earlier line for a live hash

@@ -131,7 +131,7 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
         <g transform="translate(196,308)"><rect class="flow-box" width="148" height="84" rx="8" /><text class="flow-name" x="12" y="24">⑦ digest</text><text class="flow-note" x="12" y="46">to the caller; the</text><text class="flow-note" x="12" y="64">seed's is injected</text></g>
         <g transform="translate(392,308)"><rect class="flow-box" width="148" height="84" rx="8" /><text class="flow-name" x="12" y="24">lexical cut</text><text class="flow-note" x="12" y="46">no vectors, no</text><text class="flow-note" x="12" y="64">model: bm25's top 5</text></g>
         <g transform="translate(588,308)"><rect class="flow-box" width="148" height="84" rx="8" /><text class="flow-name" x="12" y="24">hybrid cut</text><text class="flow-note" x="12" y="46">no model: ④'s order,</text><text class="flow-note" x="12" y="64">a floor, a band, 8</text></g>
-        <g transform="translate(784,308)"><rect class="flow-box" width="148" height="84" rx="8" /><text class="flow-name" x="12" y="24">⑥ fuse, cut</text><text class="flow-note" x="12" y="46">⑤'s order with ④'s,</text><text class="flow-note" x="12" y="64">2/66 or more, 6</text></g>
+        <g transform="translate(784,308)"><rect class="flow-box" width="148" height="84" rx="8" /><text class="flow-name" x="12" y="24">⑥ cut</text><text class="flow-note" x="12" y="46">by noul, .3 or more,</text><text class="flow-note" x="12" y="64">at most 6</text></g>
         <g aria-hidden="true">
           <path class="flow-path" marker-end="url(#flow-head)" d="M148,70H196" />
           <path class="flow-path" marker-end="url(#flow-head)" d="M148,210H172V98H196" />
@@ -171,9 +171,10 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
   <header class="decision-head">
     <h2 class="h2">What did the evaluation choose?</h2><span class="badge badge-ok">settled</span>
   </header>
-  <p>Lexical and embedding ranks fused, a local decision model on the head of the fused order, the two orders fused again:
-    the best precision measured and, at cap 6, must-recall within .033 of hosted Jev's best, with nothing leaving the
-    machine.</p>
+  <p>Lexical and embedding ranks fused, a local decision model on the head of the fused order, its
+    noul alone the order and the cut, with nothing leaving the machine. Of the pipelines below, which fuse the decision's
+    order with the first one, the same two ranks and model have the best precision and, at cap 6, must-recall within .033
+    of hosted Jev's best.</p>
   <div class="table-wrap">
   <table data-table>
     <thead><tr><th>pipeline</th><th>lines</th><th>precision</th><th>must-recall</th><th>no-ask empty</th><th>time or cost</th></tr></thead>
@@ -197,15 +198,15 @@ tr.is-proposed td:first-child { box-shadow: inset 3px 0 0 var(--ui-accent); }
     default; here it scores lower on every measure and takes 1.8 times as long, since the local server answers one
     request at a time. The request shape moves a candidate's score by .13 on average, and a rerun of either shape
     is identical, so the gap is the shape's and not noise (the evaluation's shape table).</p>
-  <p>On top of the rank cut, a floor on the decision itself: a kept line whose noul is under .05 is not sent, and
-    nothing below it takes its place. .05 is the highest floor that loses no must-have on any form of the cue or
-    either half; it lifts held-out precision from .540 to .571, and an unrelated cue (<code>bake sourdough
-    bread with rye starter</code>, top noul .021) gets nothing.</p>
-  <p>The pass departs from the table's pipeline in two constants, that floor and the shortlist: the decision model
-    scores the fused top 15, not 10. Over the same 98 cues against release 2026.12.4, 15 raised precision by .042 on
-    the dev half and .085 on the held-out half with must-recall unchanged (within one note), sent 0.5 fewer lines a
-    recall and took 0.3 s longer to decide (measured 2026-12-08). Past ten questions, their keys are zero-padded so
-    the model reads them in rank order.</p>
+  <p>The pass departs from the table's pipelines twice. The cut is the noul's: a note at .3 or more is sent, best
+    first, wherever the first order ranked it. On the held-out half of the relabelled set it shows 51 of the 70
+    must-see notes and 39 irrelevant ones in 155 lines, where fusing the two orders, with a floor of .05 on the noul,
+    shows 50 and 62 in 169 (measured 2026-12-25). An unrelated cue (<code>bake sourdough bread with rye starter</code>,
+    top noul .021) gets nothing.</p>
+  <p>And the decision model scores the fused top 15, not 10: over the 98 cues, both under the table's cut, 15 has
+    precision .042 higher on the dev half and .085 on the held-out half, the same must-recall (within one note), 0.5
+    fewer lines a recall, and takes 0.3 s longer to decide (measured 2026-12-08). Past ten questions, their keys are
+    zero-padded so the model reads them in rank order.</p>
 </section>
 
 <section class="docs-section" id="quality">
@@ -396,26 +397,23 @@ read one in full: &lt;me&gt; show &lt;path&gt;</pre>
   <table data-table>
     <thead><tr><th>path</th><th>order</th><th>kept</th><th>at most</th></tr></thead>
     <tbody>
-      <tr><td>a decision model answered</td><td>its order fused with ④'s, a tie newer first</td><td>2/66 or more, then sent only with a noul of .05 or more</td><td>6</td></tr>
+      <tr><td>a decision model answered</td><td>its noul, a tie newer first</td><td>.3 or more</td><td>6</td></tr>
       <tr><td>no decision model</td><td>④'s fusion</td><td>.0284 or more, within .0063 of the top</td><td>8</td></tr>
       <tr><td>no embeddings either</td><td>BM25 with its bonus, a tie newer first</td><td>all</td><td>5</td></tr>
     </tbody>
   </table>
 </div>
   <p>Six, where the reference ships five: a missed must-have is the worse error, and the sixth line buys 1.9 points
-    of must-recall for 1.9 of precision. Each line shows one number in its order: a fused score × 61 ÷ 2, over the best
-    possible, 2/61, so the top line reads <code>1.00</code> and a kept one no less than
-    <code>.92</code>; the lexical cut shows BM25 ÷ the top one (÷ 1 when that is 0). Then the characters: 9,000 for the seed,
+    of must-recall for 1.9 of precision under the table's cut (<a class="link" href="#chosen">chosen</a>). Each line
+    shows one number in its order: its noul; on the hybrid cut the fused score × 61 ÷ 2, over the best possible, 2/61;
+    the lexical cut shows BM25 ÷ the top one (÷ 1 when that is 0). Then the characters: 9,000 for the seed,
     4,000 for a pull, under the 10,000 session-start cap; a cue with no ask gets nothing. A line past the at-most or the budget is
     cut, and every one after it, at no cost to the budget, and the header says so,
     <code>· &lt;n&gt; cut for budget</code>, itself counted against the budget with that note at its longest.</p>
   <ul class="stack claims" role="list">
-    <li><strong>scorer's cut</strong> — the scorer's order (descending noul, a tie in fused order) and the fused order
-      within the 15, fused again: 1 ÷ (61 + its rank) + 1 ÷ (61 + the fused rank); descending, a tie newer
-      <code>updated</code>, else <code>created</code>, then the scorer's order; kept at 2/66 or more, at most
-      <code>$SANDMAN_RECALL_CAP</code> (6). A kept line whose noul is under <code>$SANDMAN_FLOOR</code> (0.05) holds
-      its place in the at-most and is not sent, nothing below it promoted, at no cost to the budget and not counted in
-      <code>cut</code>.</li>
+    <li><strong>scorer's cut</strong> — descending noul, a tie newer <code>updated</code>, else <code>created</code>, then
+      the fused order; kept at <code>$SANDMAN_FLOOR</code> (0.3) or more, at most <code>$SANDMAN_RECALL_CAP</code> (6).
+      One under the floor is not counted in <code>cut</code>.</li>
     <li><strong>hybrid cut</strong> — no scorer, with a cosine rank: the fused order, kept at 0.028438886647841874 or
       more and within 0.006272091157751175 of the top, at most 8.</li>
     <li><strong>lexical cut</strong> — neither: BM25's, descending, a tie newer first, at most 5.</li>
@@ -551,7 +549,7 @@ read one in full: &lt;me&gt; show &lt;path&gt;</pre>
       <code>embedded</code> whether the cosine rank took part; <code>engine</code> the <code>version</code> of
       <code>pplx</code>'s deciding reply, else null; <code>scorer</code> the model that decided, else null;
       <code>cut</code> every line cut, past the at-most or the budget, the always-set's included.</li>
-    <li><strong>decision</strong> — <code>shortlist</code>: what the pass decided, never the always-set, empty without a pass: the fused top 15 (the lexical cut's own top 15) in the cut's order, each with its rank from 1 in BM25's order, the cosine's (null when it took no part or the candidate has no vector) and the fused one (BM25's without a cosine rank), <code>noul</code> the scorer's value (null on the hybrid and lexical cuts) and <code>out</code>, why it was not sent, the first that holds: <code>floor</code> (under the cut's keep rule; the lexical cut has none), <code>low</code> (its noul under <code>$SANDMAN_FLOOR</code>, <a class="link" href="#chosen">the floor</a>, the scorer's cut alone), <code>seen</code> (sent earlier in the session), <code>budget</code> (the header's <code>&lt;n&gt;</code>), <code>cap</code> (any other cut line); null when sent.</li>
+    <li><strong>decision</strong> — <code>shortlist</code>: what the pass decided, never the always-set, empty without a pass: the fused top 15 (the lexical cut's own top 15) in the cut's order, each with its rank from 1 in BM25's order, the cosine's (null when it took no part or the candidate has no vector) and the fused one (BM25's without a cosine rank), <code>noul</code> the scorer's value (null on the hybrid and lexical cuts) and <code>out</code>, why it was not sent, the first that holds: <code>low</code> (the scorer's cut: its noul under <code>$SANDMAN_FLOOR</code>, <a class="link" href="#chosen">the floor</a>), <code>floor</code> (the hybrid cut: under its keep rule), <code>seen</code> (sent earlier in the session), <code>budget</code> (the header's <code>&lt;n&gt;</code>), <code>cap</code> (any other cut line); null when sent.</li>
     <li><strong>stats</strong> — stderr, <code>sandman recall: &lt;error&gt;</code> when a stage failed, then:
       <pre class="snippet">recall: scorer=&lt;"…"|null&gt; embedded=&lt;bool&gt; ask=&lt;bool&gt; about=&lt;"…"|null&gt; ms=&lt;wall&gt; tokens=&lt;usage.input_tokens&gt; considered=&lt;n&gt; sent=&lt;n&gt; cut=&lt;n&gt;</pre></li>
     <li><strong>use</strong> — a <code>show</code> line of a sent memory in the same session.</li>
@@ -594,7 +592,7 @@ read one in full: &lt;me&gt; show &lt;path&gt;</pre>
       the always-set; stderr <a class="link" href="#record">the stats line</a>; one ledger line; within a session
       nothing already sent, by the seed or a pull, is sent again.</li>
     <li><strong>the pass</strong> — the evaluation's <code>reference.py</code>'s
-      (<a class="link" href="#chosen">chosen</a>), but for the shortlist's size and the noul floor, both measured
+      (<a class="link" href="#chosen">chosen</a>), but for the shortlist's size and the scorer's cut, both measured
       since. In order: the set, each bank's label (<a class="link" href="#candidates">candidates</a>); the about, the
       tokens, the gate (<a class="link" href="#cue">cue</a>); the head, BM25, the cosine over the embeddings, the fusion,
       the decision (<a class="link" href="#candidates">candidates</a>) over its transport
@@ -734,8 +732,8 @@ show     {"path":string, "session"?:string}</pre>
 </div>
 </div>
     <figcaption>Sample: a row per recall (when, who asked, its cue, what it sent), the newest open with one memory
-      pressed open; <code>~</code> a remembered trace not yet consolidated. Scores rank; they are not
-      probabilities (<a class="link" href="#risks">risks</a>).</figcaption>
+      pressed open; <code>~</code> a remembered trace not yet consolidated. What a score
+      means: <a class="link" href="#risks">risks</a>.</figcaption>
   </figure>
   <div class="table-wrap">
   <table data-table>
@@ -762,8 +760,8 @@ show     {"path":string, "session"?:string}</pre>
       cuts that to 2 of 15 with the headline unchanged. The description is capped at 160 characters, the question is
       the binary's until a rewrite scores no worse on the judged sends, and <code>reflect</code> watches
       for memories sent often and never used.</li>
-    <li><strong>the number</strong> — a fused score ranks; it is not a probability, and the floors are where this
-      corpus's scores fell.</li>
+    <li><strong>the number</strong> — a noul is the model's own probability; a fused or BM25 score only ranks. The floors are
+      where this corpus's scores fell.</li>
     <li><strong>one child</strong> — the best path needs <code>sandman-infer</code> with both models
       resident; without it a pull is Jev's over BM25's order when Jev answers, else the lexical cut, .12 less
       must-recall (<a class="link" href="#needs">needs</a>).</li>
