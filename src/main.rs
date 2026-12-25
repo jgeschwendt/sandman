@@ -6252,6 +6252,8 @@ fn main() -> ExitCode {
   <true/>
   <key>Label</key>
   <string>dev.gigantic.sandman</string>
+  <key>ProcessType</key>
+  <string>Interactive</string>
   <key>ProgramArguments</key>
   <array><string>{}</string><string>serve</string></array>
   <key>RunAtLoad</key>
