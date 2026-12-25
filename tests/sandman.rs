@@ -7775,6 +7775,8 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
   <true/>
   <key>Label</key>
   <string>dev.gigantic.sandman</string>
+  <key>ProcessType</key>
+  <string>Interactive</string>
   <key>ProgramArguments</key>
   <array><string>{link}</string><string>serve</string></array>
   <key>RunAtLoad</key>

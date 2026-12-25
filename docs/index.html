@@ -431,7 +431,7 @@ anything else     → {"code":"bad_request"|"unknown_op","ok":false}</pre>
       (<code>sandman upgrade</code> every 900 s), which setup never writes, loads or boots out. The daemon's plist runs
       that link, never the executable that ran setup, so a checkout's setup wires the installed release: <code>ProgramArguments</code> the link and
       <code>serve</code>, <code>EnvironmentVariables</code> the root it ran with and no <code>PATH</code> (the daemon searches launchd's own,
-      the machine's <code>launchctl config user path</code>, which must reach <code>claude</code>; a copied one named tool versions an upgrade removes), <code>KeepAlive</code>, <code>RunAtLoad</code>, <code>ThrottleInterval</code> 10,
+      the machine's <code>launchctl config user path</code>, which must reach <code>claude</code>; a copied one named tool versions an upgrade removes), <code>KeepAlive</code>, <code>ProcessType</code> <code>Interactive</code> (a session waits on the daemon: priority 31, a shell's, where unset is 20), <code>RunAtLoad</code>, <code>ThrottleInterval</code> 10,
       <code>ExitTimeOut</code> 2, <code>StandardErrorPath</code> <code>&lt;root&gt;/serve.err</code> beside <code>run/</code> for failures before the log;
       <code>--print</code> prints it and writes nothing. <code>setup</code> creates
       <code>&lt;root&gt;/models</code> and, while a model is missing there, prints one line naming both files and their
