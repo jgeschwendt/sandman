@@ -946,16 +946,20 @@ fn entry(note: &Value) -> Value {
     json!({"digest": sha256(text(&note["text"])), "id": note["id"], "path": note["path"], "sessions": lineage([note])})
 }
 
-/// The recall evaluation's examples, `<root>/eval/recall.jsonl`, each with the candidate it
-/// judges now: by id, followed through the rewrite lines to the note it went into, else by path.
-fn examples(root: &Path, candidates: &[Value]) -> Vec<(Value, Option<usize>)> {
+/// Each of `cases` with the candidate it judges now: by id, followed through the rewrite lines to
+/// the note it went into, else by path.
+fn examples<'case>(
+    root: &Path,
+    candidates: &[Value],
+    cases: &'case [Value],
+) -> Vec<(&'case Value, Option<usize>)> {
     let lines = ledger(root);
     let into: BTreeMap<&str, &str> = ended(&lines)
         .into_iter()
         .filter_map(|end| Some((end.2["id"].as_str()?, end.1["to"]["id"].as_str()?)))
         .collect();
-    jsonl(&root.join("eval/recall.jsonl"))
-        .into_iter()
+    cases
+        .iter()
         .map(|example| {
             let id = iter::successors(example["id"].as_str(), |held| into.get(held).copied())
                 .take(into.len().saturating_add(1))
@@ -966,6 +970,11 @@ fn examples(root: &Path, candidates: &[Value]) -> Vec<(Value, Option<usize>)> {
             (example, at)
         })
         .collect()
+}
+
+/// The recall evaluation's examples now, `<root>/eval/recall.jsonl`.
+fn recalled(root: &Path) -> Vec<Value> {
+    jsonl(&root.join("eval/recall.jsonl"))
 }
 
 /// Every note recall and `show` read, in reader order: the memories, the knowledge pages, the
@@ -1475,7 +1484,8 @@ fn questioned(
     question: &str,
 ) -> io::Result<Option<f64>> {
     let candidates = pool(root, label).1;
-    let judged: Vec<(Value, usize)> = examples(root, &candidates)
+    let known = recalled(root);
+    let judged: Vec<(&Value, usize)> = examples(root, &candidates, &known)
         .into_iter()
         .rev()
         .filter_map(|pair| Some((pair.0, pair.1?)))
@@ -1573,8 +1583,13 @@ fn manifest() -> hotswap::Manifest {
 }
 
 /// A bank's order, else the store's (docs/index.html#cycle-rewrite): its active notes, its traces
-/// among them, their characters, and the store's recall evaluation when it has an example.
-fn measure(root: &Path, bank: Option<&str>, label: &dyn Fn(&str) -> String) -> Value {
+/// among them, their characters, and the store's recall evaluation over `cases` when there is one.
+fn measure(
+    root: &Path,
+    bank: Option<&str>,
+    label: &dyn Fn(&str) -> String,
+    cases: &[Value],
+) -> Value {
     let held: Vec<Value> = every(root)
         .into_iter()
         .filter(|note| bank.is_none_or(|one| note["bank"] == one))
@@ -1587,7 +1602,7 @@ fn measure(root: &Path, bank: Option<&str>, label: &dyn Fn(&str) -> String) -> V
         .iter()
         .map(|note| label(text(&note["bank"])))
         .collect();
-    let judged = examples(root, &candidates);
+    let judged = examples(root, &candidates, cases);
     let score = bm25(&candidates, &labelled);
     let right = judged.iter().filter(|pair| {
         let scores = score(text(&pair.0["cue"]), pair.0["about"].as_str());
@@ -5106,7 +5121,20 @@ fn main() -> ExitCode {
                             bank.strip_prefix('@').unwrap_or_default(),
                         );
                         let consolidate = || -> io::Result<Value> {
-                            let before = measure(&data, Some(bank), &label);
+                            // the examples both measures score, read once (a rethink or a forget may
+                            // write the file meanwhile), less those of a note this pass answers a
+                            // verdict on: they would hold a note judged gone in the store
+                            let candidates = pool(&data, &label).1;
+                            let cases: Vec<Value> = examples(&data, &candidates, &recalled(&data))
+                                .into_iter()
+                                .filter(|pair| {
+                                    pair.1.map(|at| &candidates[at]).is_none_or(|note| {
+                                        note["bank"] != bank || judged(&lines, note).is_empty()
+                                    })
+                                })
+                                .map(|pair| pair.0.clone())
+                                .collect();
+                            let before = measure(&data, Some(bank), &label, &cases);
                             // the wrong and stale verdicts its memories still answer to
                             let blamed: BTreeMap<&str, Vec<&Value>> = memories
                                 .iter()
@@ -5550,7 +5578,7 @@ fn main() -> ExitCode {
                                 ops.into_iter().flatten().filter(|done| pick(done)).count()
                             };
                             let tally = |op: &str| count(&|done| done["op"] == op);
-                            let measured = measure(&data, Some(bank), &label);
+                            let measured = measure(&data, Some(bank), &label, &cases);
                             let reverted = !undo.is_empty() && worse(&before, &measured);
                             let cause = json!(format!(
                                 "order: eval {} \u{2192} {}",
@@ -5595,7 +5623,7 @@ fn main() -> ExitCode {
                                         json!(format!("decay: strength {force} under {floor}"));
                                     let aside =
                                         retire(&data, &note, "prune", &cause, &Value::Null)?;
-                                    let measured = measure(&data, None, &label);
+                                    let measured = measure(&data, None, &label, &recalled(&data));
                                     if worse(&current, &measured) {
                                         let reason = json!(format!(
                                             "order: eval {} \u{2192} {}",
@@ -6145,14 +6173,14 @@ fn main() -> ExitCode {
                         // the review's line carries the store's order before decay and after the pass;
                         // a decay retirement that lowers the recall evaluation's score is put back
                         let reflect = || -> io::Result<Value> {
-                            let before = measure(&data, None, &label);
+                            let before = measure(&data, None, &label, &recalled(&data));
                             let (moved, back) = decay(&before)?;
                             let mut line = review().or_else(|error| match STOP.get() {
                                 Some(_) => Err(error),
                                 None => Ok(json!({"error": one_line(&error.to_string(), 400), "history": {}, "outcome": "failed"})),
                             })?;
                             (line["order"], line["pruned"]) = (
-                                json!({"after": measure(&data, None, &label), "before": before, "merges": 0u8}),
+                                json!({"after": measure(&data, None, &label, &recalled(&data)), "before": before, "merges": 0u8}),
                                 moved.into(),
                             );
                             let _: Option<()> = back.then(|| line["reverted"] = true.into());

@@ -983,7 +983,8 @@ updated: &lt;now&gt;                   once revised
       evaluation: the share of <code>eval/recall.jsonl</code>'s examples recall's lexical rank gets right
       now, a label-1 example's note (by id, followed through the rewrite lines to the note it went into, else by path)
       among the top 5 scoring above 0, a label-0 one's not, to 3 places; the note must be among recall's candidates (<code>pool</code>), the rank recall's BM25
-      (<code>bm25</code>) of every candidate for the cue alone, <code>about</code> the example's. A pass with an order op (a merge of notes, a
+      (<code>bm25</code>) of every candidate for the cue alone, <code>about</code> the example's. A consolidate reads the examples once, before its model run, and leaves out those of
+      its own notes with a wrong or stale verdict outstanding, which would keep a note judged gone in the store (none left, no <code>eval</code>); a note revised counts again from the next pass. A pass with an order op (a merge of notes, a
       graduation, a memory pruned, a decay) that lowers neither notes nor characters nor raises the score, or that
       lowers the score, has its order ops reverted: each one's written note removed (a <code>revert</code>
       line ending it), its copies back from <code>.pruned/</code> (a <code>revert</code> line

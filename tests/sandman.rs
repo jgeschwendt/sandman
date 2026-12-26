@@ -4509,6 +4509,109 @@ printf '{"ops":[],"under":"%s"}\n' $u
         )
     }
 
+    /// A memory judged stale is pruned though an example once found it useful: the pass that answers
+    /// the verdict does not count the note's own examples, before or after, still counts the
+    /// others', a judged one's of another bank among them, and scores both sides on the examples
+    /// as it began, whatever a forget or a rethink writes meanwhile.
+    #[test]
+    fn evaluation_judged() -> Outcome {
+        let root = temp("evaluation-judged")?;
+        let note = |id: &str, name: &str| {
+            format!(
+                "---\nid: {id}\nname: {name}\ndescription: sample\ntype: feedback\ncreated: 2026-11-10T00:00:00Z\norigin: import\n---\n\nsample\n"
+            )
+        };
+        let example = |id: &str, path: &str, cue: &str| {
+            json!({"about": null, "at": "2026-11-10T00:00:00Z", "cue": cue, "digest": "x", "id": id, "label": 1u8, "path": path, "session": null, "verdict": "used"}).to_string()
+        };
+        let stale = |id: &str, file: &str| {
+            json!({"at": "2026-11-11T00:00:00Z", "by": "agent", "file": file, "id": id, "kind": "rethink", "session": null, "verdict": "stale", "why": "sample"}).to_string()
+        };
+        plant(
+            &root,
+            &[
+                (
+                    "consolidator.sh",
+                    // a forget drops the first example, a rethink adds one of the judged note
+                    r#"cat > "$0.in"; f=${0%/*}/eval/recall.jsonl
+{ tail -n +2 "$f"; grep proxy "$f"; } > "$f.new"; mv "$f.new" "$f"
+echo '{"ops":[{"op":"prune","memory":"feedback_proxy.md","reason":"sample: the proxy is gone"}]}'"#,
+                ),
+                (
+                    "eval/recall.jsonl",
+                    &[
+                        example("e00000000002", "-e/feedback_clock.md", "inject a clock"),
+                        example("e00000000001", "-e/feedback_proxy.md", "restore the proxy"),
+                        // never met: the clock's words are not these
+                        example("e00000000002", "-e/feedback_clock.md", "bake sourdough"),
+                        example("f00000000001", "-f/feedback_vpn.md", "deploy over vpn"),
+                    ]
+                    .map(|line| format!("{line}\n"))
+                    .concat(),
+                ),
+                (
+                    "ledger/2026/11/11.jsonl",
+                    &[
+                        stale("e00000000001", "-e/feedback_proxy.md"),
+                        stale("f00000000001", "-f/feedback_vpn.md"),
+                    ]
+                    .join("\n"),
+                ),
+                (
+                    "memories/-e/feedback_clock.md",
+                    &note("e00000000002", "Pass a clock in"),
+                ),
+                (
+                    "memories/-e/feedback_proxy.md",
+                    &note("e00000000001", "Restore the proxy"),
+                ),
+                (
+                    "memories/-f/feedback_vpn.md",
+                    &note("f00000000001", "Deploy over vpn"),
+                ),
+            ],
+        )?;
+        let consolidator = format!("sh {root}/consolidator.sh");
+        let today = format!("{root}/ledger/{}.jsonl", date(&["+%Y/%m/%d"])?);
+        let passes = || -> Vec<Value> {
+            fs::read_to_string(&today)
+                .unwrap_or_default()
+                .lines()
+                .filter_map(|line| serde_json::from_str::<Value>(line).ok())
+                .filter(|line| line["kind"] == "consolidate" && line["bank"] == "-e")
+                .collect()
+        };
+        let (mut daemon, _) = serve(
+            &root,
+            &[
+                ("SANDMAN_CONSOLIDATE_QUIET_MS", "0"),
+                ("SANDMAN_CONSOLIDATOR", consolidator.as_str()),
+                ("SANDMAN_TICK_MS", "10"),
+            ],
+        )?;
+        until(|| !passes().is_empty())?;
+        same(
+            &format!(
+                "{} {:?}",
+                kill("-TERM", &daemon.0.id().to_string())?,
+                daemon.0.wait()?.code()
+            ),
+            "true Some(0)",
+        )?;
+        let pass = passes().pop().unwrap_or_default();
+        let order = &pass["order"];
+        same(
+            &format!(
+                "{} {} {} {}",
+                pass["outcome"],
+                order["before"]["eval"],
+                order["after"]["eval"],
+                fs::exists(format!("{root}/memories/-e/feedback_proxy.md"))?
+            ),
+            "\"consolidated\" 0.667 0.667 false",
+        )
+    }
+
     /// The recall evaluation: each order block carries `eval`, the share of `eval/recall.jsonl`'s
     /// examples recall's lexical rank gets right. A consolidate whose merge of notes lowers it is
     /// reverted (the merge's note removed, its parents put back, `revert` lines, the intake kept);
