@@ -985,12 +985,13 @@ updated: &lt;now&gt;                   once revised
       among the top 5 scoring above 0, a label-0 one's not, to 3 places; the note must be among recall's candidates (<code>pool</code>), the rank recall's BM25
       (<code>bm25</code>) of every candidate for the cue alone, <code>about</code> the example's. A consolidate reads the examples once, before its model run, and leaves out those of
       its own notes with a wrong or stale verdict outstanding, which would keep a note judged gone in the store (none left, no <code>eval</code>); a note revised counts again from the next pass. A pass with an order op (a merge of notes, a
-      graduation, a memory pruned, a decay) that lowers neither notes nor characters nor raises the score, or that
+      graduation, a memory pruned that no wrong or stale verdict outstanding names, a decay) that lowers neither notes nor characters nor raises the score, or that
       lowers the score, has its order ops reverted: each one's written note removed (a <code>revert</code>
       line ending it), its copies back from <code>.pruned/</code> (a <code>revert</code> line
       each whose <code>to</code> is the note, which no earlier end then counts), outcome
       <code>reverted</code> (<a class="link" href="#cycle-strength">decay</a>'s retirements are judged one at a time instead).
-      A trace's intake and a verdict's revise are never reverted for order. Each order op ends more notes than it
+      A trace's intake and a verdict's revise or prune are never reverted for order: a note judged gone is gone,
+      though every note ranked under it moves up. Each order op ends more notes than it
       writes, so only the score fails a pass.
       <pre class="snippet">{"from":[&lt;the written note's entry&gt;],"kind":"rewrite","model":null,"op":"revert","reason":"order: eval &lt;before&gt; → &lt;after&gt;","to":null}
 {"from":[],…,"op":"revert",…,"to":{"id","path"}}                                  per input with an id, renamed back from its copy</pre></li>

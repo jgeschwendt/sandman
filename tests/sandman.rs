@@ -4512,7 +4512,9 @@ printf '{"ops":[],"under":"%s"}\n' $u
     /// A memory judged stale is pruned though an example once found it useful: the pass that answers
     /// the verdict does not count the note's own examples, before or after, still counts the
     /// others', a judged one's of another bank among them, and scores both sides on the examples
-    /// as it began, whatever a forget or a rethink writes meanwhile.
+    /// as it began, whatever a forget or a rethink writes meanwhile. The prune stands though it
+    /// lowers the score (a note ranked under it moves into the top 5); a merge of notes in the same
+    /// pass is put back. A pass without an op writes its own line and no blank one.
     #[test]
     fn evaluation_judged() -> Outcome {
         let root = temp("evaluation-judged")?;
@@ -4521,8 +4523,8 @@ printf '{"ops":[],"under":"%s"}\n' $u
                 "---\nid: {id}\nname: {name}\ndescription: sample\ntype: feedback\ncreated: 2026-11-10T00:00:00Z\norigin: import\n---\n\nsample\n"
             )
         };
-        let example = |id: &str, path: &str, cue: &str| {
-            json!({"about": null, "at": "2026-11-10T00:00:00Z", "cue": cue, "digest": "x", "id": id, "label": 1u8, "path": path, "session": null, "verdict": "used"}).to_string()
+        let example = |id: &str, path: &str, cue: &str, label: u8| {
+            json!({"about": null, "at": "2026-11-10T00:00:00Z", "cue": cue, "digest": "x", "id": id, "label": label, "path": path, "session": null, "verdict": (["irrelevant", "used"][usize::from(label)])}).to_string()
         };
         let stale = |id: &str, file: &str| {
             json!({"at": "2026-11-11T00:00:00Z", "by": "agent", "file": file, "id": id, "kind": "rethink", "session": null, "verdict": "stale", "why": "sample"}).to_string()
@@ -4534,17 +4536,25 @@ printf '{"ops":[],"under":"%s"}\n' $u
                     "consolidator.sh",
                     // a forget drops the first example, a rethink adds one of the judged note
                     r#"cat > "$0.in"; f=${0%/*}/eval/recall.jsonl
+if ! grep -q feedback_proxy.md "$0.in"; then echo '{"ops":[]}'; exit; fi
 { tail -n +2 "$f"; grep proxy "$f"; } > "$f.new"; mv "$f.new" "$f"
-echo '{"ops":[{"op":"prune","memory":"feedback_proxy.md","reason":"sample: the proxy is gone"}]}'"#,
+echo '{"ops":[{"op":"prune","memory":"feedback_proxy.md","reason":"sample: the proxy is gone"},{"op":"merge","memories":["feedback_one.md","feedback_two.md"],"type":"feedback","name":"Sample merged","description":"sample","body":"sample"}]}'"#,
                 ),
                 (
                     "eval/recall.jsonl",
                     &[
-                        example("e00000000002", "-e/feedback_clock.md", "inject a clock"),
-                        example("e00000000001", "-e/feedback_proxy.md", "restore the proxy"),
+                        example("e00000000002", "-e/feedback_clock.md", "inject a clock", 1),
+                        example(
+                            "e00000000001",
+                            "-e/feedback_proxy.md",
+                            "restore the proxy",
+                            1,
+                        ),
                         // never met: the clock's words are not these
-                        example("e00000000002", "-e/feedback_clock.md", "bake sourdough"),
-                        example("f00000000001", "-f/feedback_vpn.md", "deploy over vpn"),
+                        example("e00000000002", "-e/feedback_clock.md", "bake sourdough", 1),
+                        example("f00000000001", "-f/feedback_vpn.md", "deploy over vpn", 1),
+                        // met while the proxy's note and four more rank above it
+                        example("a00000000005", "-g/feedback_5.md", "relay", 0),
                     ]
                     .map(|line| format!("{line}\n"))
                     .concat(),
@@ -4563,22 +4573,33 @@ echo '{"ops":[{"op":"prune","memory":"feedback_proxy.md","reason":"sample: the p
                 ),
                 (
                     "memories/-e/feedback_proxy.md",
-                    &note("e00000000001", "Restore the proxy"),
+                    &note("e00000000001", "Restore the proxy: relay, relay, relay"),
                 ),
+                ("memories/-e/feedback_one.md", &note("e00000000003", "One")),
+                ("memories/-e/feedback_two.md", &note("e00000000004", "Two")),
                 (
                     "memories/-f/feedback_vpn.md",
                     &note("f00000000001", "Deploy over vpn"),
                 ),
             ],
         )?;
+        for nth in 1..=5u8 {
+            plant(
+                &root,
+                &[(
+                    &format!("memories/-g/feedback_{nth}.md"),
+                    &note(&format!("a0000000000{nth}"), "Relay"),
+                )],
+            )?;
+        }
         let consolidator = format!("sh {root}/consolidator.sh");
         let today = format!("{root}/ledger/{}.jsonl", date(&["+%Y/%m/%d"])?);
-        let passes = || -> Vec<Value> {
-            fs::read_to_string(&today)
-                .unwrap_or_default()
+        let written = || fs::read_to_string(&today).unwrap_or_default();
+        let passes = |bank: &str| -> Vec<Value> {
+            written()
                 .lines()
                 .filter_map(|line| serde_json::from_str::<Value>(line).ok())
-                .filter(|line| line["kind"] == "consolidate" && line["bank"] == "-e")
+                .filter(|line| line["kind"] == "consolidate" && line["bank"] == bank)
                 .collect()
         };
         let (mut daemon, _) = serve(
@@ -4589,7 +4610,7 @@ echo '{"ops":[{"op":"prune","memory":"feedback_proxy.md","reason":"sample: the p
                 ("SANDMAN_TICK_MS", "10"),
             ],
         )?;
-        until(|| !passes().is_empty())?;
+        until(|| !passes("-e").is_empty() && !passes("-f").is_empty())?;
         same(
             &format!(
                 "{} {:?}",
@@ -4598,17 +4619,21 @@ echo '{"ops":[{"op":"prune","memory":"feedback_proxy.md","reason":"sample: the p
             ),
             "true Some(0)",
         )?;
-        let pass = passes().pop().unwrap_or_default();
+        let pass = passes("-e").pop().unwrap_or_default();
         let order = &pass["order"];
+        let held = |file: &str| fs::exists(format!("{root}/memories/-e/feedback_{file}.md"));
         same(
             &format!(
-                "{} {} {} {}",
+                "{} {} {} proxy {} one {} merged {} blank {}",
                 pass["outcome"],
                 order["before"]["eval"],
                 order["after"]["eval"],
-                fs::exists(format!("{root}/memories/-e/feedback_proxy.md"))?
+                held("proxy")?,
+                held("one")?,
+                held("sample_merged")?,
+                written().lines().any(str::is_empty)
             ),
-            "\"consolidated\" 0.667 0.667 false",
+            "\"reverted\" 0.75 0.5 proxy false one true merged false blank false",
         )
     }
 
