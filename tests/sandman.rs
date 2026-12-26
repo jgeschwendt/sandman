@@ -4513,8 +4513,9 @@ printf '{"ops":[],"under":"%s"}\n' $u
     /// the verdict does not count the note's own examples, before or after, still counts the
     /// others', a judged one's of another bank among them, and scores both sides on the examples
     /// as it began, whatever a forget or a rethink writes meanwhile. The prune stands though it
-    /// lowers the score (a note ranked under it moves into the top 5); a merge of notes in the same
-    /// pass is put back. A pass without an op writes its own line and no blank one.
+    /// lowers the score (a note ranked under it moves into the top 5); a merge of notes and a prune
+    /// no verdict names in the same pass are put back. A pass without an op writes its own line and
+    /// no blank one.
     #[test]
     fn evaluation_judged() -> Outcome {
         let root = temp("evaluation-judged")?;
@@ -4538,7 +4539,7 @@ printf '{"ops":[],"under":"%s"}\n' $u
                     r#"cat > "$0.in"; f=${0%/*}/eval/recall.jsonl
 if ! grep -q feedback_proxy.md "$0.in"; then echo '{"ops":[]}'; exit; fi
 { tail -n +2 "$f"; grep proxy "$f"; } > "$f.new"; mv "$f.new" "$f"
-echo '{"ops":[{"op":"prune","memory":"feedback_proxy.md","reason":"sample: the proxy is gone"},{"op":"merge","memories":["feedback_one.md","feedback_two.md"],"type":"feedback","name":"Sample merged","description":"sample","body":"sample"}]}'"#,
+echo '{"ops":[{"op":"prune","memory":"feedback_proxy.md","reason":"sample: the proxy is gone"},{"op":"prune","memory":"feedback_three.md","reason":"sample: no verdict names it"},{"op":"merge","memories":["feedback_one.md","feedback_two.md"],"type":"feedback","name":"Sample merged","description":"sample","body":"sample"}]}'"#,
                 ),
                 (
                     "eval/recall.jsonl",
@@ -4576,6 +4577,10 @@ echo '{"ops":[{"op":"prune","memory":"feedback_proxy.md","reason":"sample: the p
                     &note("e00000000001", "Restore the proxy: relay, relay, relay"),
                 ),
                 ("memories/-e/feedback_one.md", &note("e00000000003", "One")),
+                (
+                    "memories/-e/feedback_three.md",
+                    &note("e00000000005", "Three"),
+                ),
                 ("memories/-e/feedback_two.md", &note("e00000000004", "Two")),
                 (
                     "memories/-f/feedback_vpn.md",
@@ -4624,16 +4629,17 @@ echo '{"ops":[{"op":"prune","memory":"feedback_proxy.md","reason":"sample: the p
         let held = |file: &str| fs::exists(format!("{root}/memories/-e/feedback_{file}.md"));
         same(
             &format!(
-                "{} {} {} proxy {} one {} merged {} blank {}",
+                "{} {} {} proxy {} three {} one {} merged {} blank {}",
                 pass["outcome"],
                 order["before"]["eval"],
                 order["after"]["eval"],
                 held("proxy")?,
+                held("three")?,
                 held("one")?,
                 held("sample_merged")?,
                 written().lines().any(str::is_empty)
             ),
-            "\"reverted\" 0.75 0.5 proxy false one true merged false blank false",
+            "\"reverted\" 0.75 0.5 proxy false three true one true merged false blank false",
         )
     }
 
