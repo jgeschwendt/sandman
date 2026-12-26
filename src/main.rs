@@ -2068,9 +2068,9 @@ fn records(root: &Path, lines: &mut [Value]) -> io::Result<()> {
     for line in &mut *lines {
         (line["at"], line["machine"]) = (at.as_str().into(), mine.as_str().into());
     }
-    let whole: Vec<String> = lines.iter().map(Value::to_string).collect();
+    let whole: Vec<String> = lines.iter().map(|line| format!("{line}\n")).collect();
     day.parent().map_or(Ok(()), fs::create_dir_all)?;
-    append(&day, &[whole.join("\n"), String::new()].join("\n"))
+    append(&day, &whole.concat())
 }
 
 /// Waits on `child`, spawned in its own process group, for its status; `limit` past `begun` or on
@@ -5536,9 +5536,12 @@ fn main() -> ExitCode {
                                     "from": values().map(entry).collect::<Vec<_>>(),
                                     "kind": "rewrite", "model": model(&consolidator), "op": op["op"], "reason": op["reason"], "to": landed,
                                 }));
-                                // an order op (a merge of notes, a graduation, a memory pruned), so
-                                // a lowered score can put it back
-                                let ordering = fresh || (op["op"] == "prune" && memory.is_some());
+                                // an order op (a merge of notes, a graduation, a memory pruned that no
+                                // verdict names), so a lowered score can put it back
+                                let ordering = fresh
+                                    || (op["op"] == "prune"
+                                        && memory.is_some()
+                                        && !blamed.contains_key(of("file")));
                                 undo.extend(ordering.then(|| {
                                     let written = writes
                                         .last()
