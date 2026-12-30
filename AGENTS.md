@@ -1,39 +1,11 @@
 # sandman
 
-```stele
-kind: system
-purpose: sandman — session ledger, memory cycle, recall and the launchd daemon (`serve`), plus `sandman-infer`, its local model server; docs/index.html is the design
-commands:
-  check: mise run check
-  cover: mise run cover
-  install: mise run install
-  test: cargo test --workspace
-invariants:
-  - claim: every ledger, log and embedding-cache append is one O_APPEND write under a shared flock, opened again when forget replaced the file while it waited — no line lands in an unlinked file
-    anchor: ※ locked-append
-  - claim: the machine id is minted by a hard link from a temp file, so racing first runs agree on one id
-    anchor: ※ machine-id
-```
+Session ledger, memory cycle, recall and the launchd daemon (`serve`), plus `sandman-infer`, its local model server; `docs/index.html` is the design.
 
-<!-- @stele -->
+## Invariants
 
-## Hazards (0 active)
-
-
-## Map
-
-| node | kind | purpose | unfold |
-| ---- | ---- | ------- | ------ |
-
-## Indexes
-
-All invariants: `.stele/index/invariants.md` · all hazards: `.stele/index/hazards.md`
-
-## Engine
-
-`stele` CLI available → `stele root | unfold <id> | invariants --touching <path> | hazards | nodes --kind <k>`. MCP: `stele serve`.
-No engine → everything above is complete; nested AGENTS.md files carry the detail (nearest file wins).
-<!-- @end -->
+- Every ledger, log and embedding-cache append is one `O_APPEND` write under a shared `flock`, opened again when `forget` replaced the file while it waited: no line lands in an unlinked file (`src/main.rs` `append`).
+- The machine id is minted by a hard link from a temp file, so racing first runs agree on one id (`src/main.rs` `machine`).
 
 ## Map
 
