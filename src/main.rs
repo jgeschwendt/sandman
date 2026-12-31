@@ -1058,6 +1058,24 @@ fn free<I: IntoIterator<Item = String>>(
     path
 }
 
+/// KILLs `child`'s process group and reaps `child`, then KILLs what is left of the group every 10 ms,
+/// 50 times at most, until nothing is: one KILL can miss a process being forked as it lands, which
+/// would go on writing with no one waiting on it.
+fn fell(child: &mut Child) -> io::Result<ExitStatus> {
+    let group = child.id();
+    drop(kill(group, "-KILL"));
+    // the leader by std's own kill too, should `/bin/kill` not start
+    drop(child.kill());
+    let status = child.wait();
+    for _ in 0u8..50 {
+        thread::sleep(Duration::from_millis(10));
+        if !kill(group, "-KILL").is_ok_and(|sent| sent.success()) {
+            break;
+        }
+    }
+    status
+}
+
 /// A note's frontmatter and what follows its closing fence: `---\n<head>\n---<rest>`.
 fn fence(text: &str) -> Option<(&str, &str)> {
     text.strip_prefix("---\n")?.split_once("\n---")
@@ -1244,6 +1262,16 @@ fn key(path: &Path) -> String {
             }
         })
         .collect()
+}
+
+/// Sends the signal `name` to the process group `group`, a success while any of it is left to take
+/// it. `/bin/kill` by path: a `PATH` without it would leave the group alive. `--` first: without it
+/// procps 4.0.4 signals the group, then exits 1 when that worked and 0 when nobody was there.
+fn kill(group: u32, name: &str) -> io::Result<ExitStatus> {
+    Command::new("/bin/kill")
+        .args([name, "--", &format!("-{group}")])
+        .stderr(Stdio::null())
+        .status()
 }
 
 /// The grove root (`$SANDMAN_GROVE`, else `<home>/.grove/code`), its owner and repository dirs as
@@ -2080,12 +2108,7 @@ fn reap(child: &mut Child, begun: Instant, limit: Duration) -> io::Result<ExitSt
         }
         if STOP.get().is_some() || begun.elapsed() > limit {
             // the whole group: whatever the command started dies with it
-            drop(
-                Command::new("/bin/kill")
-                    .args(["-KILL", &format!("-{}", child.id())])
-                    .status(),
-            );
-            drop(child.wait());
+            drop(fell(child));
             return Err(io::Error::other(format!(
                 "timed out after {} ms",
                 limit.as_millis()
@@ -4608,16 +4631,6 @@ fn main() -> ExitCode {
                         .stdout(Stdio::null())
                         .spawn()
                         .and_then(|mut child| {
-                            let group = format!("-{}", child.id());
-                            // by path: a PATH without it would leave the group alive
-                            let signal = |name: &str| {
-                                drop(
-                                    Command::new("/bin/kill")
-                                        .args([name, group.as_str()])
-                                        .stderr(Stdio::null())
-                                        .status(),
-                                );
-                            };
                             herald(
                                 json!({"event": "infer", "outcome": "started", "pid": child.id()}),
                             );
@@ -4627,7 +4640,7 @@ fn main() -> ExitCode {
                                 && (STOP.get().is_none()
                                     || termed
                                         .get_or_insert_with(|| {
-                                            signal("-TERM");
+                                            drop(kill(child.id(), "-TERM"));
                                             Instant::now()
                                         })
                                         .elapsed()
@@ -4635,10 +4648,8 @@ fn main() -> ExitCode {
                             {
                                 thread::sleep(Duration::from_millis(20));
                             }
-                            // whatever of its group outlived it, the leader by std's own kill
-                            signal("-KILL");
-                            drop(child.kill());
-                            child.wait().map(|status| status.to_string())
+                            // whatever of its group outlived it
+                            fell(&mut child).map(|status| status.to_string())
                         });
                     herald(
                         json!({"event": "infer", "outcome": "exited", "status": status.unwrap_or_else(|error| error.to_string())}),

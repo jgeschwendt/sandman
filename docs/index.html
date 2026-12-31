@@ -369,7 +369,7 @@ anything else     → {"code":"bad_request"|"unknown_op","ok":false}</pre>
       logs <code>{"event":"infer","outcome":"started","pid"}</code>, each exit <code>{"event":"infer","outcome":"exited","status":&lt;its exit status, or the spawn's error&gt;}</code>;
       while no stop is set it respawns after <code>$SANDMAN_INFER_BACKOFF_MS</code> (1 000), doubling to 60 s and back to it once a child has lived 60 s.
       A stop TERMs the child's group within 20 ms (the supervisor polls the flag, so it overlaps the accept loop's last read and the tick's job), KILLs the group 1 s later if the child still lives,
-      and after any exit (or a failed wait) KILLs whatever of its group is left and the child itself, then reaps it. The group signals are <code>/bin/kill</code>'s, as the model runs' are, never one found on
+      and after any exit (or a failed wait) KILLs the child, reaps it, and KILLs its group until none of it is left, as a <a class="link" href="#encode">model run</a>'s. The group signals are <code>/bin/kill</code>'s, as the model runs' are, never one found on
       <code>PATH</code>; the main thread joins the supervisor after the tick, before the exit line.</li>
     <li><strong>tick</strong> — a thread: every <code>$SANDMAN_TICK_MS</code> (30 000) it re-reads the ledger and runs seven jobs in order: reconcile, embed, settle,
       <a class="link" href="#cycle-release">release</a> and its sweep, then one of a <a class="link" href="#reflect">reflect</a> rollback when due, else <a class="link" href="#encode">encode</a> when an episode waits,
@@ -527,7 +527,8 @@ install -m 600 /dev/stdin ~/Codes/claude-oauth-token        # paste it, then Ctr
       <code>claude -p --model opus --output-format text --safe-mode --tools "" --no-session-persistence</code>.
       Its stdin is <code>run/&lt;job&gt;.in</code>, <code>&lt;guidance&gt;\n&lt;contract&gt;\n&lt;data&gt;</code>, its stdout and stderr <code>run/&lt;job&gt;.out</code> and
       <code>.err</code>; a reply is exit 0 and stdout holding one object, read from its first <code>{</code> to its last <code>}</code>. The wait and the reply parse are
-      shared with <a class="link" href="recall.html#tool">recall</a>. A stop signal fails the run, the group killed.</li>
+      shared with <a class="link" href="recall.html#tool">recall</a>. A stop signal fails the run, the group killed: a <code>KILL</code>, then another every 10 ms, 50 at most, until none of it is left,
+      since one can miss a process being forked as it lands.</li>
     <li><strong>sign-in</strong> — the stored interactive login expires; a token file outlives it, a year.
       Read at each run, so a replaced file needs no restart: <code>$SANDMAN_CLAUDE_TOKEN_FILE</code>, else
       <code>~/Codes/claude-oauth-token</code>, a regular file no group or other can read, its trimmed
