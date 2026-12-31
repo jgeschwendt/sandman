@@ -4,7 +4,7 @@ Session ledger, memory cycle, recall and the launchd daemon (`serve`), plus `san
 
 ## Invariants
 
-- Every ledger, log and embedding-cache append is one `O_APPEND` write under a shared `flock`, opened again when `forget` replaced the file while it waited: no line lands in an unlinked file (`src/main.rs` `append`).
+- Every ledger, log and embedding-cache append is one `O_APPEND` write under an exclusive `flock`, opened again when `forget` replaced the file while it waited: no line lands in an unlinked file (`src/main.rs` `locked`), and a ledger file's size is checked under that lock (`records`).
 - The machine id is minted by a hard link from a temp file, so racing first runs agree on one id (`src/main.rs` `machine`).
 
 ## Map

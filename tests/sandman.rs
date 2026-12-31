@@ -5638,6 +5638,75 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
         same(out.get(..16).unwrap_or_default(), "1\nsandman mark: ")
     }
 
+    /// A day's ledger file never passes 1,000,000 bytes, four processes appending at once: the
+    /// line that would take it past goes whole to the day's next file, which sorts after it, the
+    /// tenth and eleventh too; only a longer line does, alone in its own. `forget` reaches every
+    /// file, and a line after it still lands in the newest, not one it emptied.
+    #[test]
+    fn mark_cap() -> Outcome {
+        let root = temp("mark-cap")?;
+        let envs = [
+            ("SANDMAN_MACHINE", "studio"),
+            ("SANDMAN_ROOT", root.as_str()),
+        ];
+        let mark = |letter: &str, size: usize| {
+            let line = json!({"cwd": "x".repeat(size), "kind": "start", "session": format!("{ID}{letter}")});
+            sandman(&envs, &["mark"], &line.to_string()).is_ok_and(|out| out == "0\n")
+        };
+        // the month's files in name order: each name past the day's two digits, its lines, `!`
+        // past the limit
+        let month = format!("{root}/ledger/{}", date(&["+%Y/%m"])?);
+        let files = || -> Result<String, Box<dyn Error>> {
+            let mut paths = fs::read_dir(&month)?
+                .map(|entry| entry.map(|file| file.path()))
+                .collect::<Result<Vec<_>, _>>()?;
+            paths.sort();
+            let mut found = Vec::new();
+            for path in paths {
+                let whole = fs::read_to_string(&path)?;
+                let file = path.file_name().and_then(|name| name.to_str());
+                found.push(format!(
+                    "{} {}{}",
+                    file.and_then(|name| name.get(2..)).ok_or("name")?,
+                    whole.lines().count(),
+                    if whole.len() > 1_000_000 { "!" } else { "" }
+                ));
+            }
+            Ok(found.join("\n"))
+        };
+        let marked = thread::scope(|scope| {
+            [(); 4]
+                .map(|()| scope.spawn(|| (0u8..6).filter(|_| mark("a", 300_000)).count()))
+                .into_iter()
+                .map(|writer| writer.join().unwrap_or_default())
+                .sum::<usize>()
+        });
+        let full = ".jsonl 3\n_0001.jsonl 3\n_0002.jsonl 3\n_0003.jsonl 3\n_0004.jsonl 3\n_0005.jsonl 3\n_0006.jsonl 3\n_0007.jsonl 3";
+        same(&format!("{marked}\n{}", files()?), &format!("24\n{full}"))?;
+        let rest = [1_200_000, 10, 600_000, 600_000].map(|size| mark("a", size));
+        same(
+            &format!("{rest:?}\n{}", files()?),
+            &format!(
+                "[true, true, true, true]\n{full}\n_0008.jsonl 1!\n_0009.jsonl 2\n_0010.jsonl 1"
+            ),
+        )?;
+        same(
+            &sandman(&envs, &["forget", &format!("{ID}a")], "")?,
+            "0\nforgot: 0 removed, 11 rewritten\n",
+        )?;
+        same(&mark("b", 10).to_string(), "true")?;
+        same(
+            files()?.split_once("_0009").ok_or("tenth")?.1,
+            ".jsonl 0\n_0010.jsonl 1",
+        )?;
+        same(
+            &sandman(&envs, &["chart"], "")?
+                .contains(&format!("{ID}b"))
+                .to_string(),
+            "true",
+        )
+    }
+
     /// The seed then the pulls of one session, through the stub: the seed's stdout for a prompt
     /// with matches is `docs/data/recall-seed.txt`, its start mark the first ledger line, its recall
     /// line the always-set; the query embedded alone, then every candidate missing from the cache
