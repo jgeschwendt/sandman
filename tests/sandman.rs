@@ -4142,7 +4142,8 @@ printf '{"ops":[],"under":"%s"}\n' $u
         until(|| log("embed").len() >= ticks + 2)?;
         fs::write(at("bad.md"), bad.replace("strength: 1\n", ""))?;
         fs::rename(at("bad.md"), at("memories/-w/feedback_bad.md"))?;
-        until(|| log("release").len() >= 4 && !log("sweep").is_empty())?;
+        // two a tick, so the four copies take two sweeps: the stop waits for the last of them
+        until(|| log("release").len() >= 4 && swept.iter().all(|path| !at(path).exists()))?;
         same(
             &format!(
                 "{} {:?}",
@@ -8407,19 +8408,29 @@ bootstrap {gui} {file}
         let stamp = |second: u64| -> Result<String, Box<dyn Error>> {
             let clock = format!("{root}/clock");
             File::create(&clock)?.set_modified(UNIX_EPOCH + Duration::from_secs(second))?;
-            date(&["-r", &clock, "+%Y/%m/%d/%H%M%S"])
+            date(&["-r", &clock, "+%Y/%m/%d"])
         };
-        for second in now..now + 4 {
-            plant(
-                &root,
-                &[(
-                    &format!(
-                        ".archive/claude/{}-projects--work-alpha-@e.jsonl",
-                        stamp(second)?
-                    ),
-                    "earlier\n",
-                )],
-            )?;
+        // an earlier copy of e at every second of ten minutes, so its take meets one whenever the
+        // ten takes before it are done
+        let days = [stamp(now)?, stamp(now + 600)?];
+        let earlier: Vec<String> = (now..now + 600)
+            .map(|second| {
+                let later = second.div_euclid(86_400) > now.div_euclid(86_400);
+                let clock = second.rem_euclid(86_400);
+                format!(
+                    "{root}/.archive/claude/{}/{:02}{:02}{:02}-projects--work-alpha-{ID}e.jsonl",
+                    days[usize::from(later)],
+                    clock.div_euclid(3600),
+                    clock.rem_euclid(3600).div_euclid(60),
+                    clock.rem_euclid(60)
+                )
+            })
+            .collect();
+        for day in &days {
+            fs::create_dir_all(format!("{root}/.archive/claude/{day}"))?;
+        }
+        for path in &earlier {
+            fs::write(path, "earlier\n")?;
         }
         let logout = r#","reason":"logout""#;
         let runs = [
@@ -8518,15 +8529,11 @@ bootstrap {gui} {file}
                 json!(gamma)
             ),
         )?;
-        let earlier = (now..now + 4)
-            .map(|second| {
-                Ok(fs::read_to_string(format!(
-                    "{root}/.archive/claude/{}-projects--work-alpha-{ID}e.jsonl",
-                    stamp(second)?
-                ))?)
-            })
-            .collect::<Result<String, Box<dyn Error>>>()?;
-        same(&earlier, &"earlier\n".repeat(4))
+        let kept = earlier
+            .iter()
+            .map(fs::read_to_string)
+            .collect::<io::Result<String>>()?;
+        same(&kept, &"earlier\n".repeat(earlier.len()))
     }
 
     /// `version` prints the release (a checkout's: the crate version) and the build (the commit, `-dirty` over uncommitted
