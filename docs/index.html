@@ -99,7 +99,7 @@
       <tr><td><code>eval/recall.jsonl</code></td><td><a class="link" href="#cycle-rethink">rethink</a>'s labelled (cue, note) examples, one per judged send, the recall evaluation's growing set</td></tr>
       <tr><td><code>intentions/&lt;id&gt;.md</code></td><td><a class="link" href="intentions.html">intentions</a>, work the person deferred: one <a class="link" href="intentions.html#store">file</a> each; written by <code>defer</code>, <code>done</code>, <code>drop</code> and the weekly review's <a class="link" href="#cycle-graduate">proposals</a></td></tr>
       <tr><td><code>knowledge/&lt;topic&gt;/&lt;file&gt;.md</code></td><td>the <a class="link" href="knowledge.html">knowledge store</a>: knowledge pages and playbooks filed by topic, each revised in place; a memory file's format, <code>type</code> <code>knowledge</code> or <code>playbook</code></td></tr>
-      <tr><td><code>ledger/&lt;yyyy&gt;/&lt;mm&gt;/&lt;dd&gt;.jsonl</code></td><td>every mod event, one per line, by UTC day: <code>start</code>, <code>end</code>, <code>guard</code> (a denied tool call); the agent's <code>recall</code>, <code>show</code>, <code>remember</code>, <code>defer</code>, <code>push</code>, <code>done</code>, <code>drop</code> and <code>rethink</code>; the daemon's <code>encode</code>, <code>consolidate</code> and <code>reflect</code>; the <a class="link" href="#cycle">cycle</a>'s <code>rewrite</code> (a <code>release</code> among them) and <code>check</code></td></tr>
+      <tr><td><code>ledger/&lt;yyyy&gt;/&lt;mm&gt;/&lt;dd&gt;.jsonl</code>, then <code>&lt;dd&gt;_0001.jsonl</code>, <code>&lt;dd&gt;_0002.jsonl</code>, …</td><td>every mod event, one per line, by UTC day, a day's next file begun at <a class="link" href="#mark">1,000,000 bytes</a>, the files in name order oldest first: <code>start</code>, <code>end</code>, <code>guard</code> (a denied tool call); the agent's <code>recall</code>, <code>show</code>, <code>remember</code>, <code>defer</code>, <code>push</code>, <code>done</code>, <code>drop</code> and <code>rethink</code>; the daemon's <code>encode</code>, <code>consolidate</code> and <code>reflect</code>; the <a class="link" href="#cycle">cycle</a>'s <code>rewrite</code> (a <code>release</code> among them) and <code>check</code></td></tr>
       <tr><td><code>memories/.recent/&lt;session&gt;.json</code></td><td>an archived session's short-term pointer: <code>title</code>, <code>cwd</code>, <code>highlights</code>, <code>dreamed</code> once dreamed</td></tr>
       <tr><td><code>memories/&lt;bank&gt;/&lt;file&gt;.md</code></td><td>the banks, the long-term store's memories, filed by repository: memory files; flat <code>key: value</code> frontmatter between <code>---</code> fences</td></tr>
       <tr><td><code>prompts/&lt;job&gt;.md</code></td><td>a model job's guidance (<code>encode</code>, <code>consolidate</code>, <code>reflect</code>, <code>judge</code>) and recall's selection question (<code>question</code>), read when present; written only by <a class="link" href="#reflect">reflect</a>, every version it replaced under <code>.history/&lt;yyyy&gt;/&lt;mm&gt;/&lt;dd&gt;/&lt;HHMMSS&gt;-&lt;job&gt;.md</code></td></tr>
@@ -122,13 +122,17 @@
     <code>null</code>.</p>
   <pre class="snippet">{"kind":"start"|"end","session":"&lt;uuid&gt;","cwd":"&lt;path&gt;"?,"surface":"&lt;str&gt;"?,"interactive":bool?,"reason":"&lt;str&gt;"?,"resume":"&lt;str&gt;"?}
 {"kind":"guard","session":"&lt;uuid&gt;","rationale":"&lt;str&gt;","tool":"&lt;str&gt;"?}</pre>
-  <p>It appends one compact line, keys alphabetical, to today's (UTC)
-    <code>ledger/&lt;yyyy&gt;/&lt;mm&gt;/&lt;dd&gt;.jsonl</code> in one
-    <code>O_APPEND</code> write under a shared <code>flock</code>, so concurrent writers interleave whole lines
+  <p>It appends one compact line, keys alphabetical, to the newest of today's (UTC)
+    <code>ledger/&lt;yyyy&gt;/&lt;mm&gt;/&lt;dd&gt;.jsonl</code> files in one
+    <code>O_APPEND</code> write under an exclusive <code>flock</code>, so concurrent writers interleave whole lines
     and <a class="link" href="#forget">forget</a>'s rewrite loses none; <code>at</code> is RFC 3339 UTC to the second,
     <code>Z</code>; a guard's rationale is one-lined to 1,000 characters, its <code>tool</code> null when not given:</p>
   <pre class="snippet">{"at":"2026-11-09T08:05:00Z","cwd":"/work/alpha","interactive":true,"kind":"start","machine":"studio","reason":"startup","resume":null,"session":"5a000000-0000-4000-8000-00000000000a","surface":"cli"}
 {"at":"2026-11-09T09:10:00Z","kind":"guard","machine":"studio","rationale":"sample: never force-push","session":"5a000000-0000-4000-8000-00000000000a","tool":"Bash"}</pre>
+  <p>No write takes a ledger file past 1,000,000 bytes, so a backup that refuses files over 1 MiB takes every one: a write that
+    would, the size read under the lock, goes whole to the day's next file, <code>&lt;dd&gt;_0001.jsonl</code> after
+    <code>&lt;dd&gt;.jsonl</code>, four digits so that name order is write order. A write is never split, cut or dropped: one longer than the
+    limit by itself (a line, or the lines of one consolidate pass) goes alone into a file of its own, the only kind that can pass 1 MiB.</p>
   <p>A guard is never a session's mark: every reader of sessions (chart's <code>active</code>, take, reconcile, settle, encode) reads only start, end and encode lines; <a class="link" href="#reflect">reflect</a>'s evidence reads its own kinds.</p>
   <p><strong>exit 0</strong> written, silent; <strong>exit 2</strong> stdin not JSON, or <code>kind</code>
     or <code>session</code> missing or invalid, a guard without a string <code>rationale</code>: one stderr line, nothing written; <strong>exit 1</strong>

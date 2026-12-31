@@ -83,6 +83,10 @@ const KINDS: [&str; 4] = ["feedback", "project", "reference", "user"];
 /// one episode) and a `playbook` (procedural memory, how a recurring task is done).
 const KNOWN: [&str; 2] = ["knowledge", "playbook"];
 
+/// The bytes no append takes a ledger file past (docs/index.html#mark), under the 1 MiB a backup
+/// may refuse; a longer write has a file of its own.
+const LEDGER: usize = 1_000_000;
+
 /// A rewrite line's `op` (docs/index.html#cycle-rewrite).
 const OPS: [&str; 9] = [
     "graduate", "keep", "merge", "prune", "rehome", "release", "retitle", "revert", "revise",
@@ -283,17 +287,9 @@ fn amend<'text>(fields: &mut Vec<(&'text str, &'text str)>, changes: &[(&'text s
     }
 }
 
-/// Appends `text` to `path` (created) in one `O_APPEND` write under a shared `flock`; a file
-/// `forget` replaced while this waited on the lock is opened again, so no line lands in an unlinked
-/// one.
+/// Appends `text` to `path` (created) in one `O_APPEND` write under its lock (`locked`).
 fn append(path: &Path, text: &str) -> io::Result<()> {
-    loop {
-        let file = OpenOptions::new().append(true).create(true).open(path)?;
-        file.lock_shared()?;
-        if fs::metadata(path)?.ino() == file.metadata()?.ino() {
-            return (&file).write_all(text.as_bytes());
-        }
-    }
+    locked(path)?.write_all(text.as_bytes())
 }
 
 /// Every archived transcript, `(session, path, taken)`, by path: a file `stamped` reads, no
@@ -1563,6 +1559,19 @@ fn located(root: &Path, note: &Value) -> PathBuf {
     }
 }
 
+/// `path` (created) open to append, under an exclusive `flock` held until it is dropped; a file
+/// `forget` replaced while this waited on the lock is opened again, so no line lands in an unlinked
+/// one.
+fn locked(path: &Path) -> io::Result<File> {
+    loop {
+        let file = OpenOptions::new().append(true).create(true).open(path)?;
+        file.lock()?;
+        if fs::metadata(path)?.ino() == file.metadata()?.ino() {
+            return Ok(file);
+        }
+    }
+}
+
 /// This machine's id: `$SANDMAN_MACHINE`, else `<root>/machine`, created on first use by a hard
 /// link from a temp file, so concurrent first runs agree on one id.
 fn machine(root: &Path) -> String {
@@ -2082,21 +2091,36 @@ fn record(root: &Path, line: &mut Value) -> io::Result<()> {
     records(root, slice::from_mut(line))
 }
 
-/// Appends `lines`, each stamped with `at` and `machine`, to today's ledger file in one write
-/// (`append`): all of them land, or none.
+/// Appends `lines`, each stamped with `at` and `machine`, to the newest of today's ledger files in
+/// one write: all of them land, or none. A write that would take the file past `LEDGER` goes to
+/// the day's next, `<dd>_<nnnn>.jsonl` (`_` sorts after `.`); one longer than that, alone in its own.
 fn records(root: &Path, lines: &mut [Value]) -> io::Result<()> {
     let at = utc(SystemTime::now());
-    let day = root.join(format!(
-        "ledger/{}.jsonl",
-        at.get(..10).unwrap_or_default().replace('-', "/")
-    ));
+    let day = root
+        .join("ledger")
+        .join(at.get(..10).unwrap_or_default().replace('-', "/"));
     let mine = machine(root);
     for line in &mut *lines {
         (line["at"], line["machine"]) = (at.as_str().into(), mine.as_str().into());
     }
-    let whole: Vec<String> = lines.iter().map(|line| format!("{line}\n")).collect();
-    day.parent().map_or(Ok(()), fs::create_dir_all)?;
-    append(&day, &whole.concat())
+    let rows: Vec<String> = lines.iter().map(|line| format!("{line}\n")).collect();
+    let whole = rows.concat();
+    let month = day.parent().unwrap_or(root);
+    fs::create_dir_all(month)?;
+    let part = |file: &PathBuf| {
+        let (dd, nnnn) = name(file).strip_suffix(".jsonl")?.split_once('_')?;
+        nnnn.parse::<usize>().ok().filter(|_| dd == name(&day))
+    };
+    let mut newest = tree(month, 1).iter().filter_map(part).max().unwrap_or(0);
+    loop {
+        let next = (newest > 0).then(|| format!("_{newest:04}"));
+        let file = locked(&month.join([name(&day), &next.unwrap_or_default(), ".jsonl"].concat()))?;
+        let held = usize::try_from(file.metadata()?.len()).unwrap_or(usize::MAX);
+        if held == 0 || held.saturating_add(whole.len()) <= LEDGER {
+            return (&file).write_all(whole.as_bytes());
+        }
+        newest = newest.saturating_add(1);
+    }
 }
 
 /// Waits on `child`, spawned in its own process group, for its status; `limit` past `begun` or on
