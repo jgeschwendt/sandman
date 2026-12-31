@@ -111,10 +111,11 @@ mod tests {
         }
     }
 
-    /// `kill <signal> <pid>`: whether the signal was delivered.
+    /// `kill <signal> -- <pid>`: whether the signal was delivered (`--`: procps 4.0.4 answers the
+    /// opposite for a group, `-<pgid>`, without it).
     fn kill(signal: &str, pid: &str) -> io::Result<bool> {
         Ok(Command::new("kill")
-            .args([signal, pid])
+            .args([signal, "--", pid])
             .stderr(Stdio::null())
             .status()?
             .success())
@@ -3595,8 +3596,10 @@ printf '{"ops":[],"under":"%s"}\n' $u
             {"artifact": format!("{root}/repo/AGENTS.md"), "line": "Sample: e.", "note": "a00000000005", "replaces": null, "rung": 2u8, "why": " "},
             {"artifact": "~/repo/hk.pkl", "line": "Sample: a gate for b.", "note": "a00000000002", "replaces": null, "rung": 3u8, "why": "sample: relearned"},
         ]);
+        // each input written beside, then renamed: the stop of `review` cuts the next run short
+        // anywhere, and the last whole input is what the test reads
         let script = format!(
-            "c=$(head -n 1 \"$0.cases\"); tail -n +2 \"$0.cases\" > \"$0.rest\"; mv \"$0.rest\" \"$0.cases\"\ncat > \"$0.${{c:-none}}\"\ncase $c in\n  bad) echo '{}';;\n  good) echo '{}';;\n  *) echo '{{\"encode\":null,\"consolidate\":null,\"reason\":\"sample: none\"}}';;\nesac\n",
+            "c=$(head -n 1 \"$0.cases\"); tail -n +2 \"$0.cases\" > \"$0.rest\"; mv \"$0.rest\" \"$0.cases\"\ncat > \"$0.new\"; mv \"$0.new\" \"$0.${{c:-none}}\"\ncase $c in\n  bad) echo '{}';;\n  good) echo '{}';;\n  *) echo '{{\"encode\":null,\"consolidate\":null,\"reason\":\"sample: none\"}}';;\nesac\n",
             reply(&bad),
             reply(&good)
         );
@@ -3862,7 +3865,7 @@ printf '{"ops":[],"under":"%s"}\n' $u
             "0\ncheck: 8 notes, 0 held, 0 released: clean\n",
         )?;
         // dropped: off the list while its body stands; changed, listed again
-        review(4)?;
+        review(kinds("reflect").len() + 1)?;
         let last = read("reflector.sh.none");
         same(
             last.get(last.find("# standing\n").unwrap_or_default()..)
@@ -7398,6 +7401,69 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
         )?;
         let left = ["pid", "sock"].map(|kind| fs::exists(format!("{run}/serve.{kind}")));
         same(&format!("{left:?}"), "[Ok(false), Ok(false)]")
+    }
+
+    /// A group that never empties holds a stop for a bounded number of KILLs, not for good: an infer
+    /// child's member, dead but unreaped by a parent that left the group, still takes a signal on
+    /// Linux. That parent outlives the daemon.
+    #[test]
+    fn serve_kill_bound() -> Outcome {
+        let root = temp("serve-kill-bound")?;
+        let infer = format!(
+            r#"perl -e 'fork or exit; setpgrp 0, 0; open F, ">", "{root}/parent.new"; print F $$; close F; rename "{root}/parent.new", "{root}/parent"; sleep 20' < /dev/null > /dev/null 2>&1 & sleep 20"#
+        );
+        let (mut daemon, _) = serve(&root, &[("SANDMAN_INFER", &infer)])?;
+        let parent = || fs::read_to_string(format!("{root}/parent")).unwrap_or_default();
+        until(|| !parent().is_empty())?;
+        same(
+            &format!(
+                "{} {:?} {}",
+                kill("-TERM", &daemon.0.id().to_string())?,
+                daemon.0.wait()?.code(),
+                kill("-KILL", &parent())?
+            ),
+            "true Some(0) true",
+        )
+    }
+
+    /// Nothing a stopped daemon started outlives it, though a group's KILL can miss a process being
+    /// forked as it lands: a model run and an infer child, each 8 chains of forks at every moment
+    /// (bounded), three stops of both, and no member of either group is left at the exit.
+    #[test]
+    fn serve_kill() -> Outcome {
+        let root = temp("serve-kill")?;
+        let chains = |name: &str| {
+            format!(
+                "f() {{ [ $1 = 0 ] || f $(($1 - 1)) & }}; {} echo $$ > {root}/{name}.new; mv {root}/{name}.new {root}/{name}; wait; sleep 5",
+                "f 5000 & ".repeat(8)
+            )
+        };
+        let read = |name: &str| fs::read_to_string(format!("{root}/{name}")).unwrap_or_default();
+        for _ in 0u8..3 {
+            let (mut daemon, _) = serve(
+                &root,
+                &[
+                    ("SANDMAN_INFER", &chains("infer")),
+                    ("SANDMAN_REFLECT_MIN", "0"),
+                    ("SANDMAN_REFLECT_MS", "0"),
+                    ("SANDMAN_REFLECTOR", &chains("model")),
+                    ("SANDMAN_TICK_MS", "10"),
+                ],
+            )?;
+            until(|| !read("infer").is_empty() && !read("model").is_empty())?;
+            let stopped = kill("-TERM", &daemon.0.id().to_string())?;
+            let code = daemon.0.wait()?.code();
+            let left =
+                ["infer", "model"].map(|name| kill("-0", &format!("-{}", read(name).trim())).ok());
+            same(
+                &format!("{stopped} {code:?} {left:?}"),
+                "true Some(0) [Some(false), Some(false)]",
+            )?;
+            for name in ["infer", "model"] {
+                fs::remove_file(format!("{root}/{name}"))?;
+            }
+        }
+        Ok(())
     }
 
     /// `serve` supervises `sandman-infer`: each spawn a `started` line with its pid, an exit an
