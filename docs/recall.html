@@ -443,7 +443,8 @@ read one in full: &lt;me&gt; show &lt;path&gt;</pre>
   <ul class="stack claims" role="list">
     <li><strong>printed</strong> — in this order: the instructions (<code>SEED</code>, <code>&lt;id&gt;</code> the
       session), a blank line, the alarm, the due block (<a class="link" href="intentions.html#verbs"><code>due</code></a>'s,
-      at most 10 rows, then <code>  … &lt;n&gt; more: &lt;me&gt; due</code>; absent when nothing is due),
+      at most 10 rows, then <code>  … &lt;n&gt; more: &lt;me&gt; due</code>; absent when nothing is due, or when
+      <code>interactive</code> is not true: a headless run has nobody to raise it with),
       <a class="link" href="#always">the always-set</a> under its heading; after a pass,
       <a class="link" href="#shape">the pull's header and ranked lines</a>; the footer.</li>
     <li><strong>budgeted</strong> — within <code>$SANDMAN_SEED_BUDGET</code> (9,000) characters, the fixed parts counted
