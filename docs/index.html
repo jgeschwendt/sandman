@@ -1225,6 +1225,7 @@ sandman check --release  # what the release job would delete now, with its bytes
     <li><code>intentions</code>: matching an event-based one to a session, on <a class="link" href="intentions.html#next">its own page</a>.</li>
     <li><code>knowledge</code>: rehoming the existing memories, on <a class="link" href="knowledge.html#next">its own page</a>.</li>
     <li><code>mark</code>: the ledger becomes every mod event, a <code>call</code> line per tool call and a <code>prompt</code> line per typed prompt, in place of the mod's own tool log. Readers that need only sessions skip those kinds; encoding, consolidation and the end-of-day judge read a session's calls and prompts from it.</li>
+    <li><code>recheck</code>: the whole store held against the machine as it is. Today a memory is revised only once a trace or a verdict names it, so one that nothing recalls goes stale unseen. An agent per 30 memories checks each claim in the files, configs and repositories it speaks of, and says keep, revise, rehome or prune, with its evidence; a claim it cannot check is kept. A second agent tries to overturn every verdict but keep. It changes nothing: the owner approves what is applied. Done once by a Claude Code workflow (<a class="link" href="https://github.com/jgeschwendt/claude/blob/7c73b99/workflows/reconsolidate-memories.js">its last text</a>): of 661 memories 217 were to be kept as they stood, and 88 of the 444 changes proposed were overturned. ⁅measured 2026-11-14 · the run's own counts⁆</li>
   </ul>
 </section>
 
