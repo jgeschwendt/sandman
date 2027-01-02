@@ -4268,14 +4268,18 @@ fn main() -> ExitCode {
                 }
             }
             let foot = &*format!("read one in full: {me} show <path>\n");
-            // the seed opens with its instructions, the alarm, what is due and the always-set's
-            // heading
+            // the seed opens with its instructions, the alarm, what is due, when a person is there
+            // to raise it with, and the always-set's heading
             let opening = if seed {
                 format!(
                     "{}\n\n{}{}always \u{b7} about the person, or pinned\n",
                     SEED.replace("<id>", sid).replace("<me>", me),
                     alarm.as_ref().map_or("", |fired| fired.1.as_str()),
-                    agenda(&root, false, 10, me, &label)
+                    if got("interactive") == true {
+                        agenda(&root, false, 10, me, &label)
+                    } else {
+                        String::new()
+                    }
                 )
             } else {
                 String::new()

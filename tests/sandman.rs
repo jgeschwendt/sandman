@@ -1089,7 +1089,7 @@ printf '%s\n' "$body" | awk '{{ s = $0; sub(/^\{{"op":"embed","texts":\["/, "", 
                 ("SANDMAN_TODAY", "2026-11-14"),
             ],
             &["recall"],
-            &format!(r#"{{"session":"{session}"}}"#),
+            &format!(r#"{{"session":"{session}","interactive":true}}"#),
         )?;
         let block = seeded
             .split_once("\n\n")
@@ -1191,7 +1191,11 @@ printf '%s\n' "$body" | awk '{{ s = $0; sub(/^\{{"op":"embed","texts":\["/, "", 
             "0\n0000000a someday\n0\n0000000b someday\n0\n<id> someday\n",
         )?;
         same(&sandman(&envs, &["due"], "")?, "0\nnothing due\n")?;
-        let seed = sandman(&envs, &["recall"], &format!(r#"{{"session":"{ID}a"}}"#))?;
+        let seed = sandman(
+            &envs,
+            &["recall"],
+            &format!(r#"{{"session":"{ID}a","interactive":true}}"#),
+        )?;
         same(&seed.contains("due \u{b7}").to_string(), "false")?;
         let header = "due \u{b7} deferred work: raise it with the person, never start it unasked\n";
         same(
@@ -5897,7 +5901,6 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
             )?,
             &format!("0\n{header}nothing recalled\n{}", stats(0, 0)),
         )?;
-        let sample = include_str!("../docs/data/recall-seed.txt");
         same(
             &run(
                 &["recall"],
@@ -5906,10 +5909,7 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
             )?,
             &format!(
                 "0\n{}{header}read one in full: sandman show <path>\n{}",
-                sample
-                    .get(..sample.find("recall \u{b7}").unwrap_or_default())
-                    .unwrap_or_default()
-                    .replace(&session, &format!("{ID}b")),
+                opening("b", false),
                 stats(0, 0)
             ),
         )?;
@@ -5925,10 +5925,7 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
             )?,
             &format!(
                 "0\n{}{header}read one in full: sandman show <path>\n{}",
-                sample
-                    .get(..sample.find("recall \u{b7}").unwrap_or_default())
-                    .unwrap_or_default()
-                    .replace(&session, &format!("{ID}c")),
+                opening("c", false),
                 stats(0, 0)
             ),
         )?;
@@ -6081,11 +6078,26 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
         )
     }
 
+    /// The sample seed's instructions and always-set, for another session; what is due only when a
+    /// person is there.
+    fn opening(letter: &str, interactive: bool) -> String {
+        let sample = include_str!("../docs/data/recall-seed.txt");
+        let at = |heading: &str| sample.find(heading).unwrap_or_default();
+        let due = sample
+            .get(at("due \u{b7}")..at("always \u{b7}"))
+            .unwrap_or_default();
+        sample
+            .get(..at("recall \u{b7}"))
+            .unwrap_or_default()
+            .replace(if interactive { "\0" } else { due }, "")
+            .replace(&format!("{ID}a"), &format!("{ID}{letter}"))
+    }
+
     /// The seed never fails the session's first prompt: with no prompt, or one of steering words
     /// alone, it asks no model and prints no ranked part; when every transport outlasts the seed's
     /// bound it prints the lexical rank, its top five, and records why; a pipeline session gets
     /// nothing. Only an interactive session's start mark is written, first; a headless one is never
-    /// marked, so its `take` writes nothing. A budget too small for it all goes to the ranked rows
+    /// marked, so its `take` writes nothing, nor told what is due. A budget too small for it all goes to the ranked rows
     /// first: the header counts those it cut, a cut row costs nothing, and the always-set fills
     /// what is left, the rest of it counted in one line. The alarm opens it, whatever the budget,
     /// when this machine's last 10 asking seeds within 24 hours sent nothing (both knobs move it),
@@ -6098,14 +6110,6 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
         for name in ["embed", "pplx"] {
             fs::write(format!("{root}/{name}.fail"), "sleep 5\n")?;
         }
-        // the sample seed's instructions and always-set, for another session
-        let opening = |letter: &str| {
-            let sample = include_str!("../docs/data/recall-seed.txt");
-            sample
-                .get(..sample.find("recall \u{b7}").unwrap_or_default())
-                .unwrap_or_default()
-                .replace(&format!("{ID}a"), &format!("{ID}{letter}"))
-        };
         let foot = "read one in full: sandman show <path>\n";
         let lexical = "recall \u{b7} fix it \u{b7} 5 of 6 \u{b7} lexical: embed and pplx and jev failed\n.00 ~Beta retries back off twice (feedback \u{b7} traces/-work-beta/feedback_retry.md) \u{2014} a failed beta deploy retries twice, then stops\n.00 Alpha deploys need the vpn (project \u{b7} -work-alpha/project_vpn.md) \u{2014} the deploy host is private\n.00 Beta ties break by date (feedback \u{b7} -work-beta/feedback_tie.md) \u{2014} newer first\n.00 Pass a clock in (feedback \u{b7} -work-alpha/feedback_clock.md) \u{2014} Tests take time from an injected clock, never a mocked one: a mock hides the drift a real clock shows within a day, and every fixture pins its dates \u{2014} na\u{ef}ve caf\n.00 The grammar lives in one file (reference \u{b7} -work-alpha/reference_grammar.md) \u{2014} src/grammar.pest\n";
         let error = "embed: timed out after 300 ms; pplx: timed out after 300 ms; jev: no API key: set TYPESAFE_API_KEY or write it to ~/.config/typesafe/api_key";
@@ -6158,7 +6162,7 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
                 .next()
                 .unwrap_or_default();
             // the always-set's rows close the opening: those the budget cut give way to one line
-            let (whole, left) = (opening(letter), pinned.len().saturating_sub(kept));
+            let (whole, left) = (opening(letter, ranks), pinned.len().saturating_sub(kept));
             let rows: Vec<&str> = whole.split_inclusive('\n').collect();
             let shown = format!(
                 "{}{}",
@@ -6351,7 +6355,7 @@ printf '{"encode":null,"consolidate":null,"question":%s,"reason":"sample"}\n' "$
                 ]
                 .concat(),
                 &["recall"],
-                &format!(r#"{{"session":"{ID}a","prompt":"fix it"}}"#),
+                &format!(r#"{{"session":"{ID}a","interactive":true,"prompt":"fix it"}}"#),
             )?;
             let day = fs::read_to_string(format!("{dir}/ledger/{}.jsonl", date(&["+%Y/%m/%d"])?))?;
             let last: Value = serde_json::from_str(day.lines().last().unwrap_or_default())?;
