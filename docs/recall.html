@@ -570,6 +570,8 @@ read one in full: &lt;me&gt; show &lt;path&gt;</pre>
   <ul class="stack claims" role="list">
     <li><strong><code>--session</code></strong> — anywhere, it must be a session id, as
       <a class="link" href="index.html#mark"><code>mark</code></a> checks, else one stderr line, exit 2.</li>
+    <li><strong><code>--</code></strong> — anywhere, dropped: a memory's path starts with <code>-</code>, so agents
+      write <code>sandman show -- &lt;path&gt;</code>.</li>
     <li><strong><code>&lt;me&gt;</code></strong> — every command printed for the agent to run (the seed's instructions,
       the footer, <code>remember</code>'s line) names the file name the binary was invoked as, so
       <code>sandman-next</code>, a dev build, prints <code>sandman-next show …</code>; usage and error

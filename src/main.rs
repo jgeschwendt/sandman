@@ -2876,7 +2876,8 @@ fn main() -> ExitCode {
     let root = env::var_os("SANDMAN_ROOT").map_or_else(|| home.join(".sandman"), PathBuf::from);
     let claude =
         env::var_os("CLAUDE_CONFIG_DIR").map_or_else(|| home.join(".claude"), PathBuf::from);
-    let args: Vec<String> = env::args().collect();
+    // a memory's path starts with `-`, so an agent writes `--` before it: a word no verb takes
+    let args: Vec<String> = env::args().filter(|arg| arg != "--").collect();
     // the name it was invoked as, so a command printed for an agent runs this binary
     let me = name(Path::new(args.first().map_or("", String::as_str)));
     let flag = |name: &str| args.iter().skip_while(|arg| *arg != name).nth(1).cloned();
@@ -2885,8 +2886,15 @@ fn main() -> ExitCode {
         eprintln!("sandman: --session takes a session id");
         return ExitCode::from(2);
     }
+    // `--help` first or after a verb is the verb
     let (verb, cued) = (
-        args.get(1).map(String::as_str).unwrap_or_default(),
+        args.iter()
+            .skip(1)
+            .take(2)
+            .find(|arg| *arg == "--help")
+            .or_else(|| args.get(1))
+            .map(String::as_str)
+            .unwrap_or_default(),
         flag("--cue"),
     );
     // mark, take and the seed (a recall without a cue) read one object on stdin
@@ -6522,9 +6530,12 @@ fn main() -> ExitCode {
             ExitCode::SUCCESS
         }
         _ => {
-            eprintln!(
-                "usage: sandman mark < {{\"kind\":\"start\"|\"end\"|\"guard\",\"session\":\"<uuid>\",...}}\n       sandman take < {{\"session\":\"<uuid>\",...}}\n       sandman recall < {{\"session\":\"<uuid>\",...}} | --cue \"<text>\" [--about <path>] [--session <uuid>] [--budget <chars>]\n       sandman remember \"<body>\" [--type <type>] [--topic <topic>] [--name <name>] [--description <line>] [--about <path>] [--session <uuid>]\n       sandman show <path> [--session <uuid>]\n       sandman rethink <path> --irrelevant|--used|--wrong|--stale [--why \"<text>\"] [--session <uuid>]\n       sandman defer \"<what>\" --when <when> [--about <path>] [--session <uuid>] | --id <id> --when <when>\n       sandman done|drop <id> [--note \"<text>\"] [--session <uuid>]\n       sandman due [--all]\n       sandman forget <session>\n       sandman setup [--print | --remove] | upgrade [--check | --back | --retry]\n       sandman check [--fix] [--release] | chart | mcp | serve | status | version"
-            );
+            let usage = "usage: sandman mark < {\"kind\":\"start\"|\"end\"|\"guard\",\"session\":\"<uuid>\",...}\n       sandman take < {\"session\":\"<uuid>\",...}\n       sandman recall < {\"session\":\"<uuid>\",...} | --cue \"<text>\" [--about <path>] [--session <uuid>] [--budget <chars>]\n       sandman remember \"<body>\" [--type <type>] [--topic <topic>] [--name <name>] [--description <line>] [--about <path>] [--session <uuid>]\n       sandman show <path> [--session <uuid>]\n       sandman rethink <path> --irrelevant|--used|--wrong|--stale [--why \"<text>\"] [--session <uuid>]\n       sandman defer \"<what>\" --when <when> [--about <path>] [--session <uuid>] | --id <id> --when <when>\n       sandman done|drop <id> [--note \"<text>\"] [--session <uuid>]\n       sandman due [--all]\n       sandman forget <session>\n       sandman setup [--print | --remove] | upgrade [--check | --back | --retry]\n       sandman check [--fix] [--release] | chart | mcp | serve | status | version";
+            if verb == "--help" {
+                println!("{usage}");
+                return ExitCode::SUCCESS;
+            }
+            eprintln!("{usage}");
             ExitCode::from(2)
         }
     }
