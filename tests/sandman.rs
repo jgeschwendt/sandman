@@ -8281,7 +8281,7 @@ bootstrap {gui} {file}
             "0\nAlpha deploys need the vpn (project) \u{b7} 2026-11-05T00:00:00Z\nConnect first.\n",
         )?;
         same(
-            &sandman(&envs, &["show", "-work-alpha/feedback_clock.md"], "")?,
+            &sandman(&envs, &["show", "--", "-work-alpha/feedback_clock.md"], "")?,
             "0\nPass a clock in (feedback) \u{b7} 2026-11-02T00:00:00Z\nInject the clock.\n",
         )?;
         same(
@@ -8619,12 +8619,17 @@ bootstrap {gui} {file}
         )
     }
 
-    /// No verb, or an unknown one, prints the twelve-line usage and exits 2; `$HOME` stands in
-    /// for an unset `SANDMAN_ROOT`.
+    /// No verb, or an unknown one, prints the twelve-line usage and exits 2; `--help`, alone or
+    /// after a verb, prints it and exits 0; `$HOME` stands in for an unset `SANDMAN_ROOT`.
     #[test]
     fn usage() -> Outcome {
         let home = temp("usage")?;
-        for args in [&[][..], &["nap"]] {
+        for (args, code) in [
+            (&[][..], "2"),
+            (&["nap"], "2"),
+            (&["--help"], "0"),
+            (&["show", "--help"], "0"),
+        ] {
             let out = sandman(&[("HOME", &home)], args, "")?;
             same(
                 &format!(
@@ -8632,7 +8637,7 @@ bootstrap {gui} {file}
                     out.get(..2).unwrap_or_default(),
                     out.lines().count()
                 ),
-                "2\n 13",
+                &format!("{code}\n 13"),
             )?;
         }
         Ok(())
